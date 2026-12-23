@@ -20,7 +20,7 @@ import {
 import { StepfieldMark } from "@stepfield/ui/logo";
 import { PlatformNavCard } from "./platform-nav-card";
 import { BrandMark, type BrandMarkId } from "./provider-marks";
-import { useWaitlist } from "./waitlist-provider";
+import { CONSOLE_SIGN_UP_URL } from "@/lib/urls";
 
 const PLATFORM_MENU_ITEMS = [
   {
@@ -75,7 +75,7 @@ const RESOURCES_GROUPS = [
       {
         href: "/terms",
         label: "Terms of Service",
-        desc: "Early-access usage terms.",
+        desc: "Usage terms for Stepfield.",
         icon: FileText,
       },
     ],
@@ -103,7 +103,7 @@ const RESOURCES_GROUPS = [
       {
         href: "/contact",
         label: "Contact",
-        desc: "Early access & questions.",
+        desc: "Support & stack questions.",
         icon: Mail,
       },
     ],
@@ -126,7 +126,7 @@ const RESOURCES_MENU_ITEMS = [
   {
     href: "/contact",
     label: "Contact",
-    desc: "Early access & questions.",
+    desc: "Support & stack questions.",
     icon: Mail,
   },
   {
@@ -138,7 +138,7 @@ const RESOURCES_MENU_ITEMS = [
   {
     href: "/terms",
     label: "Terms of Service",
-    desc: "Early-access usage terms.",
+    desc: "Usage terms for Stepfield.",
     icon: FileText,
   },
 ] as const;
@@ -151,7 +151,6 @@ const DIRECT_LINKS = [
 type OpenMenu = "platform" | "resources" | null;
 
 export function SiteHeader() {
-  const { open } = useWaitlist();
   const pathname = usePathname();
   const reducedMotion = Boolean(useReducedMotion());
   const [docked, setDocked] = useState(false);
@@ -503,12 +502,9 @@ export function SiteHeader() {
               }`}
             >
               {/* Split pill CTA — hidden on mobile home until hero scrolls away, and moves to bottom when drawer is open */}
-              <button
-                type="button"
-                onClick={() => {
-                  closeAll();
-                  open("navbar");
-                }}
+              <a
+                href={CONSOLE_SIGN_UP_URL}
+                onClick={closeAll}
                 className={`group h-9.5 shrink-0 cursor-pointer items-stretch overflow-hidden rounded-full bg-accent text-[13px]/none font-medium whitespace-nowrap transition-[opacity,transform,max-width] duration-250 ease-sf focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.97] md:h-10 md:text-sm/none ${
                   menuOpen
                     ? "hidden md:inline-flex md:visible md:pointer-events-auto md:max-w-none md:scale-100 md:opacity-100"
@@ -519,16 +515,16 @@ export function SiteHeader() {
               >
                 <span className="flex items-center rounded-r-full bg-[#f7f3ec] px-3.5 text-[#0a0a09] transition-colors duration-200 group-hover:bg-white md:px-4">
                   <span className="hidden min-[380px]:inline">Connect stack</span>
-                  <span className="min-[380px]:hidden">Access</span>
+                  <span className="min-[380px]:hidden">Start</span>
                 </span>
                 <span className="flex items-center justify-center pr-2.5 pl-1.5 text-[#0a0a09] md:pr-3 md:pl-2">
                   <ArrowDownRight
-                    className="size-3.5 transition-transform duration-300 group-hover:translate-0.5 md:size-4"
+                    className="size-3.5 transition-transform duration-300 ease-sf group-hover:-rotate-45 md:size-4"
                     strokeWidth={1.75}
                     aria-hidden="true"
                   />
                 </span>
-              </button>
+              </a>
 
               {/* Same button morphs smoothly from hamburger ≡ to close × as pill expands */}
               <button
@@ -767,12 +763,9 @@ export function SiteHeader() {
                 <div className="mt-auto flex flex-col gap-3 pt-5">
                   <PlatformNavCard compact onNavigate={closeAll} />
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      closeAll();
-                      open("mobile-nav");
-                    }}
+                  <a
+                    href={CONSOLE_SIGN_UP_URL}
+                    onClick={closeAll}
                     className="group inline-flex h-12 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#f6f5f2] text-[15px] font-medium text-[#0a0a09] transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98]"
                   >
                     <span>Connect stack</span>
@@ -781,7 +774,7 @@ export function SiteHeader() {
                       strokeWidth={1.8}
                       aria-hidden="true"
                     />
-                  </button>
+                  </a>
                 </div>
               </motion.div>
             ) : null}

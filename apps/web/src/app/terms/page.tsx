@@ -5,17 +5,17 @@ import { BurnHeading } from "@/components/burn-heading";
 export const metadata: Metadata = {
   title: "Terms of Service",
   description:
-    "Terms governing use of stepfield.dev and early-access previews of the Stepfield production operating layer.",
+    "Terms governing use of stepfield.dev and the Stepfield production operating layer.",
 };
 
 const SECTIONS = [
   {
-    title: "1. Early-access preview",
-    body: "Stepfield (stepfield.dev) currently provides informational pages and interactive client-side sample workspaces. Sample boards, incident timelines, and MCP policy toggles illustrate planned product behavior and do not connect to live customer infrastructure.",
+    title: "1. Service overview",
+    body: "Stepfield (stepfield.dev) provides product information and interactive sample previews. Account authentication, live provider integrations, and Remote MCP governance operate inside the Stepfield console (console.stepfield.dev).",
   },
   {
-    title: "2. Planned pricing & availability",
-    body: "Pricing listed on stepfield.dev (Starter $0, Pro $19/mo or $15/mo billed yearly, Team $59/mo or $47/mo billed yearly) reflects planned early-access USD rates. No payment card is collected to join the waitlist; founding teams receive final terms before general availability.",
+    title: "2. Pricing & billing",
+    body: "Pricing listed on stepfield.dev (Starter $0, Pro $19/mo or $15/mo billed yearly, Team $59/mo or $47/mo billed yearly) is listed in USD. No payment card is required to start on Starter.",
   },
   {
     title: "3. Human responsibility for production changes",
@@ -23,7 +23,7 @@ const SECTIONS = [
   },
   {
     title: "4. Questions & updates",
-    body: "These terms may be updated as Stepfield transitions from early access to general availability. Questions can be sent to hello@stepfield.dev.",
+    body: "These terms may be updated as Stepfield evolves. Questions can be sent to hello@stepfield.dev.",
   },
 ];
 

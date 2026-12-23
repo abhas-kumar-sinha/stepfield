@@ -30,8 +30,8 @@ import { BurnHeading } from "./burn-heading";
 import { ClosingCtaSection } from "./closing-cta-section";
 import { LightField } from "./light-field";
 import { OrganicMist } from "./organic-mist";
+import { CONSOLE_SIGN_UP_URL } from "@/lib/urls";
 import { Reveal } from "./reveal";
-import { useWaitlist } from "./waitlist-provider";
 
 type CategoryFilter = "all" | ProviderCategory | "agents";
 
@@ -127,7 +127,7 @@ const ACCESS_PRINCIPLES = [
   {
     id: "no-raw-keys",
     title: "No raw keys in agent .env",
-    summary: "Coding agents call mcp.stepfield.dev instead of holding Vercel, Render, or Postgres keys.",
+    summary: "Coding agents call api.stepfield.dev/mcp instead of holding Vercel, Render, or Postgres keys.",
     icon: ShieldCheck,
     badge: "MCP",
     target: "Claude Code · Codex · Cursor",
@@ -247,7 +247,7 @@ const RUN_MATRIX: {
     label: "MCP coding agents",
     marks: ["claude", "codex", "cursor"],
     triggers: "On-demand investigation or sentinel-linked incident handoff",
-    reads: "Scoped telemetry, logs, and topology via mcp.stepfield.dev",
+    reads: "Scoped telemetry, logs, and topology via api.stepfield.dev/mcp",
     writes: "Allowlisted dry-run actions only; mutations wait for human sign-off",
   },
 ];
@@ -323,7 +323,6 @@ function DefinitionWord({
 }
 
 export function IntegrationsView() {
-  const { open } = useWaitlist();
   const reducedMotion = Boolean(useReducedMotion());
   const faqBaseId = useId();
   const tabUnderlineId = useId();
@@ -389,9 +388,8 @@ export function IntegrationsView() {
             </p>
 
             <div className="mt-8 flex animate-appear flex-wrap items-center justify-center gap-2 [animation-delay:220ms] sm:gap-3">
-              <button
-                type="button"
-                onClick={() => open("integrations-hero")}
+              <a
+                href={CONSOLE_SIGN_UP_URL}
                 className="group inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#0d0d0c] px-3.5 text-[13px]/none font-medium whitespace-nowrap text-[#f6f5f2] transition-[background-color,transform] duration-200 hover:bg-[#222220] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2410c] active:scale-[0.98] sm:h-12 sm:gap-2 sm:px-6 sm:text-[15px]/none"
               >
                 <span className="sm:hidden">Connect stack</span>
@@ -401,7 +399,7 @@ export function IntegrationsView() {
                   strokeWidth={1.6}
                   aria-hidden="true"
                 />
-              </button>
+              </a>
               <Link
                 href="/mcp"
                 className="inline-flex h-10 shrink-0 items-center justify-center rounded-full border border-[#d5d2ca] bg-white/85 px-3.5 text-[13px]/none font-medium whitespace-nowrap text-[#0d0d0c] backdrop-blur-md transition-colors hover:border-[#0d0d0c]/40 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2410c] sm:h-12 sm:px-6 sm:text-[15px]/none"
@@ -636,7 +634,7 @@ export function IntegrationsView() {
                     <div className="flex items-center justify-between border-b border-white/8 pb-2.5 sm:pb-3">
                       <span className="inline-flex items-center gap-2 text-xs font-medium text-foreground">
                         <Bot className="size-3.5 text-accent" strokeWidth={1.75} />
-                        mcp.stepfield.dev
+                        api.stepfield.dev/mcp
                       </span>
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-white/7 px-2.5 py-0.5 font-mono text-xs text-foreground/85">
                         <span className="size-1.5 rounded-full bg-accent" />
@@ -941,7 +939,7 @@ export function IntegrationsView() {
             <Reveal delay={0.05}>
               <p className="mt-4 max-w-105 text-[15px] leading-[1.6] text-pretty text-[#55534e] sm:text-[17px]">
                 Need a connector prioritized for your deployment host, database, or
-                analytics tool? Tell us what you run when you join early access.
+                analytics tool? Tell us what you run today.
               </p>
             </Reveal>
           </div>

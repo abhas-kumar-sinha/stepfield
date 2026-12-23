@@ -91,7 +91,7 @@ export const UPCOMING_V1_SCOPE: ChangelogSection[] = [
       {
         title: "Remote MCP Control Layer",
         description:
-          "Scoped mcp.stepfield.dev endpoint for Claude Code, OpenAI Codex, and Cursor with human-gated production writes.",
+          "Scoped api.stepfield.dev/mcp endpoint for Claude Code, OpenAI Codex, and Cursor with human-gated production writes.",
       },
     ],
   },

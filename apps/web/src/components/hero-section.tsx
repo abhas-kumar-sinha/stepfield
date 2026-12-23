@@ -37,7 +37,7 @@ import {
 import { StepfieldMark } from "@stepfield/ui/logo";
 import { BurnHeading } from "./burn-heading";
 import { LightField } from "./light-field";
-import { useWaitlist } from "./waitlist-provider";
+import { CONSOLE_SIGN_UP_URL } from "@/lib/urls";
 
 type NodeId =
   | "web-app"
@@ -520,7 +520,6 @@ function BoardTopology({
 const MOBILE_BOARD_W = 512;
 
 export function HeroSection() {
-  const { open } = useWaitlist();
   const reducedMotion = Boolean(useReducedMotion());
   const heroRef = useRef<HTMLElement>(null);
   const mobileViewportRef = useRef<HTMLDivElement>(null);
@@ -599,9 +598,8 @@ export function HeroSection() {
           </p>
 
           <div className="mt-8 flex animate-appear flex-wrap items-center justify-center gap-2 [animation-delay:240ms] sm:gap-3">
-            <button
-              type="button"
-              onClick={() => open("hero")}
+            <a
+              href={CONSOLE_SIGN_UP_URL}
               className="group inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-black/6 bg-white px-3.5 text-[13px]/none font-medium whitespace-nowrap text-[#0c0c0d] transition-[background-color,transform] duration-200 hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] sm:h-12 sm:gap-2 sm:px-6 sm:text-[15px]/none"
             >
               <span className="sm:hidden">Connect stack</span>
@@ -611,7 +609,7 @@ export function HeroSection() {
                 strokeWidth={1.5}
                 aria-hidden="true"
               />
-            </button>
+            </a>
             <Link
               href="/platform"
               className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-white/15 bg-black/40 px-3.5 text-[13px]/none font-medium whitespace-nowrap text-foreground backdrop-blur-md transition-[background-color,border-color,transform] duration-200 hover:border-white/25 hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] sm:h-12 sm:gap-2 sm:px-6 sm:text-[15px]/none"
@@ -752,14 +750,13 @@ export function HeroSection() {
                         </button>
                       );
                     })}
-                    <button
-                      type="button"
-                      onClick={() => open("board-add")}
+                    <a
+                      href={CONSOLE_SIGN_UP_URL}
                       aria-label="Connect provider"
                       className="ml-0.5 flex size-7 cursor-pointer items-center justify-center rounded-md border border-white/12 bg-card text-foreground"
                     >
                       <Plus className="size-3.5" strokeWidth={1.65} aria-hidden="true" />
-                    </button>
+                    </a>
                   </div>
                 </div>
 
@@ -778,14 +775,13 @@ export function HeroSection() {
                     </span>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => open("board-add")}
+                  <a
+                    href={CONSOLE_SIGN_UP_URL}
                     className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg border border-white/10 bg-card/95 px-2.5 text-xs font-medium text-foreground/90 transition-colors hover:border-white/25 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     <Plus className="size-3.5" strokeWidth={1.6} aria-hidden="true" />
                     Connect
-                  </button>
+                  </a>
                 </div>
 
                 {/* Desktop AgentRelay-style Spatial Topology */}

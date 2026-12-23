@@ -222,17 +222,6 @@ a {
   animation: 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite pulse-ring;
 }
 
-/* Waitlist dialog entrance */
-.sf-dialog::backdrop {
-  background: rgb(5 5 5 / 0.74);
-  backdrop-filter: blur(10px);
-}
-
-.sf-dialog[open] {
-  animation: 0.28s cubic-bezier(0.22, 1, 0.36, 1) both appear;
-  --appear-y: 12px;
-}
-
 /* Render-inspired thermal ember heading burn reveal (zero purple; uses Stepfield ember tokens) */
 .sf-burn {
   --sf-burn-a: #ff7d42;

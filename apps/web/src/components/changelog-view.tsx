@@ -12,10 +12,10 @@ import {
   type ChangelogRelease,
   type ReleaseCategory,
 } from "@/lib/changelog";
+import { CONSOLE_SIGN_UP_URL } from "@/lib/urls";
 import { BurnHeading } from "./burn-heading";
 import { ClosingCtaSection } from "./closing-cta-section";
 import { Reveal } from "./reveal";
-import { useWaitlist } from "./waitlist-provider";
 
 const SPRING = { type: "spring" as const, stiffness: 460, damping: 38 };
 
@@ -49,7 +49,6 @@ function matchesQuery(release: ChangelogRelease, query: string): boolean {
 }
 
 export function ChangelogView() {
-  const { open } = useWaitlist();
   const reducedMotion = Boolean(useReducedMotion());
   const tabId = useId();
   const searchId = useId();
@@ -276,7 +275,7 @@ export function ChangelogView() {
                 <div>
                   <div className="lg:sticky lg:top-28">
                     <p className="text-sm font-medium text-muted-foreground">
-                      Pending launch
+                      Release baseline
                     </p>
                     <p className="mt-1 font-mono text-xs text-accent-ink">v1.0.0</p>
                   </div>
@@ -288,7 +287,7 @@ export function ChangelogView() {
                       Milestone
                     </span>
                     <span className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs font-medium text-foreground/85">
-                      Pre-release
+                      Foundation
                     </span>
                   </div>
 
@@ -300,9 +299,8 @@ export function ChangelogView() {
                   </h2>
 
                   <p className="mt-3 text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[16px]">
-                    Stepfield is currently in early access. No post-launch releases have
-                    been published yet—once v1.0.0 goes live, every feature, improvement,
-                    integration, and fix will be recorded here in chronological order.
+                    Every feature, improvement, integration, and fix ships here in
+                    chronological order starting with v1.0.0.
                   </p>
 
                   {filteredUpcomingSections.length > 0 ? (
@@ -314,7 +312,7 @@ export function ChangelogView() {
                               SECTION_HEADING_TONE[section.heading] ?? "text-foreground"
                             }`}
                           >
-                            Planned for v1.0.0 · {section.heading}
+                            Included in v1.0.0 · {section.heading}
                           </h3>
                           <ul className="mt-4 space-y-4">
                             {section.items.map((item) => (
@@ -355,17 +353,16 @@ export function ChangelogView() {
                   )}
 
                   <div className="mt-10 flex flex-wrap items-center gap-4 border-t border-white/9 pt-6">
-                    <button
-                      type="button"
-                      onClick={() => open("changelog")}
+                    <a
+                      href={CONSOLE_SIGN_UP_URL}
                       className="group inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#f6f5f2] px-5 text-[13px]/none font-medium text-[#0a0a09] transition-colors hover:bg-white sm:h-11 sm:text-sm/none"
                     >
-                      <span>Join early access</span>
+                      <span>Connect your stack</span>
                       <ArrowRight
                         className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 sm:size-4"
                         aria-hidden="true"
                       />
-                    </button>
+                    </a>
                     <Link
                       href="/blog"
                       className="group inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground"

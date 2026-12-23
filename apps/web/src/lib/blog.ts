@@ -33,7 +33,7 @@ export const BLOG_POSTS: BlogPost[] = [
     date: "Dec 2026",
     body: [
       "Connecting Claude Code, OpenAI Codex, or Cursor directly to raw cloud admin tokens turns a helpful debugging session into an unnecessary blast radius. One misread prompt can restart the wrong service or overwrite a live variable.",
-      "Stepfield places a single policy-scoped Remote MCP endpoint (mcp.stepfield.dev) between agents and your providers. Every connection begins strictly read-only: agents can inspect runtime logs, release diffs, and queue depths freely without holding raw credentials.",
+      "Stepfield places a single policy-scoped Remote MCP endpoint (api.stepfield.dev/mcp) between agents and your providers. Every connection begins strictly read-only: agents can inspect runtime logs, release diffs, and queue depths freely without holding raw credentials.",
       "When a fix is ready, agents produce a dry-run diff for review. Production mutations pause until a named teammate approves them, and every read, proposal, and execution is appended to an immutable audit stream.",
     ],
   },

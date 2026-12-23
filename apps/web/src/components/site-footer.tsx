@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { StepfieldLogo } from "@stepfield/ui/logo";
-import { useWaitlist } from "./waitlist-provider";
+import { CONSOLE_SIGN_UP_URL } from "@/lib/urls";
 
 const FOOTER_COLUMNS = [
   {
@@ -27,7 +27,7 @@ const FOOTER_COLUMNS = [
     links: [
       { label: "Pricing", href: "/pricing" },
       { label: "FAQ", href: "/#faq" },
-      { label: "Connect your stack", href: "#waitlist" },
+      { label: "Connect your stack", href: CONSOLE_SIGN_UP_URL },
     ],
   },
   {
@@ -43,8 +43,6 @@ const FOOTER_COLUMNS = [
 ] as const;
 
 export function SiteFooter() {
-  const { open } = useWaitlist();
-
   return (
     <footer className="pt-20 pb-16 sm:pt-24 sm:pb-14">
       <div className="mx-auto w-full max-w-300 px-5 sm:px-8 lg:px-10">
@@ -73,15 +71,14 @@ export function SiteFooter() {
                 <ul className="mt-4 flex flex-col gap-3">
                   {col.links.map((link) => (
                     <li key={link.label}>
-                      {link.href === "#waitlist" ? (
-                        <button
-                          type="button"
-                          onClick={() => open("footer")}
-                          className="cursor-pointer rounded-sm text-left text-[15px] text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+                      {link.href === CONSOLE_SIGN_UP_URL ? (
+                        <a
+                          href={CONSOLE_SIGN_UP_URL}
+                          className="rounded-sm text-left text-[15px] text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
                         >
                           <span className="sm:hidden">Connect stack</span>
                           <span className="hidden sm:inline">Connect your stack</span>
-                        </button>
+                        </a>
                       ) : (
                         <Link
                           href={link.href}
@@ -103,7 +100,7 @@ export function SiteFooter() {
             © 2026 Stepfield. Follow the release.
           </p>
           <p className="font-mono text-xs text-muted-foreground">
-            stepfield.dev · early access
+            stepfield.dev
           </p>
         </div>
       </div>

@@ -2,17 +2,15 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { CONSOLE_SIGN_UP_URL } from "@/lib/urls";
 import { BurnHeading } from "./burn-heading";
 import { LightField } from "./light-field";
 import { Reveal } from "./reveal";
-import { useWaitlist } from "./waitlist-provider";
 
 export function ClosingCtaSection() {
-  const { open } = useWaitlist();
-
   return (
     <section
-      id="early-access"
+      id="get-started"
       aria-labelledby="cta-title"
       className="scroll-mt-24 pt-8 pb-14 sm:pt-12 sm:pb-20"
     >
@@ -39,16 +37,15 @@ export function ClosingCtaSection() {
 
             <Reveal delay={0.06}>
               <p className="mt-5 max-w-125 text-[17px] leading-relaxed text-pretty text-foreground/75 sm:text-xl/normal">
-                Connect your existing providers with zero migration. Join early access for
-                your stack and MCP agents.
+                Connect your existing providers with zero migration. Start watching your
+                stack and governing MCP agents in minutes.
               </p>
             </Reveal>
 
             <Reveal delay={0.12}>
               <div className="mt-9 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-                <button
-                  type="button"
-                  onClick={() => open("closing-cta")}
+                <a
+                  href={CONSOLE_SIGN_UP_URL}
                   className="group inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#f7f3ec] px-3.5 text-[13px]/none font-medium whitespace-nowrap text-[#0a0a09] shadow-tile transition-[background-color,transform] duration-200 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] sm:h-12 sm:gap-2 sm:px-6 sm:text-[15px]/none"
                 >
                   <span className="sm:hidden">Connect stack</span>
@@ -58,7 +55,7 @@ export function ClosingCtaSection() {
                     strokeWidth={1.6}
                     aria-hidden="true"
                   />
-                </button>
+                </a>
                 <Link
                   href="/pricing"
                   className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-white/15 bg-black/40 px-3.5 text-[13px]/none font-medium whitespace-nowrap text-foreground backdrop-blur-md transition-[background-color,border-color,transform] duration-200 hover:border-white/25 hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] sm:h-12 sm:gap-2 sm:px-6 sm:text-[15px]/none"

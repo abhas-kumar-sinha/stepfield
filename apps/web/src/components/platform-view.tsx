@@ -19,8 +19,8 @@ import { ClosingCtaSection } from "./closing-cta-section";
 import { LightField } from "./light-field";
 import { OrganicMist } from "./organic-mist";
 import { BrandMark, type BrandMarkId } from "./provider-marks";
+import { CONSOLE_SIGN_UP_URL } from "@/lib/urls";
 import { Reveal } from "./reveal";
-import { useWaitlist } from "./waitlist-provider";
 
 const SPRING = { type: "spring" as const, stiffness: 460, damping: 38 };
 
@@ -284,7 +284,7 @@ function McpBentoStage() {
       <OrganicMist palette="steel-teal" metallic grain={0.07} seed={3.4} />
 
       <div className="relative z-10 flex items-center justify-between gap-2 text-xs text-white/90">
-        <span className="font-mono">mcp.stepfield.dev/prod</span>
+        <span className="font-mono">api.stepfield.dev/mcp</span>
         <Lock className="size-3.5 text-white/85" strokeWidth={1.75} aria-hidden="true" />
       </div>
 
@@ -442,7 +442,7 @@ const TRACE_STEPS: TraceStep[] = [
     surface: "Remote MCP Layer",
     heading: "Draft rollback validated in dry-run first",
     description:
-      "Claude Code, Codex, or Cursor reads the correlated incident over mcp.stepfield.dev and generates a reviewable rollback diff without holding raw admin keys.",
+      "Claude Code, Codex, or Cursor reads the correlated incident over api.stepfield.dev/mcp and generates a reviewable rollback diff without holding raw admin keys.",
     payload: [
       `agent:     "claude-code"`,
       `tool:      "stepfield.rollback.preview"`,
@@ -602,7 +602,6 @@ const PRINCIPLES = [
 ];
 
 export function PlatformView() {
-  const { open } = useWaitlist();
   const reducedMotion = Boolean(useReducedMotion());
   const traceTabId = useId();
   const envTabId = useId();
@@ -642,9 +641,8 @@ export function PlatformView() {
             </p>
 
             <div className="mt-8 flex animate-appear flex-wrap items-center justify-center gap-2 [animation-delay:220ms] sm:gap-3">
-              <button
-                type="button"
-                onClick={() => open("platform-hero")}
+              <a
+                href={CONSOLE_SIGN_UP_URL}
                 className="group inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#f6f5f2] px-3.5 text-[13px]/none font-medium whitespace-nowrap text-[#0a0a09] transition-[background-color,transform] duration-200 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] sm:h-12 sm:gap-2 sm:px-6 sm:text-[15px]/none"
               >
                 <span className="sm:hidden">Connect stack</span>
@@ -654,7 +652,7 @@ export function PlatformView() {
                   strokeWidth={1.6}
                   aria-hidden="true"
                 />
-              </button>
+              </a>
               <Link
                 href="/mcp"
                 className="inline-flex h-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/40 px-3.5 text-[13px]/none font-medium whitespace-nowrap text-foreground backdrop-blur-md transition-[background-color,border-color,transform] duration-200 hover:border-white/25 hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] sm:h-12 sm:px-6 sm:text-[15px]/none"

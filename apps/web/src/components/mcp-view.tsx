@@ -16,8 +16,8 @@ import { BurnHeading } from "./burn-heading";
 import { ClosingCtaSection } from "./closing-cta-section";
 import { LightField } from "./light-field";
 import { OrganicMist } from "./organic-mist";
+import { CONSOLE_SIGN_UP_URL } from "@/lib/urls";
 import { Reveal } from "./reveal";
-import { useWaitlist } from "./waitlist-provider";
 
 type AgentTab = "claude" | "codex" | "cursor";
 
@@ -38,7 +38,7 @@ const AGENT_CONFIGS: Record<
   "mcpServers": {
     "stepfield": {
       "type": "http",
-      "url": "https://mcp.stepfield.dev/v1",
+      "url": "https://api.stepfield.dev/mcp",
       "headers": {
         "Authorization": "Bearer \${STEPFIELD_MCP_TOKEN}"
       }
@@ -51,7 +51,7 @@ const AGENT_CONFIGS: Record<
     label: "OpenAI Codex",
     file: "~/.codex/config.toml",
     snippet: `[mcp_servers.stepfield]
-url = "https://mcp.stepfield.dev/v1"
+url = "https://api.stepfield.dev/mcp"
 bearer_token_env_var = "STEPFIELD_MCP_TOKEN"
 approval_mode = "prod-strict"`,
   },
@@ -62,7 +62,7 @@ approval_mode = "prod-strict"`,
     snippet: `{
   "mcpServers": {
     "stepfield": {
-      "url": "https://mcp.stepfield.dev/v1",
+      "url": "https://api.stepfield.dev/mcp",
       "headers": {
         "Authorization": "Bearer \${STEPFIELD_MCP_TOKEN}"
       }
@@ -124,7 +124,6 @@ const TIERS = [
 ];
 
 export function McpView() {
-  const { open } = useWaitlist();
   const [agent, setAgent] = useState<AgentTab>("claude");
   const [copied, setCopied] = useState(false);
   const current = AGENT_CONFIGS[agent];
@@ -163,18 +162,17 @@ export function McpView() {
             </p>
 
             <div className="mt-8 flex animate-appear flex-wrap items-center justify-center gap-2 [animation-delay:220ms] sm:gap-3">
-              <button
-                type="button"
-                onClick={() => open("mcp-hero")}
+              <a
+                href={CONSOLE_SIGN_UP_URL}
                 className="group inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#f6f5f2] px-3.5 text-[13px]/none font-medium whitespace-nowrap text-[#0a0a09] transition-[background-color,transform] duration-200 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] sm:h-12 sm:gap-2 sm:px-6 sm:text-[15px]/none"
               >
-                Request MCP access
+                Connect MCP agents
                 <ArrowRight
                   className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 sm:size-4"
                   strokeWidth={1.6}
                   aria-hidden="true"
                 />
-              </button>
+              </a>
               <Link
                 href="/integrations"
                 className="inline-flex h-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/40 px-3.5 text-[13px]/none font-medium whitespace-nowrap text-foreground backdrop-blur-md transition-colors hover:border-white/25 hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:h-12 sm:px-6 sm:text-[15px]/none"
@@ -269,7 +267,7 @@ export function McpView() {
 
                 <p className="mt-4 inline-flex items-center gap-2 self-start rounded-full bg-black/50 px-3.5 py-1.5 text-xs text-white/90 backdrop-blur-sm">
                   <Lock className="size-3.5 text-accent" aria-hidden="true" />
-                  Illustrative early-access configuration · token scoped per workspace
+                  Sample MCP configuration · token scoped per workspace
                 </p>
               </div>
             </div>

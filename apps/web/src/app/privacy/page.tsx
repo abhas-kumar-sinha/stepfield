@@ -5,13 +5,13 @@ import { BurnHeading } from "@/components/burn-heading";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How Stepfield handles early-access contact details, scoped provider metadata, and Remote MCP audit records.",
+    "How Stepfield handles contact details, scoped provider metadata, and Remote MCP audit records.",
 };
 
 const SECTIONS = [
   {
     title: "1. What this marketing site collects",
-    body: "stepfield.dev is a static early-access site with no authentication, database connections, or server-side form API routes. Entries placed into the early-access waitlist or contact preview stay strictly in your browser session unless you email hello@stepfield.dev directly.",
+    body: "stepfield.dev is a static marketing site with no authentication, database connections, or server-side form API routes. Account creation and provider connections happen inside the Stepfield console (console.stepfield.dev).",
   },
   {
     title: "2. Least-privilege product connectors",
@@ -23,7 +23,7 @@ const SECTIONS = [
   },
   {
     title: "4. Retention & contact",
-    body: "If you correspond with us by email regarding early access, we use your contact details solely to coordinate onboarding and answer product questions. To request deletion or updates, write to hello@stepfield.dev.",
+    body: "If you correspond with us by email, we use your contact details solely to coordinate onboarding and answer product questions. To request deletion or updates, write to hello@stepfield.dev.",
   },
 ];
 

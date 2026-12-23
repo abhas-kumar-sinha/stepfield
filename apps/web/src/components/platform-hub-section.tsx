@@ -105,7 +105,7 @@ const ALL_ITEMS: HubItem[] = [
       "Scoped production tools and live context for Claude Code, Codex, and Cursor—human-gated by default.",
     palette: "steel-teal",
     pillPrefix: "Connected over",
-    pillSubject: "mcp.stepfield.dev",
+    pillSubject: "api.stepfield.dev/mcp",
     windowTitle: "MCP Tools",
     windowSlug: "prod-strict",
     headerRight: "search",

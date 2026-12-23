@@ -18,12 +18,12 @@ import { Reveal } from "./reveal";
 
 const CONTACT_FAQS = [
   {
-    q: "How do I request early access or a walkthrough?",
-    a: "Choose Early access & stack setup in the form above and share the providers you run today. We follow up by email to coordinate access and walk through how Stepfield connects without migration.",
+    q: "How do I get started or request a walkthrough?",
+    a: "Choose Stack setup & onboarding in the form above and share the providers you run today, or sign straight into the Stepfield console to connect your first workspace without migration.",
   },
   {
     q: "How quickly will Stepfield reply?",
-    a: "We aim to reply to messages within 2 business days. For active early-access preview questions, email hello@stepfield.dev directly with your stack summary.",
+    a: "We aim to reply to messages within 2 business days. For urgent questions, email hello@stepfield.dev directly with your stack summary.",
   },
   {
     q: "What should I include in my message?",
@@ -41,7 +41,7 @@ export function ContactView() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
-  const [topic, setTopic] = useState("Early access & stack setup");
+  const [topic, setTopic] = useState("Stack setup & onboarding");
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
@@ -93,7 +93,7 @@ export function ContactView() {
                 />
               </h1>
               <p className="mt-5 max-w-110 text-[16px] leading-[1.6] text-pretty text-foreground/80 sm:text-[17px]">
-                Ask about early access, provider integrations, Cloudflare DNS scoping, or
+                Ask about stack setup, provider integrations, Cloudflare DNS scoping, or
                 Remote MCP policies.
               </p>
 
@@ -193,8 +193,7 @@ export function ContactView() {
                   Message recorded
                 </h3>
                 <p className="mx-auto mt-2.5 max-w-100 text-[15px] leading-relaxed text-muted-foreground">
-                  Thanks, {name.trim()}. This early-access site saves inquiries locally
-                  only—for urgent questions, write directly to{" "}
+                  Thanks, {name.trim()}. For direct replies, write to{" "}
                   <a
                     href="mailto:hello@stepfield.dev"
                     className="text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground"
@@ -284,7 +283,7 @@ export function ContactView() {
                       onChange={(e) => setTopic(e.target.value)}
                       className="mt-2 h-11 w-full rounded-xl border border-white/12 bg-background px-3.5 text-sm text-foreground focus:border-accent focus:outline-none"
                     >
-                      <option>Early access &amp; stack setup</option>
+                      <option>Stack setup &amp; onboarding</option>
                       <option>Connector request</option>
                       <option>MCP &amp; security questions</option>
                       <option>Team pricing &amp; partnerships</option>
@@ -318,7 +317,7 @@ export function ContactView() {
 
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                   <p className="text-xs text-muted-foreground">
-                    Client-side early-access preview form (no backend submission).
+                    Prefer email? Write to hello@stepfield.dev.
                   </p>
                   <button
                     type="submit"

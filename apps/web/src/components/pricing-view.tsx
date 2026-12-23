@@ -6,8 +6,8 @@ import { ArrowRight, Check, Minus } from "lucide-react";
 import { BurnHeading } from "./burn-heading";
 import { CardGlow } from "./card-glow";
 import { ClosingCtaSection } from "./closing-cta-section";
+import { CONSOLE_SIGN_UP_URL } from "@/lib/urls";
 import { Reveal } from "./reveal";
-import { useWaitlist } from "./waitlist-provider";
 
 type BillingCycle = "monthly" | "yearly";
 type TierId = "starter" | "pro" | "team";
@@ -35,12 +35,12 @@ const TIERS: PricingTier[] = [
       "For solo developers and indie apps connecting their first production stack.",
     price: { monthly: "$0", yearly: "$0" },
     unit: {
-      monthly: ["free during", "early access"],
-      yearly: ["free during", "early access"],
+      monthly: ["free forever,", "no card needed"],
+      yearly: ["free forever,", "no card needed"],
     },
     tablePrice: {
-      monthly: ["$0 / month", "Free early access"],
-      yearly: ["$0 / month", "Free early access"],
+      monthly: ["$0 / month", "Free forever"],
+      yearly: ["$0 / month", "Free forever"],
     },
     cta: "Connect your stack",
     mobileCta: "Connect stack",
@@ -68,8 +68,8 @@ const TIERS: PricingTier[] = [
       monthly: ["$19 / workspace / mo", "Billed monthly"],
       yearly: ["$15 / workspace / mo", "Billed yearly"],
     },
-    cta: "Request Pro early access",
-    tableCta: "Request Pro",
+    cta: "Get started with Pro",
+    tableCta: "Start Pro",
     features: [
       "Unlimited services on the Live Infra Board",
       "All 18+ deployment, DNS, MCP, data & job connectors",
@@ -92,8 +92,8 @@ const TIERS: PricingTier[] = [
       monthly: ["$59 / team / mo", "Billed monthly"],
       yearly: ["$47 / team / mo", "Billed yearly"],
     },
-    cta: "Join Team waitlist",
-    tableCta: "Join Team",
+    cta: "Get started with Team",
+    tableCta: "Start Team",
     features: [
       "Everything in Pro",
       "Isolated client & environment workspaces",
@@ -255,7 +255,6 @@ function CellValue({ value }: { value: boolean | string }) {
 }
 
 export function PricingView() {
-  const { open } = useWaitlist();
   const reducedMotion = useReducedMotion();
   const cycleId = useId();
   const mobileTierId = useId();
@@ -279,8 +278,8 @@ export function PricingView() {
             </h1>
             <Reveal delay={0.06}>
               <p className="mt-5 max-w-140 text-[17px] leading-relaxed text-pretty text-muted-foreground sm:text-lg">
-                Start free during early access with zero hosting migration. Upgrade when
-                your team needs always-on root-cause diagnosis and governed MCP rollbacks.
+                Start free with zero hosting migration. Upgrade when your team needs
+                always-on root-cause diagnosis and governed MCP rollbacks.
               </p>
             </Reveal>
           </div>
@@ -369,9 +368,8 @@ export function PricingView() {
                         </span>
                       </p>
 
-                      <button
-                        type="button"
-                        onClick={() => open(`pricing-${tier.id}`)}
+                      <a
+                        href={CONSOLE_SIGN_UP_URL}
                         className={`group mt-8 flex h-10.5 w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-[13px]/none font-medium whitespace-nowrap transition-[background-color,transform] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] sm:h-12 sm:gap-2 sm:px-6 sm:text-[15px]/none ${
                           isFeatured
                             ? "bg-[#f7f3ec] text-[#0a0a09] hover:bg-white"
@@ -391,7 +389,7 @@ export function PricingView() {
                           strokeWidth={1.6}
                           aria-hidden="true"
                         />
-                      </button>
+                      </a>
                     </div>
 
                     <ul className="relative flex flex-col gap-3 text-[15px] leading-snug sm:max-lg:pt-1">
@@ -414,8 +412,8 @@ export function PricingView() {
 
           <Reveal delay={0.08}>
             <p className="mt-8 text-center text-sm text-muted-foreground">
-              Planned early-access pricing in USD. No card required to join the waitlist;
-              founding teams lock early-access rates prior to general availability.
+              All prices in USD. No card required to start on Starter; upgrade or change
+              plans anytime.
             </p>
           </Reveal>
 
@@ -506,9 +504,8 @@ export function PricingView() {
                                   {tier.tablePrice[cycle][1]}
                                 </span>
                               </span>
-                              <button
-                                type="button"
-                                onClick={() => open(`pricing-table-${tier.id}`)}
+                              <a
+                                href={CONSOLE_SIGN_UP_URL}
                                 className={`mt-4 inline-flex h-9 cursor-pointer items-center justify-center rounded-full px-4 text-xs font-medium whitespace-nowrap transition-[background-color,border-color,transform] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.97] ${
                                   isPro
                                     ? "bg-[#f7f3ec] text-[#0a0a09] hover:bg-white"
@@ -516,7 +513,7 @@ export function PricingView() {
                                 }`}
                               >
                                 {tier.tableCta}
-                              </button>
+                              </a>
                             </span>
                           </th>
                         );

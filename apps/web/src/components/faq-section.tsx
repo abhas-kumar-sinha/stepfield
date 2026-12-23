@@ -3,9 +3,9 @@
 import { useId, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Plus } from "lucide-react";
+import { CONSOLE_SIGN_UP_URL } from "@/lib/urls";
 import { BurnHeading } from "./burn-heading";
 import { Reveal } from "./reveal";
-import { useWaitlist } from "./waitlist-provider";
 
 const FAQS = [
   {
@@ -25,13 +25,12 @@ const FAQS = [
     a: "Unlike single-host canvases that only map services inside one PaaS, Stepfield renders your entire multi-provider stack—Vercel frontend, Railway API, Upstash Redis, Supabase Postgres, and Inngest workers—on one live topology board.",
   },
   {
-    q: "How does pricing work during early access?",
-    a: "Solo builders can start on the Free Starter tier during early access, with transparent Pro and Team tiers for always-on root-cause diagnosis, human-gated MCP rollbacks, and multi-workspace isolation. See the Pricing page for full details.",
+    q: "How does Stepfield pricing work?",
+    a: "Solo builders can start on the Free Starter tier, with transparent Pro and Team tiers for always-on root-cause diagnosis, human-gated MCP rollbacks, and multi-workspace isolation. See the Pricing page for full details.",
   },
 ];
 
 export function FaqSection() {
-  const { open } = useWaitlist();
   const reducedMotion = Boolean(useReducedMotion());
   const baseId = useId();
   const [openIdx, setOpenIdx] = useState<number | null>(0);
@@ -52,14 +51,13 @@ export function FaqSection() {
           </h2>
           <Reveal delay={0.05}>
             <p className="mt-4 max-w-110 text-[16px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
-              Evaluating Stepfield for your production stack? Request early access and
-              share the providers you run today.
+              Evaluating Stepfield for your production stack? Connect your providers and
+              explore the control plane in minutes.
             </p>
           </Reveal>
           <Reveal delay={0.1}>
-            <button
-              type="button"
-              onClick={() => open("faq")}
+            <a
+              href={CONSOLE_SIGN_UP_URL}
               className="group mt-7 inline-flex cursor-pointer items-center gap-1.5 rounded-full text-[15px] font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors duration-200 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
             >
               <span className="sm:hidden">Connect stack</span>
@@ -69,7 +67,7 @@ export function FaqSection() {
                 strokeWidth={1.6}
                 aria-hidden="true"
               />
-            </button>
+            </a>
           </Reveal>
         </div>
 

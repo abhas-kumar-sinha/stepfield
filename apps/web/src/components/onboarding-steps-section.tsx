@@ -299,7 +299,7 @@ export function OnboardingStepsSection() {
                   <div className="flex items-center justify-between gap-2 border-b border-white/7 pb-3">
                     <span className="inline-flex items-center gap-2 font-mono text-xs font-medium text-foreground">
                       <Terminal className="size-3.5 text-accent" aria-hidden="true" />
-                      mcp.stepfield.dev/prod
+                      api.stepfield.dev/mcp
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/4 px-2.5 py-0.5 text-xs text-muted-foreground">
                       <Lock className="size-3" aria-hidden="true" />
