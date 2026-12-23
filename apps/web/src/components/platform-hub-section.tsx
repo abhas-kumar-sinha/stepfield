@@ -155,14 +155,14 @@ function BoardFlowView({ reduced }: { reduced: boolean }) {
         initial={reduced ? false : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={reduced ? { duration: 0 } : { duration: 0.28, delay: 0.03, ease: EASE }}
-        className="relative z-10 flex w-full max-w-[208px] items-center gap-2.5 rounded-xl border border-white/[0.12] bg-[#16171a]/95 px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+        className="relative z-10 flex w-full max-w-52 items-center gap-2.5 rounded-xl border border-white/12 bg-[#16171a]/95 px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
       >
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.04] text-foreground/85">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/8 bg-white/4 text-foreground/85">
           <Server className="size-3.5" strokeWidth={1.65} aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="truncate text-xs leading-4 font-semibold text-foreground">core-api</p>
-          <p className="truncate text-xs leading-4 text-muted-foreground">Railway · Backend</p>
+          <p className="truncate font-semibold text-foreground text-xs/4">core-api</p>
+          <p className="truncate text-muted-foreground text-xs/4">Railway · Backend</p>
         </div>
       </motion.div>
 
@@ -170,7 +170,7 @@ function BoardFlowView({ reduced }: { reduced: boolean }) {
         aria-hidden="true"
         viewBox="0 0 320 34"
         fill="none"
-        className="h-[34px] w-full max-w-[320px] shrink-0 overflow-visible"
+        className="h-8.5 w-full max-w-[320px] shrink-0 overflow-visible"
       >
         <path
           d="M 160 0 L 160 12 M 160 12 L 88 12 Q 78 12 78 22 L 78 34 M 160 12 L 232 12 Q 242 12 242 22 L 242 34"
@@ -181,7 +181,7 @@ function BoardFlowView({ reduced }: { reduced: boolean }) {
         <circle cx="160" cy="12" r="2.75" fill="#16171a" stroke="rgba(246,245,242,0.5)" strokeWidth="1.2" />
       </svg>
 
-      <div className="relative z-10 grid w-full max-w-[348px] grid-cols-2 gap-3">
+      <div className="relative z-10 grid w-full max-w-87 grid-cols-2 gap-3">
         {[
           { title: "redis-cache", sub: "Upstash · 1.2ms", Icon: Zap, delay: 0.08 },
           { title: "postgres-db", sub: "Supabase · 96%", Icon: Database, delay: 0.12 },
@@ -191,20 +191,20 @@ function BoardFlowView({ reduced }: { reduced: boolean }) {
             initial={reduced ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={reduced ? { duration: 0 } : { duration: 0.28, delay, ease: EASE }}
-            className="flex items-center gap-2.5 rounded-xl border border-white/[0.11] bg-[#16171a]/95 px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
+            className="flex items-center gap-2.5 rounded-xl border border-white/11 bg-[#16171a]/95 px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
           >
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.04] text-foreground/85">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/8 bg-white/4 text-foreground/85">
               <Icon className="size-3.5" strokeWidth={1.65} aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <p className="truncate text-xs leading-4 font-semibold text-foreground">{title}</p>
-              <p className="truncate text-xs leading-4 text-muted-foreground">{sub}</p>
+              <p className="truncate font-semibold text-foreground text-xs/4">{title}</p>
+              <p className="truncate text-muted-foreground text-xs/4">{sub}</p>
             </div>
           </motion.div>
         ))}
       </div>
 
-      <div className="relative h-[34px] w-full max-w-[320px] shrink-0">
+      <div className="relative h-8.5 w-full max-w-[320px] shrink-0">
         <svg aria-hidden="true" viewBox="0 0 320 34" fill="none" className="size-full overflow-visible">
           <path
             d="M 78 0 L 78 12 Q 78 22 88 22 L 232 22 Q 242 22 242 12 L 242 0 M 160 22 L 160 34"
@@ -228,7 +228,7 @@ function BoardFlowView({ reduced }: { reduced: boolean }) {
           />
           <circle cx="160" cy="22" r="2.75" fill="#16171a" stroke="rgba(246,245,242,0.55)" strokeWidth="1.2" />
         </svg>
-        <span className="pointer-events-none absolute top-[38px] left-[-2px] font-mono text-xs text-accent-ink">
+        <span className="pointer-events-none absolute top-9.5 -left-0.5 font-mono text-xs text-accent-ink">
           retry
         </span>
       </div>
@@ -237,18 +237,18 @@ function BoardFlowView({ reduced }: { reduced: boolean }) {
         initial={reduced ? false : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={reduced ? { duration: 0 } : { duration: 0.3, delay: 0.16, ease: EASE }}
-        className="relative z-10 flex w-full max-w-[216px] items-center gap-2.5 rounded-xl border border-white/75 bg-[#1b1d21] px-3.5 py-2.5 shadow-[0_0_0_1px_rgba(255,255,255,0.16),0_16px_32px_-14px_rgba(0,0,0,0.85)]"
+        className="relative z-10 flex w-full max-w-54 items-center gap-2.5 rounded-xl border border-white/75 bg-[#1b1d21] px-3.5 py-2.5 shadow-[0_0_0_1px_rgba(255,255,255,0.16),0_16px_32px_-14px_rgba(0,0,0,0.85)]"
       >
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/[0.14] bg-white/[0.07] text-foreground">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/14 bg-white/7 text-foreground">
           <Workflow className="size-3.5" strokeWidth={1.7} aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="truncate text-xs leading-4 font-semibold text-foreground">inngest-worker</p>
-          <p className="truncate text-xs leading-4 text-muted-foreground">Durable queue · 3 retries</p>
+          <p className="truncate font-semibold text-foreground text-xs/4">inngest-worker</p>
+          <p className="truncate text-muted-foreground text-xs/4">Durable queue · 3 retries</p>
         </div>
       </motion.div>
 
-      <svg aria-hidden="true" viewBox="0 0 24 26" fill="none" className="h-[26px] w-6 shrink-0">
+      <svg aria-hidden="true" viewBox="0 0 24 26" fill="none" className="h-6.5 w-6 shrink-0">
         <line x1="12" y1="0" x2="12" y2="26" stroke="rgba(246, 245, 242, 0.26)" strokeWidth="1.25" />
       </svg>
 
@@ -256,14 +256,14 @@ function BoardFlowView({ reduced }: { reduced: boolean }) {
         initial={reduced ? false : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={reduced ? { duration: 0 } : { duration: 0.3, delay: 0.2, ease: EASE }}
-        className="relative z-10 flex w-full max-w-[216px] items-center gap-2.5 rounded-xl border border-white/[0.1] bg-[#141619]/95 px-3.5 py-2.5"
+        className="relative z-10 flex w-full max-w-54 items-center gap-2.5 rounded-xl border border-white/10 bg-[#141619]/95 px-3.5 py-2.5"
       >
         <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-status-ok/25 bg-status-ok/10 text-status-ok">
           <ShieldCheck className="size-3.5" strokeWidth={1.7} aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="truncate text-xs leading-4 font-semibold text-foreground">Healthy state verified</p>
-          <p className="truncate text-xs leading-4 text-muted-foreground">Synced across 5 nodes</p>
+          <p className="truncate font-semibold text-foreground text-xs/4">Healthy state verified</p>
+          <p className="truncate text-muted-foreground text-xs/4">Synced across 5 nodes</p>
         </div>
       </motion.div>
 
@@ -271,10 +271,10 @@ function BoardFlowView({ reduced }: { reduced: boolean }) {
         initial={reduced ? false : { opacity: 0, y: 12, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={reduced ? { duration: 0 } : { duration: 0.34, delay: 0.22, ease: EASE }}
-        className="absolute right-3.5 bottom-3.5 z-20 w-[200px] rounded-2xl border border-white/[0.15] bg-[#16181c]/96 p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_24px_48px_-14px_rgba(0,0,0,0.9)] backdrop-blur-xl"
+        className="absolute right-3.5 bottom-3.5 z-20 w-50 rounded-2xl border border-white/15 bg-[#16181c]/96 p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_24px_48px_-14px_rgba(0,0,0,0.9)] backdrop-blur-xl"
       >
-        <div className="flex items-center gap-2 border-b border-white/[0.08] pb-2">
-          <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-white/[0.08] text-foreground">
+        <div className="flex items-center gap-2 border-b border-white/8 pb-2">
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-white/8 text-foreground">
             <Bell className="size-3.5" strokeWidth={1.7} aria-hidden="true" />
           </span>
           <span className="truncate text-xs font-semibold text-foreground">Sentinel inspector</span>
@@ -315,7 +315,7 @@ function SentinelHarnessView({ reduced }: { reduced: boolean }) {
       <div>
         {/* Top 3 live telemetry metric tiles with animated rings */}
         <div className="grid grid-cols-3 gap-2">
-          <div className="flex items-center gap-2.5 rounded-xl border border-white/[0.08] bg-[#151619] p-2.5">
+          <div className="flex items-center gap-2.5 rounded-xl border border-white/8 bg-[#151619] p-2.5">
             <svg viewBox="0 0 36 36" className="size-8 shrink-0 -rotate-90" aria-hidden="true">
               <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="3" />
               <motion.circle
@@ -338,7 +338,7 @@ function SentinelHarnessView({ reduced }: { reduced: boolean }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 rounded-xl border border-white/[0.08] bg-[#151619] p-2.5">
+          <div className="flex items-center gap-2.5 rounded-xl border border-white/8 bg-[#151619] p-2.5">
             <svg viewBox="0 0 36 36" className="size-8 shrink-0 -rotate-90" aria-hidden="true">
               <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="3" />
               <motion.circle
@@ -361,7 +361,7 @@ function SentinelHarnessView({ reduced }: { reduced: boolean }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-[#151619] p-2.5">
+          <div className="flex items-center gap-2 rounded-xl border border-white/8 bg-[#151619] p-2.5">
             <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-status-ok/30 bg-status-ok/15 text-status-ok">
               <ShieldCheck className="size-3.5" strokeWidth={1.8} aria-hidden="true" />
             </span>
@@ -373,7 +373,7 @@ function SentinelHarnessView({ reduced }: { reduced: boolean }) {
         </div>
 
         {/* Staggered sentinel checklist rows */}
-        <ul className="mt-3 divide-y divide-white/[0.06] rounded-xl border border-white/[0.06] bg-[#121316]/80 px-3">
+        <ul className="mt-3 divide-y divide-white/6 rounded-xl border border-white/6 bg-[#121316]/80 px-3">
           {rows.map((row, idx) => {
             const Icon = row.icon;
             return (
@@ -418,13 +418,13 @@ function SentinelHarnessView({ reduced }: { reduced: boolean }) {
         initial={reduced ? false : { opacity: 0, y: 12, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={reduced ? { duration: 0 } : { duration: 0.34, delay: 0.24, ease: EASE }}
-        className="absolute right-3 bottom-3 z-20 w-[204px] rounded-2xl border border-white/[0.15] bg-[#16181c]/96 p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_20px_44px_-12px_rgba(0,0,0,0.9)] backdrop-blur-xl"
+        className="absolute right-3 bottom-3 z-20 w-51 rounded-2xl border border-white/15 bg-[#16181c]/96 p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_20px_44px_-12px_rgba(0,0,0,0.9)] backdrop-blur-xl"
       >
         <p className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
           <Power className="size-3.5 text-foreground/80" strokeWidth={1.7} aria-hidden="true" />
           Read-only by default
         </p>
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+        <p className="mt-1 text-muted-foreground text-xs/relaxed">
           Sentinel never mutates production until a named engineer approves.
         </p>
       </motion.div>
@@ -447,7 +447,7 @@ function ReleaseGraphView({ reduced }: { reduced: boolean }) {
 
   return (
     <div className="sf-board-dots relative flex flex-1 flex-col items-center justify-center overflow-hidden p-4">
-      <div className="relative h-[320px] w-full max-w-[360px]">
+      <div className="relative h-80 w-full max-w-90">
         {/* Radial SVG spokes */}
         <svg
           aria-hidden="true"
@@ -484,7 +484,7 @@ function ReleaseGraphView({ reduced }: { reduced: boolean }) {
             animate={{ opacity: 1, scale: 1 }}
             transition={reduced ? { duration: 0 } : { duration: 0.3, delay: 0.08 + idx * 0.04, ease: EASE }}
             title={label}
-            className="absolute flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-xl border border-white/[0.12] bg-[#18191d] text-foreground/85 shadow-lg"
+            className="absolute flex size-11 items-center justify-center rounded-xl border border-white/12 bg-[#18191d] text-foreground/85 shadow-lg -translate-1/2"
           >
             <Icon className="size-4" strokeWidth={1.6} aria-hidden="true" />
           </motion.div>
@@ -495,7 +495,7 @@ function ReleaseGraphView({ reduced }: { reduced: boolean }) {
           initial={reduced ? false : { opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={reduced ? { duration: 0 } : { duration: 0.34, ease: EASE }}
-          className="absolute top-[49%] left-1/2 z-10 flex w-[174px] -translate-x-1/2 -translate-y-1/2 flex-col items-center rounded-2xl border border-white/80 bg-[#f4f3ef] px-4 py-4 text-center text-[#0c0c0d] shadow-[0_20px_48px_-14px_rgba(0,0,0,0.85)]"
+          className="absolute top-[49%] left-1/2 z-10 flex w-43.5 flex-col items-center rounded-2xl border border-white/80 bg-[#f4f3ef] text-center text-[#0c0c0d] shadow-[0_20px_48px_-14px_rgba(0,0,0,0.85)] -translate-1/2 p-4"
         >
           <Box className="size-4.5 text-[#141416]" strokeWidth={1.7} aria-hidden="true" />
           <p className="mt-2 text-sm font-semibold tracking-[-0.015em]">core-api</p>
@@ -508,7 +508,7 @@ function ReleaseGraphView({ reduced }: { reduced: boolean }) {
         initial={reduced ? false : { opacity: 0, y: 12, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={reduced ? { duration: 0 } : { duration: 0.35, delay: 0.22, ease: EASE }}
-        className="absolute right-3.5 bottom-3.5 z-20 w-[248px] rounded-2xl border border-white/[0.15] bg-[#16181c]/96 p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_22px_48px_-12px_rgba(0,0,0,0.9)] backdrop-blur-xl"
+        className="absolute right-3.5 bottom-3.5 z-20 w-62 rounded-2xl border border-white/15 bg-[#16181c]/96 p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_22px_48px_-12px_rgba(0,0,0,0.9)] backdrop-blur-xl"
       >
         <div className="flex items-center justify-between gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5 font-medium text-accent-ink">
@@ -521,10 +521,10 @@ function ReleaseGraphView({ reduced }: { reduced: boolean }) {
           pool_max lowered 64 → 40
         </p>
         <div className="mt-2.5 flex flex-wrap gap-1.5 font-mono text-xs">
-          <span className="rounded-md border border-white/[0.1] bg-white/[0.05] px-2 py-0.5 text-foreground/90">
+          <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-foreground/90">
             PR #418
           </span>
-          <span className="rounded-md border border-white/[0.1] bg-white/[0.05] px-2 py-0.5 text-muted-foreground">
+          <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-muted-foreground">
             Linked to 3 services
           </span>
         </div>
@@ -560,11 +560,11 @@ function McpCatalogView({ reduced }: { reduced: boolean }) {
               className={`flex flex-col justify-between rounded-xl border p-3 ${
                 tool.active
                   ? "border-white/25 bg-[#1a1c21]"
-                  : "border-white/[0.08] bg-[#141518]"
+                  : "border-white/8 bg-[#141518]"
               }`}
             >
               <div className="flex items-start gap-2.5">
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.05] text-foreground/85">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/8 bg-white/5 text-foreground/85">
                   <Icon className="size-3.5" strokeWidth={1.65} aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
@@ -578,7 +578,7 @@ function McpCatalogView({ reduced }: { reduced: boolean }) {
                   className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
                     tool.active
                       ? "bg-white text-[#0c0c0d]"
-                      : "border border-white/[0.1] bg-white/[0.05] text-foreground/85"
+                      : "border border-white/10 bg-white/5 text-foreground/85"
                   }`}
                 >
                   Run
@@ -594,7 +594,7 @@ function McpCatalogView({ reduced }: { reduced: boolean }) {
         initial={reduced ? false : { opacity: 0, y: 14, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={reduced ? { duration: 0 } : { duration: 0.35, delay: 0.2, ease: EASE }}
-        className="absolute right-3 bottom-3 z-20 w-[252px] rounded-2xl border border-white/[0.16] bg-[#15171b]/98 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_26px_54px_-12px_rgba(0,0,0,0.92)] backdrop-blur-xl"
+        className="absolute right-3 bottom-3 z-20 w-63 rounded-2xl border border-white/16 bg-[#15171b]/98 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_26px_54px_-12px_rgba(0,0,0,0.92)] backdrop-blur-xl"
       >
         <p className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
           <Play className="size-3 text-accent" strokeWidth={2} aria-hidden="true" />
@@ -604,7 +604,7 @@ function McpCatalogView({ reduced }: { reduced: boolean }) {
         <div className="mt-3 space-y-2.5">
           <div>
             <p className="text-xs text-muted-foreground">Target snapshot</p>
-            <div className="mt-1 flex items-center gap-2 rounded-lg border border-white/[0.12] bg-[#0e0f12] px-2.5 py-1.5 font-mono text-xs text-foreground">
+            <div className="mt-1 flex items-center gap-2 rounded-lg border border-white/12 bg-[#0e0f12] px-2.5 py-1.5 font-mono text-xs text-foreground">
               <Server className="size-3 text-muted-foreground" aria-hidden="true" />
               <span>core-api@dpl_8b2f09a</span>
             </div>
@@ -612,7 +612,7 @@ function McpCatalogView({ reduced }: { reduced: boolean }) {
 
           <div>
             <p className="text-xs text-muted-foreground">MCP agent</p>
-            <div className="mt-1 flex items-center justify-between rounded-lg border border-white/[0.12] bg-[#0e0f12] px-2.5 py-1.5 text-xs text-foreground">
+            <div className="mt-1 flex items-center justify-between rounded-lg border border-white/12 bg-[#0e0f12] px-2.5 py-1.5 text-xs text-foreground">
               <span className="inline-flex items-center gap-1.5">
                 <Bot className="size-3 text-accent" aria-hidden="true" />
                 Claude Code · prod-strict
@@ -623,7 +623,7 @@ function McpCatalogView({ reduced }: { reduced: boolean }) {
         </div>
 
         <div className="mt-3.5 flex items-center justify-end gap-2">
-          <span className="rounded-lg border border-white/[0.1] bg-white/[0.04] px-2.5 py-1 text-xs text-muted-foreground">
+          <span className="rounded-lg border border-white/10 bg-white/4 px-2.5 py-1 text-xs text-muted-foreground">
             Dry-run
           </span>
           <span className="rounded-lg bg-white px-3 py-1 text-xs font-semibold text-[#0c0c0d]">
@@ -653,7 +653,7 @@ function GateApprovalView({ reduced }: { reduced: boolean }) {
         initial={reduced ? false : { opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={reduced ? { duration: 0 } : { duration: 0.28, ease: EASE }}
-        className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#151619] px-3.5 py-3"
+        className="flex items-center justify-between gap-3 rounded-xl border border-white/8 bg-[#151619] px-3.5 py-3"
       >
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-[#0c0c0d]">
@@ -676,7 +676,7 @@ function GateApprovalView({ reduced }: { reduced: boolean }) {
 
       {/* Center approval ring + 4 gate statuses */}
       <div className="flex items-center gap-4 px-1">
-        <div className="relative flex size-[92px] shrink-0 items-center justify-center">
+        <div className="relative flex size-23 shrink-0 items-center justify-center">
           <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden="true">
             <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="8" />
             <motion.circle
@@ -699,7 +699,7 @@ function GateApprovalView({ reduced }: { reduced: boolean }) {
           </div>
         </div>
 
-        <ul className="min-w-0 flex-1 divide-y divide-white/[0.06]">
+        <ul className="min-w-0 flex-1 divide-y divide-white/6">
           {gates.map((gate, idx) => (
             <motion.li
               key={gate.label}
@@ -712,7 +712,7 @@ function GateApprovalView({ reduced }: { reduced: boolean }) {
                 <span
                   className={`flex size-4 shrink-0 items-center justify-center rounded-full ${
                     gate.ok
-                      ? "bg-white/[0.09] text-foreground/80"
+                      ? "bg-white/9 text-foreground/80"
                       : "bg-status-warn/20 text-status-warn"
                   }`}
                 >
@@ -733,8 +733,8 @@ function GateApprovalView({ reduced }: { reduced: boolean }) {
       </div>
 
       {/* Audit log panel */}
-      <div className="rounded-xl border border-white/[0.07] bg-[#131417] p-3">
-        <div className="flex items-center justify-between border-b border-white/[0.06] pb-2 text-xs">
+      <div className="rounded-xl border border-white/7 bg-[#131417] p-3">
+        <div className="flex items-center justify-between border-b border-white/6 pb-2 text-xs">
           <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
             <Fingerprint className="size-3.5 text-muted-foreground" aria-hidden="true" />
             Audit record
@@ -748,7 +748,7 @@ function GateApprovalView({ reduced }: { reduced: boolean }) {
       </div>
 
       {/* Bottom Human Approver Bar */}
-      <div className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-[#151619] px-3 py-2.5">
+      <div className="flex items-center justify-between gap-2 rounded-xl border border-white/8 bg-[#151619] px-3 py-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#f4f3ef] text-xs font-semibold text-[#0c0c0d]">
             AS
@@ -759,7 +759,7 @@ function GateApprovalView({ reduced }: { reduced: boolean }) {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
-          <span className="rounded-lg border border-white/[0.1] bg-white/[0.04] px-2.5 py-1.5 text-xs text-foreground/85">
+          <span className="rounded-lg border border-white/10 bg-white/4 px-2.5 py-1.5 text-xs text-foreground/85">
             Reject
           </span>
           <span className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#0c0c0d]">
@@ -797,7 +797,7 @@ function SpendIntelView({ reduced }: { reduced: boolean }) {
               initial={reduced ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={reduced ? { duration: 0 } : { duration: 0.28, delay: idx * 0.05, ease: EASE }}
-              className="rounded-xl border border-white/[0.08] bg-[#151619] p-2.5"
+              className="rounded-xl border border-white/8 bg-[#151619] p-2.5"
             >
               <div className="flex items-center justify-between gap-1 text-xs">
                 <span className="truncate text-muted-foreground">{kpi.label}</span>
@@ -805,7 +805,7 @@ function SpendIntelView({ reduced }: { reduced: boolean }) {
                   {kpi.delta}
                 </span>
               </div>
-              <p className="mt-1.5 text-lg leading-tight font-semibold tracking-[-0.02em] text-foreground">
+              <p className="mt-1.5 font-semibold tracking-[-0.02em] text-foreground text-lg/tight">
                 {kpi.value}
               </p>
               <p className="mt-0.5 truncate text-xs text-muted-foreground">{kpi.sub}</p>
@@ -814,7 +814,7 @@ function SpendIntelView({ reduced }: { reduced: boolean }) {
         </div>
 
         {/* Animated Area / Line Chart */}
-        <div className="mt-3 rounded-xl border border-white/[0.07] bg-[#121316] p-3">
+        <div className="mt-3 rounded-xl border border-white/7 bg-[#121316] p-3">
           <div className="flex items-center justify-between text-xs">
             <div className="flex items-center gap-3">
               <span className="inline-flex items-center gap-1.5 text-foreground/90">
@@ -829,7 +829,7 @@ function SpendIntelView({ reduced }: { reduced: boolean }) {
             <span className="font-mono text-muted-foreground">sample data</span>
           </div>
 
-          <div className="relative mt-2 h-[155px] w-full">
+          <div className="relative mt-2 h-38.75 w-full">
             <svg viewBox="0 0 360 140" fill="none" className="size-full overflow-visible" aria-hidden="true">
               <defs>
                 <linearGradient id="sf-spend-fill" x1="0" y1="0" x2="0" y2="1">
@@ -874,8 +874,8 @@ function SpendIntelView({ reduced }: { reduced: boolean }) {
 
             {/* White chart tooltip */}
             <div className="pointer-events-none absolute top-[46%] right-[14%] rounded-lg bg-[#f6f5f2] px-2.5 py-1.5 text-[#0c0c0d] shadow-lg">
-              <p className="text-xs leading-tight text-[#5a5853]">Week 3</p>
-              <p className="font-mono text-xs leading-tight font-semibold">$468 run</p>
+              <p className="text-[#5a5853] text-xs/tight">Week 3</p>
+              <p className="font-mono font-semibold text-xs/tight">$468 run</p>
             </div>
           </div>
         </div>
@@ -892,14 +892,14 @@ function SpendIntelView({ reduced }: { reduced: boolean }) {
         initial={reduced ? false : { opacity: 0, y: 12, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={reduced ? { duration: 0 } : { duration: 0.35, delay: 0.2, ease: EASE }}
-        className="absolute right-3 bottom-3 z-20 w-[216px] rounded-2xl border border-white/[0.15] bg-[#16181c]/96 p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_22px_48px_-12px_rgba(0,0,0,0.9)] backdrop-blur-xl"
+        className="absolute right-3 bottom-3 z-20 w-54 rounded-2xl border border-white/15 bg-[#16181c]/96 p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_22px_48px_-12px_rgba(0,0,0,0.9)] backdrop-blur-xl"
       >
         <p className="text-xs font-semibold text-foreground">By provider</p>
         <div className="mt-2.5 space-y-2">
           {providers.map((row, idx) => (
             <div key={row.name} className="flex items-center gap-2 text-xs">
               <span className="w-16 truncate text-muted-foreground">{row.name}</span>
-              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.08]">
+              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/8">
                 <motion.span
                   initial={reduced ? false : { width: 0 }}
                   animate={{ width: row.pct }}
@@ -923,7 +923,7 @@ function StudioHeaderRight({ type }: { type: HubItem["headerRight"] }) {
     case "action":
       return (
         <div className="flex shrink-0 items-center gap-1.5">
-          <span className="rounded-md border border-white/[0.08] bg-white/[0.05] px-2 py-1 text-xs text-muted-foreground">
+          <span className="rounded-md border border-white/8 bg-white/5 px-2 py-1 text-xs text-muted-foreground">
             Live
           </span>
           <span className="inline-flex items-center gap-1 rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-[#0c0c0d]">
@@ -941,28 +941,28 @@ function StudioHeaderRight({ type }: { type: HubItem["headerRight"] }) {
       );
     case "graph":
       return (
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.05] px-2.5 py-0.5 text-xs text-foreground/85">
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs text-foreground/85">
           <GitBranch className="size-3" aria-hidden="true" />
           Graph
         </span>
       );
     case "search":
       return (
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.05] px-2.5 py-0.5 text-xs text-muted-foreground">
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs text-muted-foreground">
           <Search className="size-3" aria-hidden="true" />
           Search
         </span>
       );
     case "branch":
       return (
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/[0.1] bg-white/[0.05] px-2.5 py-0.5 font-mono text-xs text-foreground/85">
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 font-mono text-xs text-foreground/85">
           <GitBranch className="size-3" aria-hidden="true" />
           dpl_8b2f09a
         </span>
       );
     case "clouds":
       return (
-        <span className="shrink-0 rounded-full border border-white/[0.1] bg-white/[0.05] px-2.5 py-0.5 text-xs text-foreground/85">
+        <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs text-foreground/85">
           4 clouds
         </span>
       );
@@ -1043,10 +1043,10 @@ export function PlatformHubSection() {
           setActiveIdx(idx);
           setCycleNonce((n) => n + 1);
         }}
-        className={`relative flex min-h-[196px] flex-1 cursor-pointer flex-col justify-between overflow-hidden rounded-[20px] border p-6 text-left transition-[border-color,background-color,box-shadow] duration-250 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:min-h-[218px] lg:p-7 ${
+        className={`relative flex min-h-49 flex-1 cursor-pointer flex-col justify-between overflow-hidden rounded-[20px] border p-6 text-left transition-[border-color,background-color,box-shadow] duration-250 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:min-h-54.5 lg:p-7 ${
           isSelected
-            ? "border-white/24 bg-gradient-to-b from-[#23252a] via-[#1a1c20] to-[#151619] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_14px_34px_-16px_rgba(0,0,0,0.75)]"
-            : "border-white/[0.07] bg-gradient-to-b from-[#151618] to-[#111214] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-white/18 hover:from-[#1b1d21] hover:to-[#141518]"
+            ? "border-white/24 bg-linear-to-b from-[#23252a] via-[#1a1c20] to-[#151619] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_14px_34px_-16px_rgba(0,0,0,0.75)]"
+            : "border-white/7 bg-linear-to-b from-[#151618] to-[#111214] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-white/18 hover:from-[#1b1d21] hover:to-[#141518]"
         }`}
       >
         <div>
@@ -1058,14 +1058,14 @@ export function PlatformHubSection() {
           <h3 className="mt-5 text-[19px] leading-snug font-medium tracking-[-0.02em] text-foreground">
             {item.title}
           </h3>
-          <p className="mt-2.5 text-[14px] leading-relaxed text-pretty text-muted-foreground">
+          <p className="mt-2.5 text-pretty text-muted-foreground text-sm/relaxed">
             {item.description}
           </p>
         </div>
 
         <span
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-[2.5px] bg-white/[0.06]"
+          className="absolute inset-x-0 bottom-0 h-[2.5px] bg-white/6"
         >
           {isSelected ? (
             <motion.span
@@ -1092,16 +1092,16 @@ export function PlatformHubSection() {
       aria-labelledby="hub-title"
       className="scroll-mt-24 pt-14 pb-5 sm:pt-20 sm:pb-6 lg:pt-24 lg:pb-8"
     >
-      <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
+      <div className="mx-auto w-full max-w-300 px-5 sm:px-8 lg:px-10">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <h2
             id="hub-title"
-            className="max-w-[560px] text-[clamp(1.875rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
+            className="max-w-140 text-[clamp(1.875rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
           >
             <BurnHeading text="One AI production platform, and how its pieces connect" />
           </h2>
           <Reveal delay={0.05}>
-            <p className="max-w-[360px] text-[16px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
+            <p className="max-w-90 text-[16px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
               Every capability shares the same live topology, sentinel stream, and MCP
               governance layer.
             </p>
@@ -1114,7 +1114,7 @@ export function PlatformHubSection() {
 
           <div
             ref={stageRef}
-            className="relative flex h-[430px] items-center justify-center overflow-hidden rounded-[22px] border border-white/[0.15] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_24px_60px_-24px_rgba(0,0,0,0.75)] sm:h-[580px] lg:h-[690px]"
+            className="relative flex h-107.5 items-center justify-center overflow-hidden rounded-[22px] border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_24px_60px_-24px_rgba(0,0,0,0.75)] sm:h-145 lg:h-172.5"
           >
             <OrganicMist
               palette={current.palette}
@@ -1125,16 +1125,16 @@ export function PlatformHubSection() {
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-8 top-0 z-10 h-px bg-gradient-to-r from-transparent via-white/45 to-transparent"
+              className="pointer-events-none absolute inset-x-8 top-0 z-10 h-px bg-linear-to-r from-transparent via-white/45 to-transparent"
             />
 
             {/* Proportionally scaled fixed-dimension studio frame (Revolte PlatformExplorer_frame pattern) */}
             <div
               style={{ transform: `scale(${stageScale})` }}
-              className="relative z-10 flex h-[516px] w-[448px] shrink-0 origin-center flex-col"
+              className="relative z-10 flex h-129 w-md shrink-0 origin-center flex-col"
             >
               {/* Floating context pill above studio window */}
-              <div className="mb-2.5 inline-flex max-w-full items-center gap-2 self-start rounded-full border border-white/[0.14] bg-[#101113]/90 px-3.5 py-1.5 text-xs shadow-lg backdrop-blur-md">
+              <div className="mb-2.5 inline-flex max-w-full items-center gap-2 self-start rounded-full border border-white/14 bg-[#101113]/90 px-3.5 py-1.5 text-xs shadow-lg backdrop-blur-md">
                 <GitBranch className="size-3 shrink-0 text-foreground/80" strokeWidth={1.7} aria-hidden="true" />
                 <span className="truncate text-muted-foreground">{current.pillPrefix}</span>
                 <span className="truncate font-medium text-foreground">
@@ -1143,9 +1143,9 @@ export function PlatformHubSection() {
               </div>
 
               {/* Fixed-height Studio Window (472px — never expands or contracts on tab switch) */}
-              <div className="flex h-[472px] flex-col overflow-hidden rounded-[18px] border border-white/[0.14] bg-[#0e0f11] shadow-[0_28px_64px_-18px_rgba(0,0,0,0.85)]">
+              <div className="flex h-118 flex-col overflow-hidden rounded-[18px] border border-white/14 bg-[#0e0f11] shadow-[0_28px_64px_-18px_rgba(0,0,0,0.85)]">
                 {/* Consistent macOS Studio Window Chrome */}
-                <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/[0.08] bg-[#131417] px-4 py-2.5">
+                <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/8 bg-[#131417] px-4 py-2.5">
                   <div className="flex min-w-0 items-center gap-2">
                     <span className="flex shrink-0 gap-1.5" aria-hidden="true">
                       <span className="size-2.5 rounded-full bg-[#ff5f56]/90" />
@@ -1184,12 +1184,12 @@ export function PlatformHubSection() {
 
         {/* Mobile & Tablet bare editorial readout (NO card box) + 6-segment story progress bar */}
         <div className="mt-6 lg:hidden">
-          <div className="min-h-[124px]">
+          <div className="min-h-31">
             <div className="flex items-center gap-2.5 font-mono text-xs tabular-nums">
               <span className="font-semibold text-accent">{current.num}</span>
               <span className="text-muted-foreground">{current.tag}</span>
             </div>
-            <h3 className="mt-2.5 text-[24px] leading-tight font-medium tracking-[-0.025em] text-foreground">
+            <h3 className="mt-2.5 font-medium tracking-tight text-foreground text-2xl/tight">
               {current.title}
             </h3>
             <p className="mt-2 text-[15px] leading-relaxed text-pretty text-muted-foreground">

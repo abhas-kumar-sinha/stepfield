@@ -96,7 +96,7 @@ export function OperatingModelSection() {
       aria-labelledby="operating-model-title"
       className="scroll-mt-24 py-14 sm:py-20 lg:py-24"
     >
-      <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
+      <div className="mx-auto w-full max-w-300 px-5 sm:px-8 lg:px-10">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <h2
             id="operating-model-title"
@@ -131,13 +131,13 @@ export function OperatingModelSection() {
           <div
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
-            className="relative isolate flex min-h-[420px] flex-col items-center justify-center overflow-hidden rounded-[24px] border border-white/[0.14] px-4 py-10 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_24px_60px_-24px_rgba(0,0,0,0.75)] sm:min-h-[500px] sm:rounded-[28px] sm:px-10 sm:py-16 lg:min-h-[540px] lg:px-12 lg:py-20"
+            className="relative isolate flex min-h-105 flex-col items-center justify-center overflow-hidden rounded-3xl border border-white/14 px-4 py-10 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_24px_60px_-24px_rgba(0,0,0,0.75)] sm:min-h-125 sm:rounded-[28px] sm:px-10 sm:py-16 lg:min-h-135 lg:px-12 lg:py-20"
           >
             <OrganicMist palette={current.palette} metallic grain={0.095} seed={1.35} />
             {/* Tactile monochrome film grain overlay */}
             <svg
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-[5] size-full opacity-[0.22] mix-blend-overlay"
+              className="pointer-events-none absolute inset-0 z-5 size-full opacity-[0.22] mix-blend-overlay"
             >
               <filter id="sf-stage-grain">
                 <feTurbulence
@@ -152,14 +152,14 @@ export function OperatingModelSection() {
             </svg>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-10 top-0 z-10 h-px bg-gradient-to-r from-transparent via-white/45 to-transparent"
+              className="pointer-events-none absolute inset-x-10 top-0 z-10 h-px bg-linear-to-r from-transparent via-white/45 to-transparent"
             />
 
             {/* Single-row responsive frosted pill tabs (never wraps awkwardly on mobile) */}
             <div
               role="tablist"
               aria-label="Stepfield operational loop"
-              className="relative z-20 grid w-full max-w-[440px] grid-cols-3 gap-1.5 rounded-full border border-white/[0.12] bg-black/40 p-1 backdrop-blur-md sm:inline-flex sm:w-auto sm:max-w-none sm:gap-2 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none"
+              className="relative z-20 grid w-full max-w-110 grid-cols-3 gap-1.5 rounded-full border border-white/12 bg-black/40 p-1 backdrop-blur-md sm:inline-flex sm:w-auto sm:max-w-none sm:gap-2 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none"
             >
               {STAGES.map((stage, idx) => {
                 const active = idx === activeIdx;
@@ -198,7 +198,7 @@ export function OperatingModelSection() {
             {/* Mobile & tablet compact milestone bar (replaces desktop side rail cleanly) */}
             <div
               aria-hidden="true"
-              className="relative z-10 mt-6 w-full max-w-[480px] lg:hidden"
+              className="relative z-10 mt-6 w-full max-w-120 lg:hidden"
             >
               <div className="relative h-1 w-full overflow-hidden rounded-full bg-white/20">
                 <motion.div
@@ -257,7 +257,7 @@ export function OperatingModelSection() {
                         className="absolute top-0 flex -translate-x-1/2 flex-col items-center"
                       >
                         <span
-                          className={`-mt-[4px] size-2 rounded-full transition-colors duration-300 ${
+                          className={`-mt-1 size-2 rounded-full transition-colors duration-300 ${
                             lit
                               ? "bg-white shadow-[0_0_10px_rgba(255,255,255,0.85)]"
                               : "bg-white/40"
@@ -278,14 +278,14 @@ export function OperatingModelSection() {
                 </div>
               </div>
 
-              <div className="relative w-full max-w-[480px] pb-6 sm:pb-7">
+              <div className="relative w-full max-w-120 pb-6 sm:pb-7">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-5 top-7 bottom-0 rounded-2xl border border-white/20 bg-white/[0.14] backdrop-blur-md sm:inset-x-6"
+                  className="pointer-events-none absolute inset-x-5 top-7 bottom-0 rounded-2xl border border-white/20 bg-white/14 backdrop-blur-md sm:inset-x-6"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-2.5 top-3.5 bottom-3 rounded-2xl border border-white/35 bg-white/[0.32] backdrop-blur-md sm:inset-x-3"
+                  className="pointer-events-none absolute inset-x-2.5 top-3.5 bottom-3 rounded-2xl border border-white/35 bg-white/32 backdrop-blur-md sm:inset-x-3"
                 />
 
                 <AnimatePresence initial={false} mode="wait">
@@ -305,13 +305,13 @@ export function OperatingModelSection() {
                         ? { duration: 0 }
                         : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
                     }
-                    className="relative flex flex-col gap-3 rounded-2xl border border-white/80 bg-[#eef0f3] bg-gradient-to-b from-[#f8f9fb] via-[#eff1f4] to-[#e4e7ec] p-4.5 text-[#0c0d0f] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_26px_64px_-18px_rgba(0,0,0,0.72)] sm:flex-row sm:items-center sm:gap-4 sm:px-6 sm:py-5"
+                    className="relative flex flex-col gap-3 rounded-2xl border border-white/80 bg-[#eef0f3] bg-linear-to-b from-[#f8f9fb] via-[#eff1f4] to-[#e4e7ec] p-4.5 text-[#0c0d0f] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_26px_64px_-18px_rgba(0,0,0,0.72)] sm:flex-row sm:items-center sm:gap-4 sm:px-6 sm:py-5"
                   >
                     <div className="flex items-center justify-between gap-3 sm:contents">
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-black/[0.08] bg-gradient-to-b from-[#ffffff] to-[#dfe3e8] text-[#14161a] shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] sm:size-11">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-black/8 bg-linear-to-b from-[#ffffff] to-[#dfe3e8] text-[#14161a] shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] sm:size-11">
                         <Icon className="size-4.5" strokeWidth={1.7} aria-hidden="true" />
                       </span>
-                      <span className="shrink-0 rounded-full border border-black/[0.08] bg-gradient-to-b from-[#eceff3] to-[#dde1e7] px-3 py-1 text-xs font-medium text-[#22262e] sm:order-last">
+                      <span className="shrink-0 rounded-full border border-black/8 bg-linear-to-b from-[#eceff3] to-[#dde1e7] px-3 py-1 text-xs font-medium text-[#22262e] sm:order-last">
                         {current.badge}
                       </span>
                     </div>
@@ -328,7 +328,7 @@ export function OperatingModelSection() {
               </div>
             </div>
 
-            <p className="relative z-10 mt-6 max-w-[540px] rounded-2xl bg-black/45 px-4 py-2 text-center text-xs leading-relaxed font-medium text-white backdrop-blur-sm sm:mt-10 sm:rounded-full sm:py-1.5 sm:text-sm lg:mt-12">
+            <p className="relative z-10 mt-6 max-w-135 rounded-2xl bg-black/45 px-4 py-2 text-center font-medium text-white backdrop-blur-sm text-xs/relaxed sm:mt-10 sm:rounded-full sm:py-1.5 sm:text-sm lg:mt-12">
               {current.caption}
             </p>
           </div>

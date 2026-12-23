@@ -76,8 +76,8 @@ export function StatementSection() {
       aria-label="Stepfield product thesis"
       className="pt-28 pb-24 sm:pt-36 sm:pb-32 lg:pt-40 lg:pb-36"
     >
-      <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
-        <p className="max-w-[920px] text-[clamp(1.625rem,3vw,2.45rem)] leading-[1.24] font-medium tracking-[-0.03em] text-pretty text-foreground">
+      <div className="mx-auto w-full max-w-300 px-5 sm:px-8 lg:px-10">
+        <p className="max-w-230 text-[clamp(1.625rem,3vw,2.45rem)] leading-[1.24] font-medium tracking-[-0.03em] text-pretty text-foreground">
           {WORDS.map((word, idx) => (
             <ScrubWord
               key={`${word}-${idx}`}
@@ -103,7 +103,7 @@ export function StatementSection() {
                   />
                   <span>{pillar.title}</span>
                 </h2>
-                <p className="mt-2.5 text-[14px] leading-relaxed text-pretty text-muted-foreground">
+                <p className="mt-2.5 text-pretty text-muted-foreground text-sm/relaxed">
                   {pillar.body}
                 </p>
               </Reveal>

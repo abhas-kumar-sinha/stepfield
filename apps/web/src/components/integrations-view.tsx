@@ -370,7 +370,7 @@ export function IntegrationsView() {
             seed={2.1}
           />
 
-          <div className="relative mx-auto flex max-w-[820px] flex-col items-center px-5 pt-32 pb-20 text-center sm:pt-40 sm:pb-24 lg:pt-44 lg:pb-28">
+          <div className="relative mx-auto flex max-w-205 flex-col items-center px-5 pt-32 pb-20 text-center sm:pt-40 sm:pb-24 lg:pt-44 lg:pb-28">
             <h1
               id="integrations-hero-title"
               className="text-[clamp(2.4rem,5vw,4rem)] leading-[1.04] font-medium tracking-[-0.038em] text-balance text-[#0d0d0c]"
@@ -382,7 +382,7 @@ export function IntegrationsView() {
               />
             </h1>
 
-            <p className="mt-5 max-w-[620px] animate-appear text-[16px] leading-[1.55] text-pretty text-[#4c4a45] [animation-delay:150ms] sm:text-[18px]">
+            <p className="mt-5 max-w-155 animate-appear text-[16px] leading-[1.55] text-pretty text-[#4c4a45] [animation-delay:150ms] sm:text-[18px]">
               Connect Vercel, Render, Railway, Fly.io, Netlify, Cloudflare DNS, GitHub MCP
               tools, databases, background jobs, and analytics—zero migration, read-only by
               default.
@@ -418,8 +418,8 @@ export function IntegrationsView() {
         aria-label="How Stepfield connects to your stack"
         className="sf-light-band bg-[#f6f5f2] pt-20 pb-20 text-[#0d0d0c] sm:pt-28 sm:pb-24 lg:pt-32 lg:pb-28"
       >
-        <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
-          <p className="max-w-[920px] text-[clamp(1.5rem,2.85vw,2.45rem)] leading-[1.24] font-medium tracking-[-0.03em] text-pretty text-[#0d0d0c]">
+        <div className="mx-auto w-full max-w-300 px-5 sm:px-8 lg:px-10">
+          <p className="max-w-230 text-[clamp(1.5rem,2.85vw,2.45rem)] leading-[1.24] font-medium tracking-[-0.03em] text-pretty text-[#0d0d0c]">
             {DEFINITION_WORDS.map((word, idx) => (
               <DefinitionWord
                 key={`${word}-${idx}`}
@@ -440,16 +440,16 @@ export function IntegrationsView() {
         aria-labelledby="directory-title"
         className="sf-light-band scroll-mt-24 bg-[#f6f5f2] pt-4 pb-20 text-[#0d0d0c] sm:pb-28 lg:pb-32"
       >
-        <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
+        <div className="mx-auto w-full max-w-300 px-5 sm:px-8 lg:px-10">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
             <h2
               id="directory-title"
-              className="max-w-[540px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance text-[#0d0d0c]"
+              className="max-w-135 text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance text-[#0d0d0c]"
             >
               <BurnHeading text="Find your tools and see how they connect" />
             </h2>
             <Reveal delay={0.05}>
-              <p className="max-w-[400px] text-[15px] leading-[1.6] text-pretty text-[#55534e] sm:text-[17px]">
+              <p className="max-w-100 text-[15px] leading-[1.6] text-pretty text-[#55534e] sm:text-[17px]">
                 18 zero-migration connectors across deployment, DNS, GitHub MCP, data,
                 jobs, and analytics—plus 3 coding agents over Remote MCP.
               </p>
@@ -470,7 +470,7 @@ export function IntegrationsView() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveCat(cat.id)}
-                  className={`relative shrink-0 cursor-pointer pb-3.5 text-[15px] leading-snug font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#c2410c] sm:pb-4 ${
+                  className={`relative shrink-0 cursor-pointer pb-3.5 text-[15px] leading-snug font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#c2410c] sm:pb-4 ${
                     active ? "text-[#0d0d0c]" : "text-[#5f5d57] hover:text-[#0d0d0c]"
                   }`}
                 >
@@ -483,7 +483,7 @@ export function IntegrationsView() {
                           ? { duration: 0 }
                           : { type: "spring", stiffness: 420, damping: 36 }
                       }
-                      className="absolute inset-x-0 bottom-[-1px] h-[2px] bg-[#ff7d42]"
+                      className="absolute inset-x-0 -bottom-px h-0.5 bg-[#ff7d42]"
                     />
                   ) : null}
                 </button>
@@ -499,14 +499,14 @@ export function IntegrationsView() {
                   <button
                     type="button"
                     onClick={() => open(`integration-${item.id}`)}
-                    className="group relative flex min-h-[228px] flex-1 cursor-pointer flex-col items-start overflow-hidden rounded-[16px] border border-[#e3e0d9] bg-white p-5 text-left transition-[border-color,background-color,box-shadow] duration-200 hover:border-[#0d0d0c] hover:bg-[#fcfcfa] hover:shadow-[0_14px_34px_-20px_rgba(13,13,12,0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2410c] sm:min-h-[268px] sm:p-6"
+                    className="group relative flex min-h-57 flex-1 cursor-pointer flex-col items-start overflow-hidden rounded-2xl border border-[#e3e0d9] bg-white p-5 text-left transition-[border-color,background-color,box-shadow] duration-200 hover:border-[#0d0d0c] hover:bg-[#fcfcfa] hover:shadow-[0_14px_34px_-20px_rgba(13,13,12,0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2410c] sm:min-h-67 sm:p-6"
                   >
                     <div className="flex w-full items-start justify-between gap-3">
                       <span className="flex size-11 shrink-0 items-center justify-center rounded-[10px] border border-[#e4e2dc] bg-[#f4f3ef] text-[#111110] transition-colors duration-200 group-hover:border-[#cfccc4] group-hover:bg-[#eceae4]">
                         <BrandMark id={item.id} className="size-5" />
                       </span>
                       <span
-                        className={`inline-flex h-7 items-center rounded-[6px] px-2.5 text-xs font-medium ${
+                        className={`inline-flex h-7 items-center rounded-md px-2.5 text-xs font-medium ${
                           highlighted
                             ? "bg-[#ff7d42]/14 text-[#b33d0c]"
                             : "bg-[#f1f0ec] text-[#4f4d48]"
@@ -546,16 +546,16 @@ export function IntegrationsView() {
 
       {/* 4. DARK — Two ways your stack connects */}
       <section aria-labelledby="ways-title" className="bg-[#0d0d0e] py-16 text-foreground sm:py-24 lg:py-28">
-        <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
+        <div className="mx-auto w-full max-w-300 px-5 sm:px-8 lg:px-10">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
             <h2
               id="ways-title"
-              className="max-w-[540px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
+              className="max-w-135 text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
             >
               <BurnHeading text="Two ways your stack connects" />
             </h2>
             <Reveal delay={0.05}>
-              <p className="max-w-[400px] text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
+              <p className="max-w-100 text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
                 Connect directly with native provider APIs, or use scoped MCP for GitHub
                 and coding agents—without hosting Stepfield inside your cloud account.
               </p>
@@ -564,10 +564,10 @@ export function IntegrationsView() {
 
           <ol className="mt-9 grid gap-4 sm:mt-11 lg:grid-cols-2 lg:gap-5">
             <Reveal>
-              <li className="flex h-full flex-col overflow-hidden rounded-[18px] border border-white/[0.09] bg-[#131417]">
+              <li className="flex h-full flex-col overflow-hidden rounded-[18px] border border-white/9 bg-[#131417]">
                 <div
                   aria-hidden="true"
-                  className="sf-board-dots relative flex h-[240px] items-center justify-center overflow-hidden border-b border-white/[0.07] sm:h-[300px]"
+                  className="sf-board-dots relative flex h-60 items-center justify-center overflow-hidden border-b border-white/7 sm:h-75"
                 >
                   <OrganicMist palette="obsidian" metallic grain={0.04} seed={2.8} />
 
@@ -595,7 +595,7 @@ export function IntegrationsView() {
                     <span
                       key={m.id}
                       style={{ left: m.x, top: m.y }}
-                      className="absolute z-10 flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-xl border border-white/[0.12] bg-[#15171c]/95 text-foreground/90 shadow-[0_12px_24px_-10px_rgba(0,0,0,0.85)] backdrop-blur-sm sm:size-11"
+                      className="absolute z-10 flex size-9 items-center justify-center rounded-xl border border-white/12 bg-[#15171c]/95 text-foreground/90 shadow-[0_12px_24px_-10px_rgba(0,0,0,0.85)] backdrop-blur-sm -translate-1/2 sm:size-11"
                     >
                       <BrandMark id={m.id} className="size-4 sm:size-4.5" />
                     </span>
@@ -624,20 +624,20 @@ export function IntegrationsView() {
             </Reveal>
 
             <Reveal delay={0.06}>
-              <li className="flex h-full flex-col overflow-hidden rounded-[18px] border border-white/[0.09] bg-[#131417]">
+              <li className="flex h-full flex-col overflow-hidden rounded-[18px] border border-white/9 bg-[#131417]">
                 <div
                   aria-hidden="true"
-                  className="sf-board-dots relative flex h-[240px] flex-col items-center justify-center overflow-hidden border-b border-white/[0.07] px-4 sm:h-[300px] sm:px-8"
+                  className="sf-board-dots relative flex h-60 flex-col items-center justify-center overflow-hidden border-b border-white/7 px-4 sm:h-75 sm:px-8"
                 >
                   <OrganicMist palette="titanium" metallic grain={0.05} seed={3.7} />
 
-                  <div className="relative z-10 w-full max-w-[380px] rounded-2xl border border-white/[0.14] bg-[#0e1014]/92 p-3.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-md sm:p-4">
-                    <div className="flex items-center justify-between border-b border-white/[0.08] pb-2.5 sm:pb-3">
+                  <div className="relative z-10 w-full max-w-95 rounded-2xl border border-white/14 bg-[#0e1014]/92 p-3.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-md sm:p-4">
+                    <div className="flex items-center justify-between border-b border-white/8 pb-2.5 sm:pb-3">
                       <span className="inline-flex items-center gap-2 text-xs font-medium text-foreground">
                         <Bot className="size-3.5 text-accent" strokeWidth={1.75} />
                         mcp.stepfield.dev
                       </span>
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-2.5 py-0.5 font-mono text-xs text-foreground/85">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/7 px-2.5 py-0.5 font-mono text-xs text-foreground/85">
                         <span className="size-1.5 rounded-full bg-accent" />
                         Gated
                       </span>
@@ -647,9 +647,9 @@ export function IntegrationsView() {
                       {MCP_NODES.map((node) => (
                         <div
                           key={node.id}
-                          className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-[#15171d] px-2.5 py-2 sm:gap-2.5 sm:px-3 sm:py-2.5"
+                          className="flex items-center gap-2 rounded-xl border border-white/8 bg-[#15171d] px-2.5 py-2 sm:gap-2.5 sm:px-3 sm:py-2.5"
                         >
-                          <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/[0.1] bg-[#0d0e11] text-foreground">
+                          <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#0d0e11] text-foreground">
                             <BrandMark id={node.id} className="size-3.5" />
                           </span>
                           <div className="min-w-0">
@@ -692,16 +692,16 @@ export function IntegrationsView() {
         aria-labelledby="access-title"
         className="sf-light-band bg-[#f6f5f2] py-16 text-[#0d0d0c] sm:py-24 lg:py-28"
       >
-        <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
+        <div className="mx-auto w-full max-w-300 px-5 sm:px-8 lg:px-10">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
             <h2
               id="access-title"
-              className="max-w-[560px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance text-[#0d0d0c]"
+              className="max-w-140 text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance text-[#0d0d0c]"
             >
               <BurnHeading text="Least-privilege access across every connection" />
             </h2>
             <Reveal delay={0.05}>
-              <p className="max-w-[400px] text-[15px] leading-[1.6] text-pretty text-[#55534e] sm:text-[17px]">
+              <p className="max-w-100 text-[15px] leading-[1.6] text-pretty text-[#55534e] sm:text-[17px]">
                 These guardrails apply equally to native providers, Cloudflare DNS, GitHub
                 MCP tools, and coding agents.
               </p>
@@ -723,7 +723,7 @@ export function IntegrationsView() {
                       type="button"
                       onClick={() => setActivePrinciple(idx)}
                       aria-pressed={active}
-                      className={`relative grid w-full cursor-pointer grid-cols-[20px_minmax(0,1fr)] gap-x-3.5 gap-y-1 border-t border-[#dad7cf] py-4.5 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#c2410c] sm:grid-cols-[22px_minmax(0,0.9fr)_minmax(0,1.25fr)] sm:gap-x-5 sm:py-5 ${
+                      className={`relative grid w-full cursor-pointer grid-cols-[20px_minmax(0,1fr)] gap-x-3.5 gap-y-1 border-t border-[#dad7cf] py-4.5 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#c2410c] sm:grid-cols-[22px_minmax(0,0.9fr)_minmax(0,1.25fr)] sm:gap-x-5 sm:py-5 ${
                         active ? "text-[#0d0d0c]" : "text-[#63615b] hover:text-[#0d0d0c]"
                       }`}
                     >
@@ -738,7 +738,7 @@ export function IntegrationsView() {
                               ? { duration: 0 }
                               : { duration: CYCLE_MS / 1000, ease: "linear" }
                           }
-                          className="absolute inset-x-0 top-[-1px] h-[2px] origin-left bg-[#ff7d42]"
+                          className="absolute inset-x-0 -top-px h-0.5 origin-left bg-[#ff7d42]"
                         />
                       ) : null}
 
@@ -753,7 +753,7 @@ export function IntegrationsView() {
                         {item.title}
                       </span>
                       <span
-                        className={`col-start-2 text-[14px] leading-[1.5] sm:col-start-3 ${
+                        className={`col-start-2 text-[14px] leading-normal sm:col-start-3 ${
                           active ? "text-[#3f3e3a]" : "text-[#63615b]"
                         }`}
                       >
@@ -766,11 +766,11 @@ export function IntegrationsView() {
             </ol>
 
             {/* Full-height dark brushed cobalt-steel panel contrasting against alabaster */}
-            <div className="relative isolate order-1 flex min-h-[380px] flex-col justify-center overflow-hidden rounded-[20px] border border-[#0d0d0c]/15 p-5 shadow-[0_24px_55px_-28px_rgba(13,13,12,0.5)] sm:min-h-[420px] sm:p-7 lg:order-2 lg:h-full lg:p-8">
+            <div className="relative isolate order-1 flex min-h-95 flex-col justify-center overflow-hidden rounded-[20px] border border-[#0d0d0c]/15 p-5 shadow-[0_24px_55px_-28px_rgba(13,13,12,0.5)] sm:min-h-105 sm:p-7 lg:order-2 lg:h-full lg:p-8">
               <OrganicMist palette="cobalt-steel" metallic grain={0.06} seed={5.2} />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-8 top-0 z-10 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent"
+                className="pointer-events-none absolute inset-x-8 top-0 z-10 h-px bg-linear-to-r from-transparent via-white/35 to-transparent"
               />
 
               <AnimatePresence mode="wait" initial={false}>
@@ -780,10 +780,10 @@ export function IntegrationsView() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
                   transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative z-10 flex h-full flex-col justify-between rounded-2xl border border-white/[0.14] bg-[#0b0e14]/94 p-5 shadow-[0_24px_50px_-20px_rgba(0,0,0,0.95)] backdrop-blur-md sm:p-6 lg:p-7"
+                  className="relative z-10 flex h-full flex-col justify-between rounded-2xl border border-white/14 bg-[#0b0e14]/94 p-5 shadow-[0_24px_50px_-20px_rgba(0,0,0,0.95)] backdrop-blur-md sm:p-6 lg:p-7"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+                    <div className="flex items-center justify-between gap-3 border-b border-white/8 pb-4">
                       <span className="inline-flex min-w-0 items-center gap-2.5 text-[15px] font-medium text-white sm:text-[16px]">
                         <PrincipleIcon
                           className="size-4.5 shrink-0 text-[#ff7d42]"
@@ -792,7 +792,7 @@ export function IntegrationsView() {
                         />
                         <span className="truncate">{principle.title}</span>
                       </span>
-                      <span className="shrink-0 rounded-full bg-white/[0.08] px-2.5 py-1 font-mono text-xs text-white/90">
+                      <span className="shrink-0 rounded-full bg-white/8 px-2.5 py-1 font-mono text-xs text-white/90">
                         {principle.badge}
                       </span>
                     </div>
@@ -804,7 +804,7 @@ export function IntegrationsView() {
                       </span>
                     </div>
 
-                    <ul className="mt-4 divide-y divide-white/[0.08]">
+                    <ul className="mt-4 divide-y divide-white/8">
                       {principle.rows.map((row) => (
                         <li
                           key={row.label}
@@ -815,7 +815,7 @@ export function IntegrationsView() {
                             className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-xs ${
                               row.active
                                 ? "bg-status-ok/15 text-status-ok"
-                                : "bg-white/[0.07] text-white/65"
+                                : "bg-white/7 text-white/65"
                             }`}
                           >
                             <span
@@ -830,7 +830,7 @@ export function IntegrationsView() {
                     </ul>
                   </div>
 
-                  <p className="mt-5 border-t border-white/[0.08] pt-4 text-[13px] leading-relaxed text-white/72">
+                  <p className="mt-5 border-t border-white/8 pt-4 text-[13px] leading-relaxed text-white/72">
                     {principle.footer}
                   </p>
                 </motion.div>
@@ -842,16 +842,16 @@ export function IntegrationsView() {
 
       {/* 6. DARK — Borderless editorial run matrix */}
       <section aria-labelledby="matrix-title" className="bg-[#0d0d0e] py-16 text-foreground sm:py-24 lg:py-28">
-        <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
+        <div className="mx-auto w-full max-w-300 px-5 sm:px-8 lg:px-10">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
             <h2
               id="matrix-title"
-              className="max-w-[540px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
+              className="max-w-135 text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
             >
               <BurnHeading text="What each integration does in a run" />
             </h2>
             <Reveal delay={0.05}>
-              <p className="max-w-[400px] text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
+              <p className="max-w-100 text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
                 Every trigger, read, and write declared before you connect—and recorded on
                 every run.
               </p>
@@ -880,7 +880,7 @@ export function IntegrationsView() {
                 <div
                   key={row.id}
                   role="row"
-                  className="grid gap-3 border-b border-white/[0.1] py-6 text-[15px] leading-[1.55] lg:grid-cols-[minmax(0,1.6fr)_minmax(0,2.6fr)_minmax(0,2.6fr)_minmax(0,2.8fr)] lg:items-start lg:gap-8 lg:py-7"
+                  className="grid gap-3 border-b border-white/10 py-6 text-[15px] leading-[1.55] lg:grid-cols-[minmax(0,1.6fr)_minmax(0,2.6fr)_minmax(0,2.6fr)_minmax(0,2.8fr)] lg:items-start lg:gap-8 lg:py-7"
                 >
                   <div
                     role="rowheader"
@@ -929,7 +929,7 @@ export function IntegrationsView() {
         aria-labelledby="int-faq-title"
         className="sf-light-band bg-[#f6f5f2] py-16 text-[#0d0d0c] sm:py-24 lg:py-28"
       >
-        <div className="mx-auto grid w-full max-w-[1200px] gap-8 px-5 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:px-10">
+        <div className="mx-auto grid w-full max-w-300 gap-8 px-5 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:px-10">
           <div>
             <h2
               id="int-faq-title"
@@ -938,7 +938,7 @@ export function IntegrationsView() {
               <BurnHeading text="Questions about integrations" />
             </h2>
             <Reveal delay={0.05}>
-              <p className="mt-4 max-w-[420px] text-[15px] leading-[1.6] text-pretty text-[#55534e] sm:text-[17px]">
+              <p className="mt-4 max-w-105 text-[15px] leading-[1.6] text-pretty text-[#55534e] sm:text-[17px]">
                 Need a connector prioritized for your deployment host, database, or
                 analytics tool? Tell us what you run when you join early access.
               </p>
@@ -962,11 +962,11 @@ export function IntegrationsView() {
                       aria-expanded={isOpen}
                       aria-controls={panelId}
                       onClick={() => setOpenFaq(isOpen ? null : idx)}
-                      className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4.5 text-left text-[15px] leading-snug font-medium text-[#0d0d0c] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#c2410c] sm:px-6 sm:py-5 sm:text-[16px]"
+                      className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4.5 text-left text-[15px] leading-snug font-medium text-[#0d0d0c] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#c2410c] sm:px-6 sm:py-5 sm:text-[16px]"
                     >
                       <span>{item.q}</span>
                       <Plus
-                        className={`size-5 shrink-0 text-[#5f5d57] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        className={`size-5 shrink-0 text-[#5f5d57] transition-transform duration-300 ease-sf ${
                           isOpen ? "rotate-45 text-[#c2410c]" : ""
                         }`}
                         strokeWidth={1.6}

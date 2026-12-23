@@ -113,16 +113,16 @@ export function PipelineSection() {
       aria-labelledby="pipeline-title"
       className="scroll-mt-24 py-14 sm:py-20 lg:py-24"
     >
-      <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
+      <div className="mx-auto w-full max-w-300 px-5 sm:px-8 lg:px-10">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <h2
             id="pipeline-title"
-            className="max-w-[580px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
+            className="max-w-145 text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
           >
             <BurnHeading text="Every incident starts, diagnoses, and closes the same way" />
           </h2>
           <Reveal delay={0.05}>
-            <p className="max-w-[400px] text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
+            <p className="max-w-100 text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
               Every automated run states what triggered it, which agent inspected it, and
               who approved the production change.
             </p>
@@ -138,7 +138,7 @@ export function PipelineSection() {
               viewBox="0 0 1120 180"
               fill="none"
               preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-x-0 top-0 h-[178px] w-full"
+              className="pointer-events-none absolute inset-x-0 top-0 h-44.5 w-full"
             >
               <line
                 x1="100"
@@ -160,7 +160,7 @@ export function PipelineSection() {
                     {idx === 4 ? (
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute top-[67px] -left-[22px] z-20 rounded-full border border-white/[0.14] bg-[#16171a] px-1.5 py-0.5 font-mono text-xs text-foreground/85"
+                        className="pointer-events-none absolute top-16.75 -left-5.5 z-20 rounded-full border border-white/14 bg-[#16171a] px-1.5 py-0.5 font-mono text-xs text-foreground/85"
                       >
                         Yes
                       </span>
@@ -174,10 +174,10 @@ export function PipelineSection() {
                       className={`flex h-full w-full cursor-pointer flex-col rounded-[14px] border p-3.5 text-left transition-[border-color,background-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
                         active
                           ? "border-white/30 bg-[#1a1b1f] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_14px_30px_-16px_rgba(0,0,0,0.85)]"
-                          : "border-white/[0.08] bg-[#131417] hover:border-white/20 hover:bg-[#17181c]"
+                          : "border-white/8 bg-[#131417] hover:border-white/20 hover:bg-[#17181c]"
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] pb-2">
+                      <div className="flex items-center justify-between gap-2 border-b border-white/6 pb-2">
                         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                           <Icon
                             className={`size-3.5 ${
@@ -197,20 +197,20 @@ export function PipelineSection() {
                       </div>
 
                       <div className="mt-2.5 flex items-start gap-2">
-                        <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md border border-white/[0.08] bg-white/[0.04] text-foreground/85">
+                        <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md border border-white/8 bg-white/4 text-foreground/85">
                           <Icon className="size-3.5" strokeWidth={1.6} aria-hidden="true" />
                         </span>
                         <div className="min-w-0">
-                          <h3 className="truncate text-[13px] leading-4 font-semibold text-foreground">
+                          <h3 className="truncate font-semibold text-foreground text-[13px]/4">
                             {node.title}
                           </h3>
-                          <p className="mt-0.5 truncate text-xs leading-4 text-muted-foreground">
+                          <p className="mt-0.5 truncate text-muted-foreground text-xs/4">
                             {node.subtitle}
                           </p>
                         </div>
                       </div>
 
-                      <dl className="mt-3 space-y-1 border-t border-white/[0.06] pt-2.5 font-mono text-xs">
+                      <dl className="mt-3 space-y-1 border-t border-white/6 pt-2.5 font-mono text-xs">
                         {node.rows.map((row) => (
                           <div
                             key={row.label}
@@ -252,18 +252,18 @@ export function PipelineSection() {
                   strokeDasharray="4 4"
                 />
               </svg>
-              <span className="absolute top-[19px] left-1/2 -translate-x-1/2 rounded-full border border-white/[0.1] bg-[#131417] px-3 py-0.5 font-mono text-xs text-muted-foreground">
+              <span className="absolute top-4.75 left-1/2 -translate-x-1/2 rounded-full border border-white/10 bg-[#131417] px-3 py-0.5 font-mono text-xs text-muted-foreground">
                 Else: hold in dry-run &amp; re-check
               </span>
             </div>
           </div>
 
           {/* Clean bare 3-stage narrative legend (no heavy card wrapper, matching Revolte) */}
-          <div className="mt-5 grid grid-cols-3 gap-8 border-t border-white/[0.07] pt-6">
+          <div className="mt-5 grid grid-cols-3 gap-8 border-t border-white/7 pt-6">
             {PHASES.map((phase, idx) => {
               const lit = activeNode.phase === idx;
               return (
-                <div key={phase.num} className="max-w-[290px]">
+                <div key={phase.num} className="max-w-72.5">
                   <p className="font-mono text-xs font-semibold text-accent tabular-nums">
                     {phase.num}
                   </p>
@@ -285,7 +285,7 @@ export function PipelineSection() {
 
         {/* Mobile & Tablet compact connected vertical timeline (matches desktop visual craft without bulk) */}
         <div className="mt-8 lg:hidden">
-          <ol className="relative space-y-2.5 pl-5 before:absolute before:top-4 before:bottom-4 before:left-[7px] before:w-px before:bg-white/[0.12]">
+          <ol className="relative space-y-2.5 pl-5 before:absolute before:left-1.75 before:w-px before:bg-white/12 before:inset-y-4">
             {PIPELINE_NODES.map((node) => {
               const Icon = node.icon;
               const active = node.id === selectedId;
@@ -313,12 +313,12 @@ export function PipelineSection() {
                     className={`flex w-full cursor-pointer flex-col rounded-[14px] border p-3.5 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
                       active
                         ? "border-white/28 bg-[#191a1e]"
-                        : "border-white/[0.08] bg-[#131417]"
+                        : "border-white/8 bg-[#131417]"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-2">
-                        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.04]">
+                        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/8 bg-white/4">
                           <Icon
                             className={`size-3.5 ${
                               active ? "text-accent" : "text-foreground/80"
@@ -328,7 +328,7 @@ export function PipelineSection() {
                           />
                         </span>
                         <span className="min-w-0">
-                          <span className="block text-sm leading-tight font-semibold text-foreground">
+                          <span className="block font-semibold text-foreground text-sm/tight">
                             {node.title}
                           </span>
                           <span className="block text-xs text-muted-foreground">
@@ -337,12 +337,12 @@ export function PipelineSection() {
                         </span>
                       </span>
 
-                      <span className="shrink-0 rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
+                      <span className="shrink-0 rounded-full border border-white/8 bg-white/4 px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
                         {node.kind}
                       </span>
                     </div>
 
-                    <dl className="mt-2.5 grid grid-cols-2 gap-2 border-t border-white/[0.06] pt-2.5 font-mono text-xs">
+                    <dl className="mt-2.5 grid grid-cols-2 gap-2 border-t border-white/6 pt-2.5 font-mono text-xs">
                       {node.rows.map((row) => (
                         <div key={row.label} className="min-w-0">
                           <dt className="text-muted-foreground">{row.label}</dt>

@@ -263,8 +263,8 @@ export function PricingView() {
   return (
     <div className="pt-32 sm:pt-40">
       <section aria-labelledby="pricing-title" className="pb-24 sm:pb-32">
-        <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
-          <div className="mx-auto flex max-w-[720px] flex-col items-center text-center">
+        <div className="mx-auto w-full max-w-300 px-5 sm:px-8 lg:px-10">
+          <div className="mx-auto flex max-w-180 flex-col items-center text-center">
             <h1
               id="pricing-title"
               className="text-[clamp(2.2rem,4.2vw,3.35rem)] leading-[1.06] font-medium tracking-[-0.035em] text-balance"
@@ -276,7 +276,7 @@ export function PricingView() {
               />
             </h1>
             <Reveal delay={0.06}>
-              <p className="mt-5 max-w-[560px] text-[17px] leading-relaxed text-pretty text-muted-foreground sm:text-lg">
+              <p className="mt-5 max-w-140 text-[17px] leading-relaxed text-pretty text-muted-foreground sm:text-lg">
                 Start free during early access with zero hosting migration. Upgrade when
                 your team needs always-on root-cause diagnosis and governed MCP rollbacks.
               </p>
@@ -288,7 +288,7 @@ export function PricingView() {
             <div
               role="group"
               aria-label="Billing period"
-              className="inline-flex rounded-full border border-white/[0.08] bg-muted p-1"
+              className="inline-flex rounded-full border border-white/8 bg-muted p-1"
             >
               {(
                 [
@@ -309,7 +309,7 @@ export function PricingView() {
                       <motion.span
                         layoutId={cycleId}
                         transition={reducedMotion ? { duration: 0 } : SPRING}
-                        className="absolute inset-0 rounded-full border border-white/[0.08] bg-card"
+                        className="absolute inset-0 rounded-full border border-white/8 bg-card"
                       />
                     ) : null}
                     <span className="relative">{opt.label}</span>
@@ -334,7 +334,7 @@ export function PricingView() {
                     className={`relative grid h-full content-start gap-8 rounded-[28px] border p-7 sm:p-8 sm:max-lg:grid-cols-2 sm:max-lg:gap-10 ${
                       isFeatured
                         ? "border-accent/35 bg-surface pb-14 text-surface-foreground sm:pb-16"
-                        : "border-white/[0.08] bg-muted"
+                        : "border-white/8 bg-muted"
                     }`}
                   >
                     {isFeatured ? <CardGlow radius={28} /> : null}
@@ -360,7 +360,7 @@ export function PricingView() {
                         <span className="text-[3.15rem] leading-none font-medium tracking-[-0.04em] tabular-nums">
                           {tier.price[cycle]}
                         </span>
-                        <span className="pb-1 text-sm leading-[1.25] text-muted-foreground">
+                        <span className="pb-1 text-muted-foreground text-sm/tight">
                           {tier.unit[cycle][0]}
                           <br />
                           {tier.unit[cycle][1]}
@@ -373,7 +373,7 @@ export function PricingView() {
                         className={`group mt-8 flex h-12 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-[15px] leading-none font-medium whitespace-nowrap transition-[background-color,transform] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] ${
                           isFeatured
                             ? "bg-[#f7f3ec] text-[#0a0a09] hover:bg-white"
-                            : "border border-white/[0.12] bg-card text-foreground hover:border-white/25 hover:bg-white/[0.08]"
+                            : "border border-white/12 bg-card text-foreground hover:border-white/25 hover:bg-white/8"
                         }`}
                       >
                         {tier.cta}
@@ -417,7 +417,7 @@ export function PricingView() {
                 <h2 className="text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-foreground">
                   <BurnHeading text="Compare plans" />
                 </h2>
-                <p className="mt-3 max-w-[560px] text-[15px] leading-[1.6] text-muted-foreground sm:text-[17px]">
+                <p className="mt-3 max-w-140 text-[15px] leading-[1.6] text-muted-foreground sm:text-[17px]">
                   Every feature across Starter, Pro, and Team. Toggle Monthly or Yearly
                   above to update the column rates live.
                 </p>
@@ -426,7 +426,7 @@ export function PricingView() {
               <div
                 role="group"
                 aria-label="Plan to inspect"
-                className="inline-flex rounded-full border border-white/[0.08] bg-muted p-1 sm:hidden"
+                className="inline-flex rounded-full border border-white/8 bg-muted p-1 sm:hidden"
               >
                 {TIERS.map((item) => {
                   const active = mobileTier === item.id;
@@ -442,7 +442,7 @@ export function PricingView() {
                         <motion.span
                           layoutId={mobileTierId}
                           transition={reducedMotion ? { duration: 0 } : SPRING}
-                          className="absolute inset-0 rounded-full border border-white/[0.08] bg-card"
+                          className="absolute inset-0 rounded-full border border-white/8 bg-card"
                         />
                       ) : null}
                       <span className="relative">{item.name}</span>
@@ -454,7 +454,7 @@ export function PricingView() {
 
             <Reveal delay={0.06} className="mt-8 sm:mt-12">
               <div className="w-full overflow-x-auto">
-                <table className="w-full border-separate border-spacing-0 text-left text-sm leading-snug sm:text-[15px]">
+                <table className="w-full border-separate border-spacing-0 text-left text-sm/snug sm:text-[15px]">
                   <caption className="sr-only">
                     Stepfield plan comparison across Starter, Pro, and Team
                   </caption>
@@ -462,7 +462,7 @@ export function PricingView() {
                     <tr>
                       <th
                         scope="col"
-                        className="w-[54%] border-b border-white/[0.12] px-2 pt-2 pb-6 align-bottom font-medium text-muted-foreground sm:w-[34%] sm:px-4"
+                        className="w-[54%] border-b border-white/12 px-2 pt-2 pb-6 align-bottom font-medium text-muted-foreground sm:w-[34%] sm:px-4"
                       >
                         <span className="text-xs font-medium text-muted-foreground">
                           Features
@@ -478,8 +478,8 @@ export function PricingView() {
                               mobileTier === tier.id ? "" : "max-sm:hidden"
                             } ${
                               isPro
-                                ? "rounded-t-2xl border-x border-t border-b-white/[0.12] border-x-accent/25 border-t-accent/45 bg-accent/[0.06]"
-                                : "border-white/[0.12]"
+                                ? "rounded-t-2xl border-x border-t border-b-white/12 border-x-accent/25 border-t-accent/45 bg-accent/6"
+                                : "border-white/12"
                             }`}
                           >
                             <span className="flex flex-col items-center">
@@ -491,7 +491,7 @@ export function PricingView() {
                                   </span>
                                 ) : null}
                               </span>
-                              <span className="mt-1.5 block text-xs leading-snug text-muted-foreground tabular-nums">
+                              <span className="mt-1.5 block text-muted-foreground tabular-nums text-xs/snug">
                                 <span className="block">{tier.tablePrice[cycle][0]}</span>
                                 <span className="block text-muted-foreground/80">
                                   {tier.tablePrice[cycle][1]}
@@ -503,7 +503,7 @@ export function PricingView() {
                                 className={`mt-4 inline-flex h-9 cursor-pointer items-center justify-center rounded-full px-4 text-xs font-medium whitespace-nowrap transition-[background-color,border-color,transform] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.97] ${
                                   isPro
                                     ? "bg-[#f7f3ec] text-[#0a0a09] hover:bg-white"
-                                    : "border border-white/[0.14] bg-white/[0.04] text-foreground hover:border-white/25 hover:bg-white/[0.09]"
+                                    : "border border-white/14 bg-white/4 text-foreground hover:border-white/25 hover:bg-white/9"
                                 }`}
                               >
                                 {tier.tableCta}
@@ -536,7 +536,7 @@ export function PricingView() {
                                 mobileTier === tier.id ? "" : "max-sm:hidden"
                               } ${
                                 tier.featured
-                                  ? "border-x border-x-accent/25 bg-accent/[0.06]"
+                                  ? "border-x border-x-accent/25 bg-accent/6"
                                   : ""
                               }`}
                             />
@@ -548,11 +548,11 @@ export function PricingView() {
                           return (
                             <tr
                               key={row.label}
-                              className="transition-colors hover:bg-white/[0.02]"
+                              className="transition-colors hover:bg-white/2"
                             >
                               <th
                                 scope="row"
-                                className="border-b border-white/[0.08] px-2 py-3.5 text-left font-normal text-foreground/85 sm:px-4"
+                                className="border-b border-white/8 px-2 py-3.5 text-left font-normal text-foreground/85 sm:px-4"
                               >
                                 {row.label}
                               </th>
@@ -565,12 +565,12 @@ export function PricingView() {
                                       mobileTier === tier.id ? "" : "max-sm:hidden"
                                     } ${
                                       isPro
-                                        ? `border-x border-x-accent/25 bg-accent/[0.06] font-medium text-foreground ${
+                                        ? `border-x border-x-accent/25 bg-accent/6 font-medium text-foreground ${
                                             isVeryLastRow
                                               ? "rounded-b-2xl border-b-accent/30"
-                                              : "border-b-white/[0.08]"
+                                              : "border-b-white/8"
                                           }`
-                                        : "border-white/[0.08] text-muted-foreground"
+                                        : "border-white/8 text-muted-foreground"
                                     }`}
                                   >
                                     <CellValue value={row.values[tier.id]} />
@@ -587,7 +587,7 @@ export function PricingView() {
               </div>
 
               {/* Honest guarantees strip — zero unverified certifications */}
-              <div className="mt-10 flex flex-col gap-3 border-t border-white/[0.09] pt-7 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-10 flex flex-col gap-3 border-t border-white/9 pt-7 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm font-medium text-foreground">On every plan</p>
                 <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
                   {EVERY_PLAN_GUARANTEES.map((item) => (

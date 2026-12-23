@@ -51,7 +51,7 @@ export default function RootLayout({
         <WaitlistProvider>
           <a
             href="#main-content"
-            className="fixed top-4 -left-[9999px] z-[100] rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background focus:left-4 focus:outline-2 focus:outline-offset-2 focus:outline-accent"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 focus:rounded-full focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-background focus:outline-2 focus:outline-offset-2 focus:outline-accent"
           >
             Skip to content
           </a>

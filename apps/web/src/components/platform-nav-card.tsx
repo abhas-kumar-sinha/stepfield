@@ -122,8 +122,8 @@ export function PlatformNavCard({
           "linear-gradient(180deg, #5679a1 0%, #2c4565 34%, #101826 68%, #090c12 100%)",
         backgroundClip: "padding-box",
       }}
-      className={`group/promo relative isolate flex flex-col justify-between overflow-hidden rounded-[18px] border border-white/[0.14] text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_18px_40px_-16px_rgba(0,0,0,0.8)] transition-[border-color,box-shadow,transform] duration-250 hover:border-white/40 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.34),0_24px_48px_-14px_rgba(0,0,0,0.9)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-        compact ? "min-h-[188px]" : "h-full min-h-[248px]"
+      className={`group/promo relative isolate flex flex-col justify-between overflow-hidden rounded-[18px] border border-white/14 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_18px_40px_-16px_rgba(0,0,0,0.8)] transition-[border-color,box-shadow,transform] duration-250 hover:border-white/40 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.34),0_24px_48px_-14px_rgba(0,0,0,0.9)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+        compact ? "min-h-47" : "h-full min-h-62"
       } ${className}`}
     >
       {/* Subtle diagonal anodized light sheen + top rim highlight */}
@@ -137,13 +137,13 @@ export function PlatformNavCard({
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-8 top-0 z-20 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent"
+        className="pointer-events-none absolute inset-x-8 top-0 z-20 h-px bg-linear-to-r from-transparent via-white/55 to-transparent"
       />
 
       {/* Slow one-shot incident pipeline marquee that stops centered on "Human sign-off" */}
       <div
         aria-hidden="true"
-        className={`relative z-10 w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent_0%,black_12%,black_88%,transparent_100%)] ${
+        className={`relative z-10 w-full overflow-hidden mask-[linear-gradient(to_right,transparent_0%,black_12%,black_88%,transparent_100%)] ${
           compact ? "pt-4 pb-1" : "pt-6 pb-2"
         }`}
       >
@@ -171,10 +171,10 @@ export function PlatformNavCard({
                   className={`shrink-0 rounded-xl border bg-[#0d1016]/94 p-2.5 backdrop-blur-xl ${
                     stage.final
                       ? "border-[#00bb7f]/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_14px_30px_-10px_rgba(0,0,0,0.9)]"
-                      : "border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_12px_26px_-12px_rgba(0,0,0,0.85)]"
+                      : "border-white/16 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_12px_26px_-12px_rgba(0,0,0,0.85)]"
                   }`}
                 >
-                  <div className="flex items-center justify-between border-b border-white/[0.08] pb-1.5">
+                  <div className="flex items-center justify-between border-b border-white/8 pb-1.5">
                     <span className="inline-flex items-center gap-1.5 text-xs text-white/70">
                       <Icon
                         className="size-3"
@@ -189,14 +189,14 @@ export function PlatformNavCard({
                     />
                   </div>
 
-                  <p className="mt-2 truncate text-xs leading-tight font-semibold text-white">
+                  <p className="mt-2 truncate font-semibold text-white text-xs/tight">
                     {stage.title}
                   </p>
-                  <p className="mt-0.5 truncate text-xs leading-tight text-white/55">
+                  <p className="mt-0.5 truncate text-white/55 text-xs/tight">
                     {stage.sub}
                   </p>
 
-                  <div className="mt-2 flex items-center justify-between gap-2 border-t border-white/[0.07] pt-1.5 font-mono text-xs">
+                  <div className="mt-2 flex items-center justify-between gap-2 border-t border-white/7 pt-1.5 font-mono text-xs">
                     <span className="text-white/45">{stage.metaLabel}</span>
                     <span
                       className={
@@ -217,7 +217,7 @@ export function PlatformNavCard({
                     style={{ width: `${RAIL_W}px` }}
                     className="relative h-px shrink-0 bg-white/30"
                   >
-                    <span className="absolute top-1/2 -left-[3px] size-1.5 -translate-y-1/2 rounded-full border border-white/50 bg-[#0d1016]" />
+                    <span className="absolute top-1/2 -left-0.75 size-1.5 -translate-y-1/2 rounded-full border border-white/50 bg-[#0d1016]" />
                     <span
                       style={{
                         backgroundColor:
@@ -225,7 +225,7 @@ export function PlatformNavCard({
                             ? "#00bb7f"
                             : "#ff7d42",
                       }}
-                      className="absolute top-1/2 -right-[3px] size-1.5 -translate-y-1/2 rounded-full"
+                      className="absolute top-1/2 -right-0.75 size-1.5 -translate-y-1/2 rounded-full"
                     />
                   </div>
                 ) : null}
@@ -242,7 +242,7 @@ export function PlatformNavCard({
           background:
             "linear-gradient(180deg, transparent 0%, rgba(9,12,18,0.72) 40%, #090c12 86%, #090c12 100%)",
         }}
-        className="pointer-events-none absolute -inset-x-[2px] -bottom-[2px] z-10 h-[58%]"
+        className="pointer-events-none absolute -inset-x-0.5 -bottom-0.5 z-10 h-[58%]"
       />
 
       {/* Bottom text & compact white Explore pill CTA */}
@@ -255,15 +255,15 @@ export function PlatformNavCard({
       >
         <div className="min-w-0">
           <p
-            className={`font-medium tracking-[-0.025em] text-white ${
-              compact ? "text-[16px] leading-snug" : "text-[17px] leading-tight"
+            className={`font-medium tracking-tight text-white ${
+              compact ? "text-base/snug" : "text-[17px] leading-tight"
             }`}
           >
             Platform overview
           </p>
           <p
             className={`mt-1 text-xs leading-[1.45] text-[#c7d0dc] ${
-              compact ? "max-w-[205px]" : "max-w-[220px]"
+              compact ? "max-w-51.25" : "max-w-55"
             }`}
           >
             Everything it takes to run live production with AI.

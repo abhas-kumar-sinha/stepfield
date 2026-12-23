@@ -1,14 +1,14 @@
 "use client";
 
+import { useId, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
   Bell,
-  Bot,
   Check,
-  Coins,
   GitBranch,
-  LayoutGrid,
+  Lock,
   Radio,
   Server,
   ShieldCheck,
@@ -17,121 +17,584 @@ import {
 import { BurnHeading } from "./burn-heading";
 import { ClosingCtaSection } from "./closing-cta-section";
 import { LightField } from "./light-field";
-import { OrganicMist, type MistPalette } from "./organic-mist";
+import { OrganicMist } from "./organic-mist";
+import { BrandMark, type BrandMarkId } from "./provider-marks";
 import { Reveal } from "./reveal";
 import { useWaitlist } from "./waitlist-provider";
 
-interface SurfaceBlock {
-  num: string;
-  title: string;
-  subtitle: string;
-  palette: MistPalette;
-  icon: typeof LayoutGrid;
-  highlights: string[];
-  readoutTitle: string;
-  readoutRows: { label: string; value: string; accent?: boolean }[];
+const SPRING = { type: "spring" as const, stiffness: 460, damping: 38 };
+
+/* -------------------------------------------------------------------------- */
+/*  Bento Tile 1: Interactive Multi-Provider Topology Mini-Board              */
+/* -------------------------------------------------------------------------- */
+
+type MiniNodeId = "web" | "api" | "db";
+
+const MINI_NODES: Record<
+  MiniNodeId,
+  {
+    id: MiniNodeId;
+    label: string;
+    host: string;
+    mark: BrandMarkId;
+    status: string;
+    statusTone: "ok" | "alert";
+    detail: string;
+  }
+> = {
+  web: {
+    id: "web",
+    label: "web-app",
+    host: "Vercel",
+    mark: "vercel",
+    status: "Online",
+    statusTone: "ok",
+    detail: "main@9c4a12f · edge p95 142ms · 0 failed builds",
+  },
+  api: {
+    id: "api",
+    label: "core-api",
+    host: "Railway",
+    mark: "railway",
+    status: "502 Spike",
+    statusTone: "alert",
+    detail: "PR #418 changed pool_max 64 → 40 · 18 webhook 502s",
+  },
+  db: {
+    id: "db",
+    label: "postgres-db",
+    host: "Supabase",
+    mark: "supabase",
+    status: "Pool 96%",
+    statusTone: "ok",
+    detail: "pg-pool 38/40 slots active · replica lag 12ms",
+  },
+};
+
+function TopologyBentoStage() {
+  const [active, setActive] = useState<MiniNodeId>("api");
+  const node = MINI_NODES[active];
+
+  return (
+    <div className="sf-board-dots relative isolate flex min-h-68 flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-white/12 p-4 sm:h-72 sm:gap-0 sm:p-5">
+      <div className="relative flex items-center justify-between gap-2 text-xs text-muted-foreground">
+        <span className="inline-flex items-center gap-2 font-mono">
+          <span className="size-2 rounded-full bg-accent" aria-hidden="true" />
+          acme-prod · sample topology
+        </span>
+        <span className="rounded-full bg-white/8 px-2.5 py-0.5 text-xs text-foreground/80">
+          4 clouds
+        </span>
+      </div>
+
+      {/* Clean horizontal SVG flow matching actual architecture: web → api → redis/inngest → db */}
+      <div className="relative my-auto flex flex-col gap-3">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 560 116"
+          className="pointer-events-none absolute inset-0 size-full"
+          preserveAspectRatio="none"
+        >
+          <path
+            d="M 148 34 L 210 34"
+            fill="none"
+            stroke="rgba(246,245,242,0.22)"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M 352 34 L 414 34"
+            fill="none"
+            stroke="rgba(255,125,66,0.75)"
+            strokeWidth="1.6"
+            className="animate-dash-flow"
+          />
+          <path
+            d="M 280 56 L 280 86 L 222 86"
+            fill="none"
+            stroke="rgba(246,245,242,0.18)"
+            strokeWidth="1.4"
+          />
+          <path
+            d="M 280 56 L 280 86 L 338 86"
+            fill="none"
+            stroke="rgba(246,245,242,0.18)"
+            strokeWidth="1.4"
+          />
+        </svg>
+
+        <div className="relative z-10 grid grid-cols-3 gap-2 sm:gap-4">
+          {(["web", "api", "db"] as const).map((id) => {
+            const item = MINI_NODES[id];
+            const selected = active === id;
+            const alert = item.statusTone === "alert";
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setActive(id)}
+                className={`group flex cursor-pointer flex-col items-start rounded-xl px-2.5 py-2.5 text-left transition-[background-color,box-shadow,border-color] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3.5 ${
+                  selected
+                    ? alert
+                      ? "bg-[#221611] shadow-[0_0_0_1px_rgba(255,125,66,0.65)]"
+                      : "bg-[#1a1d22] shadow-[0_0_0_1px_rgba(246,245,242,0.45)]"
+                    : "bg-[#121316]/95 shadow-[0_0_0_1px_rgba(255,255,255,0.1)] hover:bg-[#191b20]"
+                }`}
+              >
+                <span className="flex w-full items-center justify-between gap-1.5">
+                  <BrandMark
+                    id={item.mark}
+                    className="size-3.5 shrink-0 text-foreground"
+                  />
+                  <span
+                    className={`size-2 shrink-0 rounded-full sm:hidden ${
+                      alert ? "bg-accent" : "bg-status-ok"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={`hidden truncate font-mono text-xs sm:inline ${
+                      alert ? "text-accent-ink" : "text-status-ok"
+                    }`}
+                  >
+                    {item.status}
+                  </span>
+                </span>
+                <span className="mt-2 truncate font-mono text-xs/tight font-medium text-foreground">
+                  {item.label}
+                </span>
+                <span className="mt-0.5 truncate text-xs/tight text-muted-foreground">
+                  {item.host}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="relative z-10 mx-auto flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#121316]/95 px-3 py-1 text-xs text-foreground/85 shadow-[0_0_0_1px_rgba(255,255,255,0.1)]">
+            <BrandMark id="upstash" className="size-3.5 text-[#00e9a3]" />
+            <span>Upstash Redis</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#121316]/95 px-3 py-1 text-xs text-foreground/85 shadow-[0_0_0_1px_rgba(255,255,255,0.1)]">
+            <BrandMark id="inngest" className="size-3.5 text-foreground" />
+            <span>Inngest workers</span>
+          </span>
+        </div>
+      </div>
+
+      <div className="relative flex items-center justify-between gap-3 border-t border-white/8 pt-2.5 font-mono text-xs">
+        <span className="truncate text-foreground/90">{node.detail}</span>
+        <span className="shrink-0 text-muted-foreground">tap node</span>
+      </div>
+    </div>
+  );
 }
 
-const SURFACES: SurfaceBlock[] = [
+/* -------------------------------------------------------------------------- */
+/*  Bento Tile 2: Always-On Log Sentinel Stream                               */
+/* -------------------------------------------------------------------------- */
+
+const SENTINEL_LOGS = [
+  { time: "14:18:19", msg: "boot · pool_max=40 loaded", tone: "muted" },
+  { time: "14:21:03", msg: "pg-pool timeout (40/40 busy)", tone: "warn" },
+  { time: "14:21:09", msg: "POST /webhooks/stripe → 502", tone: "alert" },
+] as const;
+
+function SentinelBentoStage() {
+  return (
+    <div className="relative isolate flex min-h-68 flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-white/12 p-4 sm:h-72 sm:gap-0 sm:p-5">
+      <OrganicMist palette="cobalt-steel" metallic grain={0.07} seed={2.1} />
+
+      <div className="relative z-10 flex items-center justify-between gap-2 text-xs text-white/90">
+        <span className="inline-flex items-center gap-2 font-mono">
+          <Radio className="size-3.5 text-white" strokeWidth={1.8} aria-hidden="true" />
+          sentinel · live tail
+        </span>
+        <span className="rounded-full bg-black/50 px-2.5 py-0.5 font-mono text-xs text-white/90 backdrop-blur-sm">
+          read-only
+        </span>
+      </div>
+
+      <div className="relative z-10 mt-auto rounded-xl bg-[#0c0e12]/92 p-3.5 font-mono text-xs/5 backdrop-blur-md">
+        <ul className="space-y-1.5">
+          {SENTINEL_LOGS.map((log) => (
+            <li key={log.time} className="flex items-baseline gap-2.5">
+              <span className="shrink-0 text-muted-foreground tabular-nums">
+                {log.time}
+              </span>
+              <span
+                className={`truncate ${
+                  log.tone === "alert"
+                    ? "text-accent-ink"
+                    : log.tone === "warn"
+                      ? "text-status-warn"
+                      : "text-foreground/70"
+                }`}
+              >
+                {log.msg}
+              </span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/8 pt-2.5">
+          <span className="truncate text-foreground/95">
+            Root cause: <span className="text-accent-ink">PR #418</span>
+          </span>
+          <span className="shrink-0 text-muted-foreground">sample</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Bento Tile 3: Remote MCP Agent Matrix                                     */
+/* -------------------------------------------------------------------------- */
+
+const MCP_AGENTS: {
+  id: BrandMarkId;
+  name: string;
+  scope: string;
+  mode: string;
+}[] = [
   {
-    num: "01",
-    title: "Live Infra Board",
-    subtitle:
-      "Every Vercel frontend, Railway API, Upstash cache, Supabase database, and Inngest queue mapped on one dotted multi-provider topology canvas—with zero hosting migration.",
-    palette: "titanium",
-    icon: LayoutGrid,
-    highlights: [
-      "Auto-discovers services, branches, and volumes via OAuth & webhooks",
-      "Shows real upstream/downstream request paths across cloud boundaries",
-      "Highlights live deploy drift, error spikes, and pool saturation inline",
-    ],
-    readoutTitle: "Topology · acme-prod (sample)",
-    readoutRows: [
-      { label: "Connected hosts", value: "5 services · 4 clouds" },
-      { label: "Active edge", value: "core-api → postgres-db", accent: true },
-      { label: "Board sync", value: "Live webhooks" },
+    id: "claude",
+    name: "Claude Code",
+    scope: "logs · topology · diffs",
+    mode: "Dry-run",
+  },
+  {
+    id: "codex",
+    name: "OpenAI Codex",
+    scope: "logs · rollback draft",
+    mode: "Approval",
+  },
+  {
+    id: "cursor",
+    name: "Cursor",
+    scope: "read-only telemetry",
+    mode: "Read-only",
+  },
+];
+
+function McpBentoStage() {
+  return (
+    <div className="relative isolate flex min-h-64 flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-white/12 p-4 sm:h-68 sm:gap-0 sm:p-5">
+      <OrganicMist palette="steel-teal" metallic grain={0.07} seed={3.4} />
+
+      <div className="relative z-10 flex items-center justify-between gap-2 text-xs text-white/90">
+        <span className="font-mono">mcp.stepfield.dev/prod</span>
+        <Lock className="size-3.5 text-white/85" strokeWidth={1.75} aria-hidden="true" />
+      </div>
+
+      <ul className="relative z-10 divide-y divide-white/8 rounded-xl bg-[#0c0e11]/92 px-3.5 backdrop-blur-md">
+        {MCP_AGENTS.map((agent) => (
+          <li
+            key={agent.id}
+            className="flex items-center justify-between gap-3 py-3 text-xs"
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-white/8 text-foreground">
+                <BrandMark id={agent.id} className="size-3.5" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate font-medium text-foreground">{agent.name}</p>
+                <p className="truncate font-mono text-muted-foreground text-xs/tight">
+                  {agent.scope}
+                </p>
+              </div>
+            </div>
+            <span className="shrink-0 rounded-full bg-white/8 px-2.5 py-1 text-xs font-medium text-foreground/90">
+              {agent.mode}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Bento Tile 4: Readiness Gates & Multi-Provider Spend Bars                 */
+/* -------------------------------------------------------------------------- */
+
+const READINESS_GATES = [
+  { label: "Env & secrets parity", detail: "Vercel ↔ Railway", ok: true },
+  { label: "Cloudflare DNS & TLS", detail: "DNS-only · valid", ok: true },
+  { label: "Rollback snapshot", detail: "dpl_8b2f09a pinned", ok: true },
+];
+
+const SPEND_BARS = [
+  { name: "Railway", mark: "railway" as const, amount: "$780", pct: 86 },
+  { name: "Supabase", mark: "supabase" as const, amount: "$520", pct: 62 },
+  { name: "Vercel", mark: "vercel" as const, amount: "$390", pct: 46 },
+  { name: "Upstash", mark: "upstash" as const, amount: "$150", pct: 22 },
+];
+
+function ReadinessSpendStage() {
+  return (
+    <div className="relative isolate flex min-h-64 flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-white/12 p-4 sm:h-68 sm:gap-0 sm:p-5">
+      <OrganicMist palette="champagne-bronze" metallic grain={0.07} seed={4.2} />
+
+      <div className="relative z-10 flex items-center justify-between gap-2 text-xs text-white/90">
+        <span className="font-mono">release-readiness · sample forecast</span>
+        <span className="rounded-full bg-black/50 px-2.5 py-0.5 font-mono text-xs text-white/95 backdrop-blur-sm tabular-nums">
+          $1,840/mo
+        </span>
+      </div>
+
+      <div className="relative z-10 grid gap-3 rounded-xl bg-[#0f0e0c]/92 p-4 backdrop-blur-md sm:grid-cols-2 sm:gap-5">
+        <ul className="flex flex-col justify-center divide-y divide-white/8 text-xs">
+          {READINESS_GATES.map((gate) => (
+            <li
+              key={gate.label}
+              className="flex items-start justify-between gap-2 py-2 first:pt-0 last:pb-0"
+            >
+              <div className="min-w-0">
+                <p className="truncate font-medium text-foreground">{gate.label}</p>
+                <p className="truncate font-mono text-muted-foreground text-xs/tight">
+                  {gate.detail}
+                </p>
+              </div>
+              <Check
+                className="mt-0.5 size-3.5 shrink-0 text-status-ok"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+            </li>
+          ))}
+        </ul>
+
+        <div className="flex flex-col justify-center gap-2.5 sm:border-l sm:border-white/8 sm:pl-5">
+          {SPEND_BARS.map((bar) => (
+            <div key={bar.name} className="space-y-1 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-foreground/90">
+                  <BrandMark id={bar.mark} className="size-3 shrink-0" />
+                  <span>{bar.name}</span>
+                </span>
+                <span className="font-mono text-muted-foreground tabular-nums">
+                  {bar.amount}
+                </span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-white/8">
+                <div
+                  className="h-full rounded-full bg-linear-to-r from-[#d4a36a] to-[#ff7d42]"
+                  style={{ width: `${bar.pct}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  New Section: Interactive Release-to-Recovery Signal Trace                 */
+/* -------------------------------------------------------------------------- */
+
+interface TraceStep {
+  id: "detect" | "correlate" | "propose" | "approve";
+  label: string;
+  surface: string;
+  heading: string;
+  description: string;
+  payload: string[];
+}
+
+const TRACE_STEPS: TraceStep[] = [
+  {
+    id: "detect",
+    label: "Detect",
+    surface: "Always-On Log Sentinel",
+    heading: "Anomaly spotted before users file tickets",
+    description:
+      "Runtime logs, status codes, and queue depths stream continuously in read-only scope. Transient blips are filtered out before anything wakes your team.",
+    payload: [
+      `event:     "http.502_spike"`,
+      `service:   "core-api (Railway)"`,
+      `window:    "18 errors / 90s"`,
+      `endpoint:  "POST /webhooks/stripe"`,
+      `scope:     "read-only · no mutation"`,
     ],
   },
   {
-    num: "02",
-    title: "Always-On Log Sentinel",
-    subtitle:
-      "A background AI watcher continuously tails runtime logs, status codes, and queue depths 24/7—correlating regressions to the exact commit before notifying your team.",
-    palette: "cobalt-steel",
-    icon: Radio,
-    highlights: [
-      "Tails 18+ provider streams continuously in strict read-only scope",
-      "Filters noisy transient errors and alerts with concrete root cause",
-      "Attaches affected endpoints, commit SHA, and blast radius to every brief",
-    ],
-    readoutTitle: "Sentinel · watch-418 (sample)",
-    readoutRows: [
-      { label: "Detection", value: "18× 502 spike · 1.4s" },
-      { label: "Root cause", value: "PR #418 · pool_max 64→40", accent: true },
-      { label: "Write scope", value: "Read-only blocked" },
+    id: "correlate",
+    label: "Correlate",
+    surface: "Release Graph",
+    heading: "Tied straight back to the commit and env change",
+    description:
+      "Instead of paging with an isolated stack trace, Stepfield joins the spike against recent GitHub merges, provider deploys, and pool saturation across clouds.",
+    payload: [
+      `commit:    "9c4a12f (PR #418)"`,
+      `change:    "DATABASE_POOL_MAX: 64 -> 40"`,
+      `upstream:  "web-app (Vercel)"`,
+      `storage:   "postgres-db (Supabase · 96%)"`,
+      `queue:     "inngest-worker (3 retrying)"`,
     ],
   },
   {
-    num: "03",
-    title: "Remote MCP Control Layer",
-    subtitle:
-      "Give Claude Code, Codex, and Cursor live production telemetry and dry-run rollback tools over one Remote MCP endpoint—without handing out raw cloud admin keys.",
-    palette: "steel-teal",
-    icon: Bot,
-    highlights: [
-      "Scoped read tools for logs, topology, and release diffs out of the box",
-      "Dry-run validation verifies every rollback or env patch before review",
-      "Every production mutation pauses for named human approval and audit",
-    ],
-    readoutTitle: "Policy · mcp.stepfield.dev/prod",
-    readoutRows: [
-      { label: "Agents", value: "Claude Code · Codex · Cursor" },
-      { label: "Prod writes", value: "Human sign-off required", accent: true },
-      { label: "Audit log", value: "Immutable stream" },
+    id: "propose",
+    label: "Propose",
+    surface: "Remote MCP Layer",
+    heading: "Draft rollback validated in dry-run first",
+    description:
+      "Claude Code, Codex, or Cursor reads the correlated incident over mcp.stepfield.dev and generates a reviewable rollback diff without holding raw admin keys.",
+    payload: [
+      `agent:     "claude-code"`,
+      `tool:      "stepfield.rollback.preview"`,
+      `target:    "dpl_8b2f09a (healthy pin)"`,
+      `diff:      "pool_max 40 -> 64"`,
+      `dry_run:   "passed · 0 DNS drift"`,
     ],
   },
   {
-    num: "04",
-    title: "Readiness, Rollbacks & Spend Intel",
-    subtitle:
-      "Verify env parity, SSL/DNS health, and rollback snapshots before promoting—while tracking cross-provider cloud run-rate alongside real traffic surges.",
-    palette: "champagne-bronze",
-    icon: Coins,
-    highlights: [
-      "Cross-checks env vars and secrets parity across Vercel & Railway",
-      "One-click coordinated rollbacks back to pinned healthy snapshots",
-      "Forecasts monthly spend across Vercel, Render, Supabase, and Upstash",
+    id: "approve",
+    label: "Approve",
+    surface: "Audit & Sign-Off",
+    heading: "Nothing mutates production without a name on it",
+    description:
+      "The proposal pauses in the approval queue until an authorized teammate signs off. Execution, actor, and diff are appended to one immutable audit stream.",
+    payload: [
+      `gate:      "prod.write_approval"`,
+      `approver:  "named teammate required"`,
+      `rollback:  "coordinated Railway + env"`,
+      `audit_id:  "aud_2026_12_418 (sample)"`,
+      `status:    "awaiting sign-off"`,
     ],
-    readoutTitle: "Readiness & Spend · sample",
-    readoutRows: [
-      { label: "Release gates", value: "Env parity · SSL/DNS · Snapshot" },
-      { label: "Cloud forecast", value: "$1,840/mo · 4 clouds", accent: true },
-      { label: "Rollback pin", value: "dpl_8b2f09a ready" },
+  },
+];
+
+/* -------------------------------------------------------------------------- */
+/*  New Section: Graduated Autonomy Per Environment                           */
+/* -------------------------------------------------------------------------- */
+
+type EnvId = "dev" | "preview" | "prod";
+
+const ENV_TABS: { id: EnvId; label: string; summary: string }[] = [
+  {
+    id: "dev",
+    label: "Development",
+    summary: "Fast iteration for coding agents with scoped branch previews.",
+  },
+  {
+    id: "preview",
+    label: "Preview",
+    summary: "Dry-run diffs and automated readiness checks on every pull request.",
+  },
+  {
+    id: "prod",
+    label: "Production",
+    summary: "Read-only by default. Every mutation waits for named human sign-off.",
+  },
+];
+
+const ENV_POLICIES: {
+  action: string;
+  values: Record<EnvId, { label: string; tone: "ok" | "warn" | "gate" | "muted" }>;
+}[] = [
+  {
+    action: "Read runtime logs, traces & deploy events",
+    values: {
+      dev: { label: "Allowed", tone: "ok" },
+      preview: { label: "Allowed", tone: "ok" },
+      prod: { label: "Allowed", tone: "ok" },
+    },
+  },
+  {
+    action: "Inspect env parity & Cloudflare DNS-only records",
+    values: {
+      dev: { label: "Allowed", tone: "ok" },
+      preview: { label: "Allowed", tone: "ok" },
+      prod: { label: "Read-only", tone: "ok" },
+    },
+  },
+  {
+    action: "Apply config or environment patch via MCP",
+    values: {
+      dev: { label: "Allowed", tone: "ok" },
+      preview: { label: "Dry-run + notify", tone: "warn" },
+      prod: { label: "Human approval", tone: "gate" },
+    },
+  },
+  {
+    action: "Roll back service to pinned healthy snapshot",
+    values: {
+      dev: { label: "Allowed", tone: "ok" },
+      preview: { label: "Allowed", tone: "ok" },
+      prod: { label: "Human approval", tone: "gate" },
+    },
+  },
+  {
+    action: "Modify Cloudflare DNS record or delete volume",
+    values: {
+      dev: { label: "N/A", tone: "muted" },
+      preview: { label: "Dry-run only", tone: "warn" },
+      prod: { label: "Blocked for agents", tone: "gate" },
+    },
+  },
+];
+
+/* -------------------------------------------------------------------------- */
+/*  Section: Operating Boundaries & Principles                                */
+/* -------------------------------------------------------------------------- */
+
+const BOUNDARIES = [
+  {
+    title: "Read continuously",
+    dot: "bg-status-ok",
+    body: "Default zero-risk visibility into what is live right now.",
+    items: [
+      "Deploys, build status & commit SHAs",
+      "Runtime logs, 5xx spikes & queue depths",
+      "Cloudflare DNS-only records & TLS expiry",
+      "Cross-provider usage & billing metadata",
+    ],
+  },
+  {
+    title: "Proposed as dry-run",
+    dot: "bg-status-warn",
+    body: "Reviewable diffs validated before anything touches production.",
+    items: [
+      "Rollbacks back to pinned healthy snapshots",
+      "Env & secrets parity patches across hosts",
+      "DNS record corrections for routing drift",
+      "Scaling threshold recommendations",
+    ],
+  },
+  {
+    title: "Always stays yours",
+    dot: "bg-accent",
+    body: "Clear ownership boundaries—zero lock-in or credential sprawl.",
+    items: [
+      "Source code hosting & database storage",
+      "Raw OAuth tokens & provider admin keys",
+      "Final sign-off on every production write",
+      "Instant connector revocation anytime",
     ],
   },
 ];
 
 const PRINCIPLES = [
   {
-    num: "01",
     title: "Zero migration",
     body: "Stepfield sits above your existing accounts. Keep Vercel, Render, Railway, Fly.io, Supabase, Neon, and Cloudflare DNS right where they run.",
     icon: Server,
   },
   {
-    num: "02",
     title: "Correlate before paging",
     body: "Every anomaly is tied directly to the commit, env var change, or pooler shift that triggered it before an alert fires.",
     icon: GitBranch,
   },
   {
-    num: "03",
     title: "Dry-run before write",
     body: "Agents inspect freely and validate diffs in dry-run, never mutating live infrastructure without explicit human sign-off.",
     icon: ShieldCheck,
   },
   {
-    num: "04",
     title: "One immutable record",
     body: "Every sentinel alert, MCP tool invocation, approval click, and rollback lands in one inspectable audit timeline.",
     icon: Workflow,
@@ -140,10 +603,18 @@ const PRINCIPLES = [
 
 export function PlatformView() {
   const { open } = useWaitlist();
+  const reducedMotion = Boolean(useReducedMotion());
+  const traceTabId = useId();
+  const envTabId = useId();
+  const [traceIdx, setTraceIdx] = useState(0);
+  const [envId, setEnvId] = useState<EnvId>("prod");
+
+  const activeTrace = TRACE_STEPS[traceIdx];
+  const activeEnv = ENV_TABS.find((e) => e.id === envId) ?? ENV_TABS[2];
 
   return (
     <>
-      {/* Arclight dark LightField hero */}
+      {/* Hero */}
       <section aria-labelledby="platform-hero-title" className="px-2 pt-2 sm:px-3 sm:pt-3">
         <div className="relative isolate mx-auto max-w-[1800px] overflow-hidden rounded-[28px] sm:rounded-[36px] lg:rounded-[40px]">
           <LightField
@@ -152,7 +623,7 @@ export function PlatformView() {
             seed={1.4}
           />
 
-          <div className="relative mx-auto flex max-w-[820px] flex-col items-center px-5 pt-32 pb-20 text-center sm:pt-40 sm:pb-24 lg:pt-44 lg:pb-28">
+          <div className="relative mx-auto flex max-w-205 flex-col items-center px-5 pt-32 pb-20 text-center sm:pt-40 sm:pb-24 lg:pt-44 lg:pb-28">
             <h1
               id="platform-hero-title"
               className="text-[clamp(2.4rem,5vw,4rem)] leading-[1.04] font-medium tracking-[-0.038em] text-balance text-foreground"
@@ -164,7 +635,7 @@ export function PlatformView() {
               />
             </h1>
 
-            <p className="mt-5 max-w-[600px] animate-appear text-[16px] leading-[1.55] text-pretty text-foreground/75 [animation-delay:150ms] sm:text-[18px]">
+            <p className="mt-5 max-w-150 animate-appear text-[16px] leading-[1.55] text-pretty text-foreground/75 [animation-delay:150ms] sm:text-[18px]">
               Stepfield brings together your multi-provider topology, always-on log
               sentinel, release correlation graph, and human-gated Remote MCP control in
               one system.
@@ -174,7 +645,7 @@ export function PlatformView() {
               <button
                 type="button"
                 onClick={() => open("platform-hero")}
-                className="group inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#f6f5f2] px-6 text-[15px] leading-none font-medium text-[#0a0a09] transition-[background-color,transform] duration-200 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]"
+                className="group inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#f6f5f2] px-6 text-[15px]/none font-medium whitespace-nowrap text-[#0a0a09] transition-[background-color,transform] duration-200 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]"
               >
                 Connect your stack
                 <ArrowRight
@@ -185,7 +656,7 @@ export function PlatformView() {
               </button>
               <Link
                 href="/mcp"
-                className="inline-flex h-12 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/40 px-6 text-[15px] leading-none font-medium text-foreground backdrop-blur-md transition-colors hover:border-white/25 hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="inline-flex h-12 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/40 px-6 text-[15px]/none font-medium whitespace-nowrap text-foreground backdrop-blur-md transition-[background-color,border-color,transform] duration-200 hover:border-white/25 hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]"
               >
                 Explore Remote MCP
               </Link>
@@ -194,135 +665,365 @@ export function PlatformView() {
         </div>
       </section>
 
-      {/* Four core architectural surfaces */}
+      {/* Section 1: Asymmetric Editorial Bento */}
       <section aria-labelledby="surfaces-title" className="py-14 sm:py-20 lg:py-24">
-        <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
+        <div className="mx-auto w-full max-w-300 px-5 sm:px-8 lg:px-10">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <h2
               id="surfaces-title"
-              className="max-w-[540px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
+              className="max-w-135 text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
             >
               <BurnHeading text="How the Stepfield platform is organized" />
             </h2>
             <Reveal delay={0.05}>
-              <p className="max-w-[400px] text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
+              <p className="max-w-105 text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
                 Four connected surfaces sharing one live release graph and one permission
-                boundary.
+                boundary—with zero hosting migration.
               </p>
             </Reveal>
           </div>
 
-          <div className="mt-12 grid gap-4 md:grid-cols-2">
-            {SURFACES.map((surface, idx) => {
-              const Icon = surface.icon;
-              return (
-                <Reveal key={surface.num} delay={idx * 0.04}>
-                  <article className="relative flex h-full flex-col justify-between overflow-hidden rounded-[26px] border border-white/[0.11] bg-gradient-to-b from-[#191a1e] to-[#121316] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] sm:p-8">
-                    <div>
-                      {/* Compact metallic header banner */}
-                      <div className="relative isolate flex items-center justify-between overflow-hidden rounded-2xl border border-white/[0.12] px-4 py-3.5">
-                        <OrganicMist
-                          palette={surface.palette}
-                          metallic
-                          grain={0.06}
-                          seed={1.5 + idx}
-                        />
-                        <div className="relative z-10 flex items-center gap-2.5">
-                          <span className="flex size-8 items-center justify-center rounded-lg border border-white/20 bg-black/50 text-white backdrop-blur-sm">
-                            <Icon className="size-4" strokeWidth={1.65} aria-hidden="true" />
-                          </span>
-                          <span className="font-mono text-xs font-medium text-white">
-                            {surface.num}
-                          </span>
-                        </div>
-                        <span className="relative z-10 rounded-full bg-black/55 px-2.5 py-0.5 font-mono text-xs text-white/90 backdrop-blur-sm">
-                          {surface.readoutTitle}
-                        </span>
-                      </div>
+          <div className="mt-10 grid gap-3 sm:mt-12 lg:grid-cols-12">
+            {/* Tile 1 (7 cols): Interactive Live Infra Board */}
+            <Reveal className="lg:col-span-7">
+              <article className="flex h-full flex-col justify-between gap-6 rounded-3xl border border-white/10 bg-[#121316] p-4 sm:p-5">
+                <TopologyBentoStage />
+                <div className="flex flex-col gap-4 px-1 pb-1 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="max-w-115">
+                    <h3 className="text-xl/snug font-medium tracking-[-0.02em] text-foreground">
+                      Live Infra Board
+                    </h3>
+                    <p className="mt-1.5 text-[15px] leading-[1.55] text-pretty text-muted-foreground">
+                      Every frontend, API, cache, queue, and database across separate
+                      cloud accounts drawn on one live topology canvas.
+                    </p>
+                  </div>
+                  <Link
+                    href="/#hero-section"
+                    className="group inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground"
+                  >
+                    Try board
+                    <ArrowRight
+                      className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </div>
+              </article>
+            </Reveal>
 
-                      <h3 className="mt-6 text-[22px] leading-snug font-medium tracking-[-0.02em] text-foreground">
-                        {surface.title}
-                      </h3>
-                      <p className="mt-2.5 text-[15px] leading-[1.6] text-pretty text-muted-foreground">
-                        {surface.subtitle}
-                      </p>
+            {/* Tile 2 (5 cols): Always-On Log Sentinel */}
+            <Reveal delay={0.05} className="lg:col-span-5">
+              <article className="flex h-full flex-col justify-between gap-6 rounded-3xl border border-white/10 bg-[#121316] p-4 sm:p-5">
+                <SentinelBentoStage />
+                <div className="px-1 pb-1">
+                  <h3 className="text-xl/snug font-medium tracking-[-0.02em] text-foreground">
+                    Always-On Log Sentinel
+                  </h3>
+                  <p className="mt-1.5 text-[15px] leading-[1.55] text-pretty text-muted-foreground">
+                    Continuously watches runtime logs 24/7 and pins each spike to the
+                    exact commit before notifying your team.
+                  </p>
+                </div>
+              </article>
+            </Reveal>
 
-                      <ul className="mt-5 space-y-2 text-[14px] text-foreground/90">
-                        {surface.highlights.map((item) => (
-                          <li key={item} className="flex items-start gap-2.5">
-                            <Check
-                              className="mt-0.5 size-4 shrink-0 text-accent"
-                              strokeWidth={1.8}
-                              aria-hidden="true"
-                            />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+            {/* Tile 3 (5 cols): Remote MCP Control Layer */}
+            <Reveal delay={0.06} className="lg:col-span-5">
+              <article className="flex h-full flex-col justify-between gap-6 rounded-3xl border border-white/10 bg-[#121316] p-4 sm:p-5">
+                <McpBentoStage />
+                <div className="flex flex-col gap-3 px-1 pb-1 sm:flex-row sm:items-end sm:justify-between">
+                  <div>
+                    <h3 className="text-xl/snug font-medium tracking-[-0.02em] text-foreground">
+                      Remote MCP Control
+                    </h3>
+                    <p className="mt-1.5 text-[15px] leading-[1.55] text-pretty text-muted-foreground">
+                      One endpoint giving Claude Code, Codex, and Cursor live context with
+                      human-gated writes.
+                    </p>
+                  </div>
+                  <Link
+                    href="/mcp"
+                    className="group inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground"
+                  >
+                    MCP docs
+                    <ArrowRight
+                      className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </div>
+              </article>
+            </Reveal>
 
-                    <dl className="mt-6 space-y-1.5 rounded-xl border border-white/[0.07] bg-background/85 p-3.5 font-mono text-xs">
-                      {surface.readoutRows.map((row) => (
-                        <div
-                          key={row.label}
-                          className="flex items-center justify-between gap-3"
-                        >
-                          <dt className="text-muted-foreground">{row.label}</dt>
-                          <dd
-                            className={`truncate ${
-                              row.accent ? "text-accent-ink" : "text-foreground/90"
-                            }`}
-                          >
-                            {row.value}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </article>
-                </Reveal>
-              );
-            })}
+            {/* Tile 4 (7 cols): Readiness, Rollbacks & Spend */}
+            <Reveal delay={0.08} className="lg:col-span-7">
+              <article className="flex h-full flex-col justify-between gap-6 rounded-3xl border border-white/10 bg-[#121316] p-4 sm:p-5">
+                <ReadinessSpendStage />
+                <div className="flex flex-col gap-4 px-1 pb-1 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="max-w-120">
+                    <h3 className="text-xl/snug font-medium tracking-[-0.02em] text-foreground">
+                      Readiness, Rollbacks &amp; Spend
+                    </h3>
+                    <p className="mt-1.5 text-[15px] leading-[1.55] text-pretty text-muted-foreground">
+                      Verify env parity, DNS/TLS health, and pinned rollback snapshots
+                      while tracking cross-provider monthly run-rate.
+                    </p>
+                  </div>
+                  <Link
+                    href="/pricing"
+                    className="group inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground"
+                  >
+                    View plans
+                    <ArrowRight
+                      className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </div>
+              </article>
+            </Reveal>
           </div>
         </div>
       </section>
 
-      {/* Architecture principles */}
-      <section aria-labelledby="principles-title" className="py-14 sm:py-20 lg:py-24">
-        <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
+      {/* Section 2: Interactive Signal Trace */}
+      <section aria-labelledby="trace-title" className="py-14 sm:py-20 lg:py-24">
+        <div className="mx-auto w-full max-w-300 px-5 sm:px-8 lg:px-10">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <h2
-              id="principles-title"
-              className="max-w-[540px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
+              id="trace-title"
+              className="max-w-135 text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
             >
-              <BurnHeading text="Built for human authority over automated production" />
+              <BurnHeading text="One incident flowing across every surface" />
+            </h2>
+
+            <div
+              role="tablist"
+              aria-label="Incident trace step"
+              className="inline-flex w-fit max-w-full overflow-x-auto rounded-full border border-white/10 bg-muted p-1 sf-no-scrollbar"
+            >
+              {TRACE_STEPS.map((step, idx) => {
+                const selected = idx === traceIdx;
+                return (
+                  <button
+                    key={step.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setTraceIdx(idx)}
+                    className="relative flex h-9 shrink-0 cursor-pointer items-center rounded-full px-4 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-selected:text-foreground"
+                  >
+                    {selected ? (
+                      <motion.span
+                        layoutId={traceTabId}
+                        transition={reducedMotion ? { duration: 0 } : SPRING}
+                        className="absolute inset-0 rounded-full border border-white/10 bg-card"
+                      />
+                    ) : null}
+                    <span className="relative">{step.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[#111215]">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={activeTrace.id}
+                role="tabpanel"
+                initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="grid min-h-72 lg:h-76 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
+              >
+                <div className="flex flex-col justify-between p-6 sm:p-9 lg:p-11">
+                  <div>
+                    <span className="inline-flex rounded-full bg-white/8 px-3 py-1 text-xs font-medium text-foreground/85">
+                      {activeTrace.surface}
+                    </span>
+                    <h3 className="mt-5 text-[24px] leading-[1.16] font-medium tracking-tight text-balance text-foreground">
+                      {activeTrace.heading}
+                    </h3>
+                    <p className="mt-3 max-w-115 text-[15px] leading-[1.6] text-pretty text-muted-foreground">
+                      {activeTrace.description}
+                    </p>
+                  </div>
+                  <p className="mt-6 text-xs text-muted-foreground">
+                    Step {traceIdx + 1} of {TRACE_STEPS.length} · sample event (acme-prod)
+                  </p>
+                </div>
+
+                <div className="flex items-center border-t border-white/8 bg-[#0b0c0e] p-6 sm:p-9 lg:border-t-0 lg:border-l lg:p-11">
+                  <pre className="w-full overflow-x-auto font-mono text-xs/7 text-foreground/90 sm:text-[13px]/7">
+                    <code>{activeTrace.payload.join("\n")}</code>
+                  </pre>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 3: Graduated Autonomy Per Environment */}
+      <section aria-labelledby="environments-title" className="py-14 sm:py-20 lg:py-24">
+        <div className="mx-auto w-full max-w-300 px-5 sm:px-8 lg:px-10">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <h2
+                id="environments-title"
+                className="max-w-135 text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
+              >
+                <BurnHeading text="Stricter guardrails where traffic is live" />
+              </h2>
+              <p className="mt-3 max-w-115 text-[15px] leading-[1.6] text-muted-foreground sm:text-[17px]">
+                {activeEnv.summary}
+              </p>
+            </div>
+
+            <div
+              role="tablist"
+              aria-label="Environment policy"
+              className="inline-flex w-fit max-w-full overflow-x-auto rounded-full border border-white/10 bg-muted p-1 sf-no-scrollbar"
+            >
+              {ENV_TABS.map((tab) => {
+                const selected = tab.id === envId;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setEnvId(tab.id)}
+                    className="relative flex h-9 shrink-0 cursor-pointer items-center rounded-full px-4 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-selected:text-foreground"
+                  >
+                    {selected ? (
+                      <motion.span
+                        layoutId={envTabId}
+                        transition={reducedMotion ? { duration: 0 } : SPRING}
+                        className="absolute inset-0 rounded-full border border-white/10 bg-card"
+                      />
+                    ) : null}
+                    <span className="relative">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <ul className="mt-10 divide-y divide-white/8 border-y border-white/10">
+            {ENV_POLICIES.map((row) => {
+              const cell = row.values[envId];
+              return (
+                <li
+                  key={row.action}
+                  className="flex flex-col justify-between gap-2 py-4 sm:flex-row sm:items-center sm:gap-6 sm:py-4.5"
+                >
+                  <span className="text-[15px] text-foreground/90">{row.action}</span>
+                  <span
+                    className={`inline-flex w-fit shrink-0 items-center gap-2 rounded-full px-3 py-1 text-xs font-medium ${
+                      cell.tone === "ok"
+                        ? "bg-status-ok/12 text-status-ok"
+                        : cell.tone === "warn"
+                          ? "bg-status-warn/12 text-status-warn"
+                          : cell.tone === "gate"
+                            ? "bg-accent/14 text-accent-ink"
+                            : "bg-white/6 text-muted-foreground"
+                    }`}
+                  >
+                    {cell.label}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
+      {/* Section 4: Open-hairline Operating Boundaries */}
+      <section aria-labelledby="boundaries-title" className="py-14 sm:py-20 lg:py-24">
+        <div className="mx-auto w-full max-w-300 px-5 sm:px-8 lg:px-10">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <h2
+              id="boundaries-title"
+              className="max-w-135 text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
+            >
+              <BurnHeading text="What Stepfield reads—and what stays yours" />
             </h2>
             <Reveal delay={0.05}>
-              <p className="max-w-[400px] text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
-                Every capability follows the same four operational guarantees from day one.
+              <p className="max-w-105 text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
+                Least-privilege defaults across every connector, with Cloudflare scoped
+                strictly to DNS management.
               </p>
             </Reveal>
           </div>
 
-          <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-8 md:mt-12 md:grid-cols-3 md:gap-10">
+            {BOUNDARIES.map((col, idx) => (
+              <Reveal key={col.title} delay={idx * 0.05}>
+                <div className="border-t border-white/14 pt-6">
+                  <div className="flex items-center gap-2.5">
+                    <span className={`size-2 rounded-full ${col.dot}`} aria-hidden="true" />
+                    <h3 className="text-[19px] font-medium tracking-[-0.02em] text-foreground">
+                      {col.title}
+                    </h3>
+                  </div>
+                  <p className="mt-2.5 text-[15px] leading-[1.55] text-muted-foreground">
+                    {col.body}
+                  </p>
+                  <ul className="mt-5 space-y-2.5 text-sm text-foreground/85">
+                    {col.items.map((item) => (
+                      <li key={item} className="flex items-start gap-2.5">
+                        <Check
+                          className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                          strokeWidth={1.7}
+                          aria-hidden="true"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Section 5: Architectural Principles (bare editorial columns, no boxed cards) */}
+      <section aria-labelledby="principles-title" className="py-14 sm:py-20 lg:py-24">
+        <div className="mx-auto w-full max-w-300 px-5 sm:px-8 lg:px-10">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <h2
+              id="principles-title"
+              className="max-w-135 text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
+            >
+              <BurnHeading text="Built for human authority over automated production" />
+            </h2>
+            <Reveal delay={0.05}>
+              <p className="max-w-105 text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
+                Every surface follows the same four operational guarantees from day one.
+              </p>
+            </Reveal>
+          </div>
+
+          <div className="mt-10 grid gap-8 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
             {PRINCIPLES.map((item, idx) => {
               const Icon = item.icon;
               return (
-                <Reveal key={item.num} delay={idx * 0.04}>
-                  <div className="flex h-full flex-col rounded-[20px] border border-border bg-muted p-6">
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-semibold text-accent tabular-nums">
-                        {item.num}
-                      </span>
-                      <Icon
-                        className="size-4 text-foreground/70"
-                        strokeWidth={1.65}
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <h3 className="mt-5 text-[17px] font-medium text-foreground">
+                <Reveal key={item.title} delay={idx * 0.04}>
+                  <div className="flex h-full flex-col border-t border-white/12 pt-6">
+                    <Icon
+                      className="size-4.5 text-accent"
+                      strokeWidth={1.65}
+                      aria-hidden="true"
+                    />
+                    <h3 className="mt-4 text-[17px] font-medium tracking-[-0.015em] text-foreground">
                       {item.title}
                     </h3>
-                    <p className="mt-2 text-[14px] leading-relaxed text-pretty text-muted-foreground">
+                    <p className="mt-2 text-pretty text-muted-foreground text-sm/relaxed">
                       {item.body}
                     </p>
                   </div>
@@ -331,7 +1032,7 @@ export function PlatformView() {
             })}
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card/70 px-6 py-4">
+          <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
             <div className="flex items-center gap-3 text-sm text-foreground/90">
               <Bell className="size-4 shrink-0 text-accent" aria-hidden="true" />
               <span>
@@ -340,9 +1041,9 @@ export function PlatformView() {
             </div>
             <Link
               href="/integrations"
-              className="group inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline decoration-white/30 underline-offset-4 hover:decoration-white"
+              className="group inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground"
             >
-              Browse all 18+ integrations
+              Browse all 18 integrations
               <ArrowRight
                 className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
                 aria-hidden="true"

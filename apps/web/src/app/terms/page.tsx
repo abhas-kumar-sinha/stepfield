@@ -30,7 +30,7 @@ const SECTIONS = [
 export default function TermsPage() {
   return (
     <section aria-labelledby="terms-title" className="pt-32 pb-24 sm:pt-40 sm:pb-32">
-      <div className="mx-auto w-full max-w-[820px] px-5 sm:px-8 lg:px-10">
+      <div className="mx-auto w-full max-w-205 px-5 sm:px-8 lg:px-10">
         <h1
           id="terms-title"
           className="text-[clamp(2.2rem,4.2vw,3.3rem)] leading-[1.06] font-medium tracking-[-0.036em] text-foreground"
@@ -41,10 +41,10 @@ export default function TermsPage() {
           Last updated: December 2026 · Stepfield (stepfield.dev)
         </p>
 
-        <div className="mt-12 divide-y divide-white/[0.09] border-y border-white/[0.09]">
+        <div className="mt-12 divide-y divide-white/9 border-y border-white/9">
           {SECTIONS.map((sec) => (
             <div key={sec.title} className="py-8">
-              <h2 className="text-[20px] leading-snug font-medium tracking-[-0.02em] text-foreground">
+              <h2 className="font-medium tracking-[-0.02em] text-foreground text-xl/snug">
                 {sec.title}
               </h2>
               <p className="mt-3 text-[15px] leading-[1.68] text-pretty text-muted-foreground">

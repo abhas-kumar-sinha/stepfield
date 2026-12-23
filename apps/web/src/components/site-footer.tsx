@@ -46,7 +46,7 @@ export function SiteFooter() {
 
   return (
     <footer className="pt-20 pb-16 sm:pt-24 sm:pb-14">
-      <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
+      <div className="mx-auto w-full max-w-300 px-5 sm:px-8 lg:px-10">
         <div className="grid gap-12 border-t border-border pt-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <div>
             <Link
@@ -56,7 +56,7 @@ export function SiteFooter() {
             >
               <StepfieldLogo markSize={22} />
             </Link>
-            <p className="mt-5 max-w-[280px] text-[15px] leading-relaxed text-muted-foreground">
+            <p className="mt-5 max-w-70 text-[15px] leading-relaxed text-muted-foreground">
               The AI-first operating layer for live software production. Follow the
               release.
             </p>

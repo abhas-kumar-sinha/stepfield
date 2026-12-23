@@ -42,7 +42,7 @@ export function FaqSection() {
       aria-labelledby="faq-title"
       className="scroll-mt-24 py-14 sm:py-20 lg:py-24"
     >
-      <div className="mx-auto grid w-full max-w-[1200px] gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:px-10">
+      <div className="mx-auto grid w-full max-w-300 gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:px-10">
         <div>
           <h2
             id="faq-title"
@@ -51,7 +51,7 @@ export function FaqSection() {
             <BurnHeading text="Questions, answered" />
           </h2>
           <Reveal delay={0.05}>
-            <p className="mt-4 max-w-[440px] text-[16px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
+            <p className="mt-4 max-w-110 text-[16px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
               Evaluating Stepfield for your production stack? Request early access and
               share the providers you run today.
             </p>
@@ -90,7 +90,7 @@ export function FaqSection() {
                       onClick={() => setOpenIdx(isOpen ? null : idx)}
                       className="flex w-full cursor-pointer items-start justify-between gap-6 rounded-3xl py-4 pr-4 pl-6 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:pl-7"
                     >
-                      <span className="py-1.5 text-[17px] leading-6 font-medium tracking-[-0.01em] text-foreground">
+                      <span className="py-1.5 font-medium tracking-[-0.01em] text-foreground text-[17px]/6">
                         {item.q}
                       </span>
                       <span
@@ -117,7 +117,7 @@ export function FaqSection() {
                         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                         className="overflow-hidden"
                       >
-                        <p className="max-w-[600px] pr-16 pb-6 pl-6 text-[15px] leading-relaxed text-pretty text-muted-foreground sm:pb-7 sm:pl-7">
+                        <p className="max-w-150 pr-16 pb-6 pl-6 text-[15px] leading-relaxed text-pretty text-muted-foreground sm:pb-7 sm:pl-7">
                           {item.a}
                         </p>
                       </motion.div>

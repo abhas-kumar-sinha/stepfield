@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   AnimatePresence,
   motion,
@@ -424,10 +425,10 @@ function BoardTopology({
                 ? `inset 0 1px 0 rgba(255,255,255,0.18), 0 0 0 1px ${nodeAccent}33, 0 14px 30px -14px rgba(0,0,0,0.9), 0 0 24px -12px ${nodeAccent}44`
                 : "inset 0 1px 0 rgba(255,255,255,0.08), 0 10px 22px -14px rgba(0,0,0,0.8)",
             }}
-            className={`group absolute flex w-[35%] cursor-pointer flex-col justify-between overflow-hidden border bg-gradient-to-b from-[#1a1c21]/95 via-[#14161a]/95 to-[#101114]/95 text-left backdrop-blur-md transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+            className={`group absolute flex w-[35%] cursor-pointer flex-col justify-between overflow-hidden border bg-linear-to-b from-[#1a1c21]/95 via-[#14161a]/95 to-[#101114]/95 text-left backdrop-blur-md transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
               compact
-                ? "h-[52px] rounded-[12px] px-2.5 py-1.5"
-                : "h-[88px] rounded-[16px] px-3 py-2.5"
+                ? "h-13 rounded-xl px-2.5 py-1.5"
+                : "h-22 rounded-2xl px-3 py-2.5"
             } ${
               active ? "z-20" : "z-10 hover:from-[#1f2228]/95 hover:to-[#131519]/95"
             }`}
@@ -455,7 +456,7 @@ function BoardTopology({
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1">
-                    <p className="truncate text-xs leading-4 font-semibold tracking-[-0.01em] text-foreground">
+                    <p className="truncate font-semibold tracking-[-0.01em] text-foreground text-xs/4">
                       {node.name}
                     </p>
                     <span
@@ -463,7 +464,7 @@ function BoardTopology({
                       className="size-1.5 shrink-0 rounded-full"
                     />
                   </div>
-                  <p className="truncate whitespace-nowrap text-xs leading-4 text-muted-foreground">
+                  <p className="truncate text-muted-foreground text-xs/4">
                     {node.tier} · {node.provider}
                   </p>
                 </div>
@@ -483,10 +484,10 @@ function BoardTopology({
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-1.5">
-                      <p className="truncate text-[13px] leading-4 font-semibold tracking-[-0.01em] whitespace-nowrap text-foreground">
+                      <p className="truncate font-semibold tracking-[-0.01em] text-foreground text-[13px]/4">
                         {node.name}
                       </p>
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/[0.06] px-2 py-0.5 text-xs font-medium text-foreground/85">
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/6 px-2 py-0.5 text-xs font-medium text-foreground/85">
                         <span
                           style={{ backgroundColor: nodeAccent }}
                           className="size-1.5 rounded-full"
@@ -494,13 +495,13 @@ function BoardTopology({
                         {statusText}
                       </span>
                     </div>
-                    <p className="mt-0.5 truncate font-mono text-xs leading-4 text-muted-foreground">
+                    <p className="mt-0.5 truncate font-mono text-muted-foreground text-xs/4">
                       {node.tier} · {node.provider}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 border-t border-white/[0.06] pt-1.5 font-mono text-xs text-muted-foreground">
+                <div className="flex items-center justify-between gap-2 border-t border-white/6 pt-1.5 font-mono text-xs text-muted-foreground">
                   <span className="inline-flex min-w-0 items-center gap-1.5">
                     <HardDrive className="size-3 shrink-0 opacity-75" strokeWidth={1.5} aria-hidden="true" />
                     <span className="truncate">{node.attachment}</span>
@@ -576,7 +577,7 @@ export function HeroSection() {
           seed={0}
         />
 
-        <div className="relative mx-auto flex max-w-[960px] flex-col items-center px-5 pt-30 text-center sm:pt-36 lg:pt-39">
+        <div className="relative mx-auto flex max-w-240 flex-col items-center px-5 pt-30 text-center sm:pt-36 lg:pt-39">
           <h1
             id="hero-title"
             className="text-[clamp(2.4rem,5vw,4rem)] leading-[1.04] font-medium tracking-[-0.038em] text-balance text-foreground"
@@ -591,17 +592,17 @@ export function HeroSection() {
             />
           </h1>
 
-          <p className="mt-5 max-w-[600px] animate-appear text-[16px] leading-[1.55] text-pretty text-foreground/75 [animation-delay:160ms] sm:text-[18px] sm:leading-[1.55]">
+          <p className="mt-5 max-w-150 animate-appear text-[16px] leading-[1.55] text-pretty text-foreground/75 [animation-delay:160ms] sm:text-[18px] sm:leading-[1.55]">
             Stepfield maps your entire multi-provider stack on one live board—watched
             24/7 by an always-on log sentinel and governed over MCP for Claude Code,
             Codex, and Cursor.
           </p>
 
-          <div className="mt-8 animate-appear [animation-delay:240ms]">
+          <div className="mt-8 flex animate-appear flex-wrap items-center justify-center gap-3 [animation-delay:240ms]">
             <button
               type="button"
               onClick={() => open("hero")}
-              className="group inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-black/[0.06] bg-white px-6 text-[15px] leading-none font-medium whitespace-nowrap text-[#0c0c0d] transition-[background-color,transform] duration-200 hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]"
+              className="group inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-black/6 bg-white px-6 text-[15px]/none font-medium whitespace-nowrap text-[#0c0c0d] transition-[background-color,transform] duration-200 hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]"
             >
               Connect your stack
               <ArrowRight
@@ -610,34 +611,40 @@ export function HeroSection() {
                 aria-hidden="true"
               />
             </button>
+            <Link
+              href="/platform"
+              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-white/15 bg-black/40 px-6 text-[15px]/none font-medium whitespace-nowrap text-foreground backdrop-blur-md transition-[background-color,border-color,transform] duration-200 hover:border-white/25 hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98]"
+            >
+              Explore platform
+            </Link>
           </div>
         </div>
 
         {/* Exact Arclight bottom-bleeding clipped frame with smooth scroll-driven parallax */}
-        <div className="relative mx-auto mt-12 h-[320px] max-w-[1136px] animate-appear px-3 [--appear-y:48px] [animation-delay:340ms] sm:mt-14 sm:h-[385px] sm:px-6 lg:h-[430px]">
+        <div className="relative mx-auto mt-12 h-80 max-w-284 animate-appear px-3 [--appear-y:48px] [animation-delay:340ms] sm:mt-14 sm:h-96.25 sm:px-6 lg:h-107.5">
           <motion.div style={reducedMotion ? undefined : { y: parallaxY }}>
-            <div className="rounded-[26px] border border-white/[0.08] bg-white/[0.05] p-2 backdrop-blur-md sm:rounded-[30px] sm:p-3">
+            <div className="rounded-[26px] border border-white/8 bg-white/5 p-2 backdrop-blur-md sm:rounded-[30px] sm:p-3">
               <div
                 role="group"
                 aria-label="Interactive sample Stepfield full-stack production board"
-                className="grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[18px] border border-white/[0.07] bg-[#0d0d0e] text-left text-[13px] leading-5 text-foreground sm:h-[520px] sm:grid-cols-[52px_minmax(0,1fr)] lg:h-[540px] lg:grid-cols-[52px_minmax(0,1fr)_310px]"
+                className="grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[18px] border border-white/7 bg-[#0d0d0e] text-left text-foreground text-[13px]/5 sm:h-130 sm:grid-cols-[52px_minmax(0,1fr)] lg:h-135 lg:grid-cols-[52px_minmax(0,1fr)_310px]"
               >
               {/* Collapsed Left Console Rail Sidebar */}
               <aside
                 aria-label="Workspace navigation rail"
-                className="hidden flex-col items-center justify-between border-r border-white/[0.08] bg-[#101012] py-3 sm:flex"
+                className="hidden flex-col items-center justify-between border-r border-white/8 bg-[#101012] py-3 sm:flex"
               >
                 <div className="flex flex-col items-center gap-2.5">
                   <span
                     title="Stepfield · acme-prod"
-                    className="flex size-8 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.05] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
+                    className="flex size-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
                   >
                     <StepfieldMark size={16} />
                   </span>
 
                   <span
                     aria-hidden="true"
-                    className="my-0.5 h-px w-5 bg-white/[0.08]"
+                    className="my-0.5 h-px w-5 bg-white/8"
                   />
 
                   <div className="flex flex-col items-center gap-1.5">
@@ -654,14 +661,14 @@ export function HeroSection() {
                           onClick={() => setActiveNav(item.id)}
                           className={`relative flex size-8 cursor-pointer items-center justify-center rounded-lg transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
                             active
-                              ? "bg-white/[0.1] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
-                              : "text-muted-foreground hover:bg-white/[0.05] hover:text-foreground"
+                              ? "bg-white/10 text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+                              : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
                           }`}
                         >
                           {active ? (
                             <span
                               aria-hidden="true"
-                              className="absolute top-1.5 bottom-1.5 -left-[10px] w-[2px] rounded-r-full bg-accent"
+                              className="absolute -left-2.5 w-0.5 rounded-r-full bg-accent inset-y-1.5"
                             />
                           ) : null}
                           <Icon className="size-4" strokeWidth={1.65} aria-hidden="true" />
@@ -683,7 +690,7 @@ export function HeroSection() {
                     title="Alerts"
                     aria-label="Workspace alerts"
                     onClick={() => setSelectedId("core-api")}
-                    className="relative flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-white/[0.05] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    className="relative flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     <Bell className="size-3.5" strokeWidth={1.65} aria-hidden="true" />
                     <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-accent" />
@@ -699,7 +706,7 @@ export function HeroSection() {
 
                   <span
                     title="acme-prod workspace"
-                    className="mt-0.5 flex size-7 items-center justify-center rounded-full border border-white/[0.12] bg-gradient-to-b from-[#27292f] to-[#1a1c20] font-mono text-xs font-semibold text-foreground/90"
+                    className="mt-0.5 flex size-7 items-center justify-center rounded-full border border-white/12 bg-linear-to-b from-[#27292f] to-[#1a1c20] font-mono text-xs font-semibold text-foreground/90"
                   >
                     AC
                   </span>
@@ -707,11 +714,11 @@ export function HeroSection() {
               </aside>
 
               {/* Center Dotted Production Topology Canvas */}
-              <div className="sf-board-dots relative flex min-w-0 flex-col overflow-hidden border-b border-white/[0.08] lg:h-full lg:border-r lg:border-b-0">
+              <div className="sf-board-dots relative flex min-w-0 flex-col overflow-hidden border-b border-white/8 lg:h-full lg:border-r lg:border-b-0">
                 {/* Minimal Mobile Console Navbar (< sm) */}
-                <div className="relative z-20 flex h-10 items-center justify-between gap-2 border-b border-white/[0.08] bg-[#101012] px-2.5 sm:hidden">
+                <div className="relative z-20 flex h-10 items-center justify-between gap-2 border-b border-white/8 bg-[#101012] px-2.5 sm:hidden">
                   <div className="flex min-w-0 items-center gap-2">
-                    <span className="flex size-6 shrink-0 items-center justify-center rounded-md border border-white/[0.1] bg-white/[0.05] text-foreground">
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/5 text-foreground">
                       <StepfieldMark size={13} />
                     </span>
                     <span className="relative flex size-1.5 shrink-0">
@@ -736,7 +743,7 @@ export function HeroSection() {
                           onClick={() => setActiveNav(item.id)}
                           className={`flex size-7 cursor-pointer items-center justify-center rounded-md transition-colors ${
                             active
-                              ? "bg-white/[0.12] text-white"
+                              ? "bg-white/12 text-white"
                               : "text-muted-foreground hover:text-foreground"
                           }`}
                         >
@@ -748,7 +755,7 @@ export function HeroSection() {
                       type="button"
                       onClick={() => open("board-add")}
                       aria-label="Connect provider"
-                      className="ml-0.5 flex size-7 cursor-pointer items-center justify-center rounded-md border border-white/[0.12] bg-card text-foreground"
+                      className="ml-0.5 flex size-7 cursor-pointer items-center justify-center rounded-md border border-white/12 bg-card text-foreground"
                     >
                       <Plus className="size-3.5" strokeWidth={1.65} aria-hidden="true" />
                     </button>
@@ -757,7 +764,7 @@ export function HeroSection() {
 
                 {/* Desktop Top Bar Inside Board (sm+) */}
                 <div className="relative z-20 hidden items-center justify-between gap-2 px-4 pt-3 sm:flex">
-                  <div className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-muted/95 px-2.5 py-1">
+                  <div className="inline-flex items-center gap-2 rounded-lg border border-white/8 bg-muted/95 px-2.5 py-1">
                     <span className="relative flex size-2">
                       <span className="animate-pulse-ring absolute inline-flex size-full rounded-full bg-accent" />
                       <span className="relative inline-flex size-2 rounded-full bg-accent" />
@@ -773,7 +780,7 @@ export function HeroSection() {
                   <button
                     type="button"
                     onClick={() => open("board-add")}
-                    className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg border border-white/[0.1] bg-card/95 px-2.5 text-xs font-medium text-foreground/90 transition-colors hover:border-white/25 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg border border-white/10 bg-card/95 px-2.5 text-xs font-medium text-foreground/90 transition-colors hover:border-white/25 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     <Plus className="size-3.5" strokeWidth={1.6} aria-hidden="true" />
                     Connect
@@ -782,7 +789,7 @@ export function HeroSection() {
 
                 {/* Desktop AgentRelay-style Spatial Topology */}
                 <div
-                  className="relative hidden flex-1 origin-center transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:block sm:min-h-[415px] lg:min-h-0"
+                  className="relative hidden flex-1 origin-center transition-transform duration-300 ease-sf sm:block sm:min-h-103.75 lg:min-h-0"
                   style={{ transform: `scale(${zoom})` }}
                 >
                   <BoardTopology
@@ -797,7 +804,7 @@ export function HeroSection() {
                 {/* Compact Draggable Mobile Spatial Topology (exact same board as desktop) */}
                 <div
                   ref={mobileViewportRef}
-                  className="relative h-[264px] w-full touch-pan-y overflow-hidden sm:hidden"
+                  className="relative h-66 w-full touch-pan-y overflow-hidden sm:hidden"
                 >
                   <motion.div
                     drag="x"
@@ -806,7 +813,7 @@ export function HeroSection() {
                     dragMomentum={false}
                     onDragStart={() => setHasDragged(true)}
                     style={{ width: `${MOBILE_BOARD_W}px` }}
-                    className="relative h-[264px] shrink-0 cursor-grab active:cursor-grabbing"
+                    className="relative h-66 shrink-0 cursor-grab active:cursor-grabbing"
                   >
                     <BoardTopology
                       selectedId={selectedId}
@@ -821,7 +828,7 @@ export function HeroSection() {
                   {/* Subtle drag affordance pill — fades once user pans the board */}
                   <div
                     aria-hidden="true"
-                    className={`pointer-events-none absolute right-2.5 bottom-2.5 z-30 inline-flex items-center gap-1 rounded-full border border-white/[0.14] bg-[#101114]/92 px-2.5 py-1 text-xs font-medium text-foreground/85 backdrop-blur-sm transition-opacity duration-300 ${
+                    className={`pointer-events-none absolute right-2.5 bottom-2.5 z-30 inline-flex items-center gap-1 rounded-full border border-white/14 bg-[#101114]/92 px-2.5 py-1 text-xs font-medium text-foreground/85 backdrop-blur-sm transition-opacity duration-300 ${
                       hasDragged ? "opacity-0" : "opacity-100"
                     }`}
                   >
@@ -840,7 +847,7 @@ export function HeroSection() {
                       type="button"
                       onClick={() => setZoom((z) => Math.min(1.1, +(z + 0.05).toFixed(2)))}
                       aria-label="Zoom in board"
-                      className="flex size-7 cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:bg-white/[0.07] hover:text-foreground"
+                      className="flex size-7 cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:bg-white/7 hover:text-foreground"
                     >
                       <Plus className="size-3.5" strokeWidth={1.6} aria-hidden="true" />
                     </button>
@@ -848,7 +855,7 @@ export function HeroSection() {
                       type="button"
                       onClick={() => setZoom((z) => Math.max(0.9, +(z - 0.05).toFixed(2)))}
                       aria-label="Zoom out board"
-                      className="flex size-7 cursor-pointer items-center justify-center border-l border-border text-muted-foreground transition-colors hover:bg-white/[0.07] hover:text-foreground"
+                      className="flex size-7 cursor-pointer items-center justify-center border-l border-border text-muted-foreground transition-colors hover:bg-white/7 hover:text-foreground"
                     >
                       <Minus className="size-3.5" strokeWidth={1.6} aria-hidden="true" />
                     </button>
@@ -856,7 +863,7 @@ export function HeroSection() {
                       type="button"
                       onClick={() => setZoom(1)}
                       aria-label="Reset board zoom"
-                      className="flex size-7 cursor-pointer items-center justify-center border-l border-border text-muted-foreground transition-colors hover:bg-white/[0.07] hover:text-foreground"
+                      className="flex size-7 cursor-pointer items-center justify-center border-l border-border text-muted-foreground transition-colors hover:bg-white/7 hover:text-foreground"
                     >
                       <Maximize2 className="size-3" strokeWidth={1.6} aria-hidden="true" />
                     </button>
@@ -873,7 +880,7 @@ export function HeroSection() {
               </div>
 
               {/* Right Always-On Sentinel Log & MCP Inspector (FIXED HEIGHT — never resizes on selection!) */}
-              <div className="flex h-[390px] min-w-0 flex-col bg-muted p-4 lg:h-full">
+              <div className="flex h-97.5 min-w-0 flex-col bg-muted p-4 lg:h-full">
                 <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border pb-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-foreground">
@@ -904,7 +911,7 @@ export function HeroSection() {
                         <Bell className="size-3.5 text-accent" strokeWidth={1.7} aria-hidden="true" />
                         Sentinel AI notification
                       </div>
-                      <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-foreground/90">
+                      <p className="mt-1.5 line-clamp-3 text-foreground/90 text-xs/relaxed">
                         {selected.sentinelNote}
                       </p>
                     </div>
@@ -915,7 +922,7 @@ export function HeroSection() {
                         <Terminal className="size-3.5" strokeWidth={1.6} aria-hidden="true" />
                         Watched log stream
                       </p>
-                      <ul className="mt-1.5 flex flex-col gap-1 rounded-xl border border-border bg-background p-2.5 font-mono text-xs leading-5">
+                      <ul className="mt-1.5 flex flex-col gap-1 rounded-xl border border-border bg-background p-2.5 font-mono text-xs/5">
                         {selected.logs.map((entry) => (
                           <li key={entry.time + entry.msg} className="flex gap-2 truncate">
                             <span className="shrink-0 text-muted-foreground tabular-nums">

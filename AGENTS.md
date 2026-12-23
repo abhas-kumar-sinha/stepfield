@@ -8,7 +8,7 @@
 
 ## Workspace Layout & Product Boundaries
 - `apps/web` (`stepfield.dev`): Public multi-page marketing, product, integrations, MCP, pricing, and docs site + client-side early-access waitlist only.
-  - **Current built routes**: `/` (Landing), `/platform`, `/integrations`, `/mcp`, `/pricing`. Future planned routes: `/docs`.
+  - **Current built routes**: `/` (Landing), `/platform`, `/integrations`, `/mcp`, `/pricing`, `/blog`, `/contact`, `/privacy`, `/terms`. Future planned routes: `/docs`.
   - **Hard boundary**: Do **not** add authentication, databases, ORM clients, or backend API routes to `apps/web`.
   - All primary CTAs target the client-side waitlist modal or `#early-access` until the product app is connected.
 - `packages/ui` (`@stepfield/ui`): Internal JIT package (no separate build step). Apps consume TypeScript/CSS directly via `transpilePackages: ["@stepfield/ui"]`.
@@ -26,7 +26,7 @@
   - Global chrome, hero `LightField`, and closing CTA strictly use Arclight's dark tokens in `packages/ui/src/tokens.css` (`#0a0a09` obsidian ground, `#151514` muted, `#1d1d1b` card, `#272725` border, `#f6f5f2` ink, `#a4a29c` muted ink, `#ff7d42` signal ember).
   - Lower interactive stages (`OperatingModelSection`, `PlatformHubSection`, `StackHubSection`) use brushed metallic alloy WebGL palettes (`titanium`, `cobalt-steel`, `steel-teal`, `champagne-bronze`, `pewter-sage`, `copper-alloy`, `obsidian`) with film grain and specular rim highlights—do not default every lower modal to monochrome orange.
 - **Strict Spacing & Container Consistency (apply automatically across all pages & sections)**:
-  - **Container**: Every content section uses `mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10` (only the hero outer frame uses `max-w-[1800px] px-2 sm:px-3`).
+  - **Container**: Every content section uses `mx-auto w-full max-w-300 px-5 sm:px-8 lg:px-10` (only the hero outer frame uses `max-w-[1800px] px-2 sm:px-3`).
   - **Vertical Rhythm**:
     - Opening thesis statement section: `py-24 sm:py-32 lg:py-36`.
     - Standard standalone sections: `py-14 sm:py-20 lg:py-24`.
@@ -42,6 +42,11 @@
   - Interactive tabbed/selectable stages (`HeroSection` board, `OperatingModelSection`, `PlatformHubSection`) must lock their container height and scale fixed-aspect inner studio frames proportionally on mobile (`ResizeObserver` + `scale`) so switching tabs causes **0px layout shift**.
   - On mobile/tablet (`< lg`), never stack 6+ tall desktop selector cards above or below a stage; use compact single-row segmented controls or bare editorial copy with a segmented story progress bar (no card wrapper).
   - Never conditionally omit or swap DOM element types on initial render based on `useReducedMotion()` (causes React hydration mismatches under `prefers-reduced-motion: reduce`); keep identical markup and disable animation props instead.
+- **Tailwind CSS v4 Canonical Classes (always write the latest v4 syntax)**:
+  - Use canonical scale & shorthand utilities rather than arbitrary legacy forms: `max-w-300` (not `max-w-[1200px]`), `h-dvh` (not `h-[100dvh]`), `h-px` / `w-px`, `rounded-xl`/`2xl`/`3xl`/`4xl`, `size-*`, `z-100`, `p-*`/`px-*`/`py-*`, `inset-y-*`, `-translate-1/2`, `text-*/leading-*` (e.g., `text-xs/4`, `text-[17px]/6`, `sm:text-xl/normal`), and `truncate` without redundant `whitespace-nowrap`.
+  - Use modern v4 utility names & opacity syntax: `bg-linear-to-*` (not `bg-gradient-to-*`), `bg-size-[...]` (not `bg-[length:...]`), `mask-[...]` (not `[mask-image:...]`), `transform-fill` (not `[transform-box:fill-box]`), `h-(--var)` (not `h-[var(--var)]`), `ease-sf` (not `ease-[cubic-bezier(0.22,1,0.36,1)]`), bare opacity steps (`bg-white/7`, `bg-white/12`, `bg-white/14` — never `white/[0.12]`), and negative arbitrary values inside brackets (`translate-y-[-2.5px]`).
+  - Use `sr-only focus:not-sr-only` for skip links (never `-left-[9999px]`).
+  - Keep `@custom-variant hover (&:hover);` in `apps/web/src/app/globals.css` (do **not** wrap in `@media (hover: hover)` or `@media (any-hover: hover)`, which breaks dropdown hover on this setup). **Never** delete working `base` + `hover:` class pairs (such as `decoration-foreground/30 hover:decoration-foreground`) to silence false-positive `tailwindcss(cssConflict)` editor diagnostics.
 - **Hard bans**: Zero purple-to-blue gradients, zero AI sparkles, zero stock photos of people, zero nested decorative cards, zero eyebrows/kickers above headings, zero uppercase tracked mono labels, zero invented testimonials/metrics.
 - **React & Next.js**: Server Components by default; isolate `"use client"` strictly to interactive islands; zero async waterfalls; minimal client JS.
 - **Verification**: Always run `pnpm typecheck`, `pnpm lint`, `pnpm build`, `design-taste-frontend` headless browser checks across desktop and mobile viewports (`1440`, `1024`, `768`, `390`, `320`), and `impeccable detect` / `impeccable shot` before considering UI changes complete.

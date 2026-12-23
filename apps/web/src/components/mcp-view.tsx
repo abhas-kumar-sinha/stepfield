@@ -144,7 +144,7 @@ export function McpView() {
             seed={3.2}
           />
 
-          <div className="relative mx-auto flex max-w-[820px] flex-col items-center px-5 pt-32 pb-20 text-center sm:pt-40 sm:pb-24 lg:pt-44 lg:pb-28">
+          <div className="relative mx-auto flex max-w-205 flex-col items-center px-5 pt-32 pb-20 text-center sm:pt-40 sm:pb-24 lg:pt-44 lg:pb-28">
             <h1
               id="mcp-hero-title"
               className="text-[clamp(2.4rem,5vw,4rem)] leading-[1.04] font-medium tracking-[-0.038em] text-balance text-foreground"
@@ -156,7 +156,7 @@ export function McpView() {
               />
             </h1>
 
-            <p className="mt-5 max-w-[600px] animate-appear text-[16px] leading-[1.55] text-pretty text-foreground/75 [animation-delay:150ms] sm:text-[18px]">
+            <p className="mt-5 max-w-150 animate-appear text-[16px] leading-[1.55] text-pretty text-foreground/75 [animation-delay:150ms] sm:text-[18px]">
               Connect Claude Code, Codex, and Cursor to live production telemetry and
               dry-run rollback tools—with human sign-off gates and immutable audit logs on
               every write.
@@ -188,16 +188,16 @@ export function McpView() {
 
       {/* Interactive MCP Configuration & Scoped Tool Allowlist */}
       <section aria-labelledby="mcp-config-title" className="py-14 sm:py-20 lg:py-24">
-        <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
+        <div className="mx-auto w-full max-w-300 px-5 sm:px-8 lg:px-10">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <h2
               id="mcp-config-title"
-              className="max-w-[540px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
+              className="max-w-135 text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
             >
               <BurnHeading text="One endpoint for every coding agent" />
             </h2>
             <Reveal delay={0.05}>
-              <p className="max-w-[400px] text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
+              <p className="max-w-100 text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
                 Add the Remote MCP server once—every tool call enforces your environment
                 policy automatically.
               </p>
@@ -206,7 +206,7 @@ export function McpView() {
 
           <div className="mt-12 grid gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
             {/* Left Interactive Config Card over Steel-Teal Metallic Stage */}
-            <div className="relative isolate flex flex-col justify-between overflow-hidden rounded-[26px] border border-white/[0.14] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] sm:p-8">
+            <div className="relative isolate flex flex-col justify-between overflow-hidden rounded-[26px] border border-white/14 p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] sm:p-8">
               <OrganicMist palette="steel-teal" metallic grain={0.06} seed={3.4} />
               <div className="relative z-10 flex flex-col">
                 <div
@@ -227,7 +227,7 @@ export function McpView() {
                         className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-xs font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                           active
                             ? "border-white/40 bg-[#f6f5f2] text-[#0a0a09]"
-                            : "border-white/[0.15] bg-black/45 text-white/90 backdrop-blur-md hover:bg-black/65"
+                            : "border-white/15 bg-black/45 text-white/90 backdrop-blur-md hover:bg-black/65"
                         }`}
                       >
                         <BrandMark id={item.id} className="size-3.5" />
@@ -237,8 +237,8 @@ export function McpView() {
                   })}
                 </div>
 
-                <div className="mt-5 overflow-hidden rounded-2xl border border-white/[0.14] bg-[#0e1013]/95 shadow-float backdrop-blur-xl">
-                  <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#14161a] px-4 py-2.5">
+                <div className="mt-5 overflow-hidden rounded-2xl border border-white/14 bg-[#0e1013]/95 shadow-float backdrop-blur-xl">
+                  <div className="flex items-center justify-between border-b border-white/8 bg-[#14161a] px-4 py-2.5">
                     <span className="inline-flex items-center gap-2 font-mono text-xs text-foreground">
                       <Terminal className="size-3.5 text-accent" aria-hidden="true" />
                       {current.file}
@@ -246,7 +246,7 @@ export function McpView() {
                     <button
                       type="button"
                       onClick={handleCopy}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-white/[0.1] bg-white/[0.05] px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-white/25"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-white/25"
                     >
                       {copied ? (
                         <>
@@ -261,7 +261,7 @@ export function McpView() {
                       )}
                     </button>
                   </div>
-                  <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 text-foreground/90">
+                  <pre className="overflow-x-auto p-4 font-mono text-foreground/90 text-xs/6">
                     <code>{current.snippet}</code>
                   </pre>
                 </div>
@@ -303,7 +303,7 @@ export function McpView() {
                           {row.mode}
                         </span>
                       </div>
-                      <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                      <p className="mt-1.5 text-muted-foreground text-xs/relaxed">
                         {row.desc}
                       </p>
                     </li>
@@ -333,7 +333,7 @@ export function McpView() {
                 <h3 className="mt-4 text-[17px] font-medium text-foreground">
                   {tier.title}
                 </h3>
-                <p className="mt-2 text-[14px] leading-relaxed text-pretty text-muted-foreground">
+                <p className="mt-2 text-pretty text-muted-foreground text-sm/relaxed">
                   {tier.body}
                 </p>
               </div>

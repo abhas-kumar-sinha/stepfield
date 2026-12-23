@@ -238,12 +238,12 @@ export function LightField({
       >
         <span
           ref={ceilingRef}
-          className="absolute bottom-0 left-0 h-[var(--field-ceiling)] w-px"
+          className="absolute bottom-0 left-0 h-(--field-ceiling) w-px"
         />
       </div>
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 bg-[length:28px_28px] bg-top [mask-image:linear-gradient(to_top,black_18%,transparent_82%)] ${
+        className={`pointer-events-none absolute inset-0 bg-size-[28px_28px] bg-top mask-[linear-gradient(to_top,black_18%,transparent_82%)] ${
           isLight
             ? "bg-[linear-gradient(to_right,rgba(13,13,12,0.065)_1px,transparent_1px),linear-gradient(to_bottom,rgba(13,13,12,0.065)_1px,transparent_1px)]"
             : "bg-[linear-gradient(to_right,var(--color-grid-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-grid-line)_1px,transparent_1px)]"

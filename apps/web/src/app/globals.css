@@ -268,8 +268,8 @@ a {
     currentColor 72%
   );
   -webkit-text-fill-color: transparent;
-  background-clip: text;
   -webkit-background-clip: text;
+  background-clip: text;
   background-position: 50% 0%;
   background-repeat: no-repeat;
   background-size: 100% 420%;

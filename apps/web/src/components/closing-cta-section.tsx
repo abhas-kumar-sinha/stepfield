@@ -16,15 +16,15 @@ export function ClosingCtaSection() {
       aria-labelledby="cta-title"
       className="scroll-mt-24 pt-8 pb-14 sm:pt-12 sm:pb-20"
     >
-      <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
-        <div className="relative isolate overflow-hidden rounded-[28px] sm:rounded-[32px]">
+      <div className="mx-auto w-full max-w-300 px-5 sm:px-8 lg:px-10">
+        <div className="relative isolate overflow-hidden rounded-[28px] sm:rounded-4xl">
           <LightField
             className="[--field-ceiling:220px] sm:[--field-ceiling:260px] lg:[--field-ceiling:310px]"
             reach={0.62}
             seed={2.4}
           />
 
-          <div className="relative mx-auto flex max-w-[760px] flex-col items-center px-5 pt-20 pb-24 text-center sm:pt-24 sm:pb-32 lg:pt-28 lg:pb-40">
+          <div className="relative mx-auto flex max-w-190 flex-col items-center px-5 pt-20 pb-24 text-center sm:pt-24 sm:pb-32 lg:pt-28 lg:pb-40">
             <h2
               id="cta-title"
               className="text-[clamp(1.875rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance text-foreground"
@@ -38,7 +38,7 @@ export function ClosingCtaSection() {
             </h2>
 
             <Reveal delay={0.06}>
-              <p className="mt-5 max-w-[500px] text-[17px] leading-relaxed text-pretty text-foreground/75 sm:text-xl sm:leading-[1.5]">
+              <p className="mt-5 max-w-125 text-[17px] leading-relaxed text-pretty text-foreground/75 sm:text-xl/normal">
                 Connect your existing providers with zero migration. Join early access for
                 your stack and MCP agents.
               </p>

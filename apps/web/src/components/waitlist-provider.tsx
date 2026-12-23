@@ -150,7 +150,7 @@ export function WaitlistProvider({ children }: { children: ReactNode }) {
               </span>
               <h2
                 id="waitlist-dialog-title"
-                className="mt-4 text-2xl leading-tight font-medium tracking-[-0.03em]"
+                className="mt-4 font-medium tracking-[-0.03em] text-2xl/tight"
               >
                 You are on the early-access list
               </h2>
@@ -162,7 +162,7 @@ export function WaitlistProvider({ children }: { children: ReactNode }) {
                 . Onboarding batches open in order; we will reach out before general
                 availability.
               </p>
-              <p className="mt-3 rounded-xl bg-muted px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">
+              <p className="mt-3 rounded-xl bg-muted px-3.5 py-2.5 text-muted-foreground text-xs/relaxed">
                 Note: This marketing preview stores your waitlist draft locally in your
                 browser without creating an account or touching your infrastructure.
               </p>
@@ -178,7 +178,7 @@ export function WaitlistProvider({ children }: { children: ReactNode }) {
             <form onSubmit={onSubmit} noValidate className="mt-5">
               <h2
                 id="waitlist-dialog-title"
-                className="text-2xl leading-tight font-medium tracking-[-0.03em]"
+                className="font-medium tracking-[-0.03em] text-2xl/tight"
               >
                 Connect your stack
               </h2>

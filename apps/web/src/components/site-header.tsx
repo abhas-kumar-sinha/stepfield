@@ -205,7 +205,7 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center transition-[padding] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center transition-[padding] duration-400 ease-sf ${
         menuOpen
           ? "px-0 pt-0 md:px-3 md:pt-4 lg:pt-6"
           : docked
@@ -218,22 +218,22 @@ export function SiteHeader() {
       {/* Top-edge hairline strip when docked so concave fillets merge seamlessly */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none fixed inset-x-0 top-0 h-[1px] bg-nav transition-opacity duration-300 ${
+        className={`pointer-events-none fixed inset-x-0 top-0 h-px bg-nav transition-opacity duration-300 ${
           docked && !menuOpen ? "opacity-100" : "opacity-0"
         }`}
       />
 
       <div
         ref={navRootRef}
-        className={`pointer-events-auto relative flex w-full justify-center transition-[max-width] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] md:w-auto md:max-w-none ${
-          menuOpen ? "max-w-none" : "max-w-[440px]"
+        className={`pointer-events-auto relative flex w-full justify-center transition-[max-width] duration-400 ease-sf md:w-auto md:max-w-none ${
+          menuOpen ? "max-w-none" : "max-w-110"
         }`}
       >
         {/* Left inverted concave corner fillet (visible when docked on md+) */}
         <svg
           aria-hidden="true"
           viewBox="0 0 22 22"
-          className={`pointer-events-none absolute top-0 -left-[21px] hidden size-[22px] text-nav transition-opacity duration-300 md:block ${
+          className={`pointer-events-none absolute top-0 -left-5.25 hidden size-5.5 text-nav transition-opacity duration-300 md:block ${
             docked ? "opacity-100" : "opacity-0"
           }`}
         >
@@ -244,7 +244,7 @@ export function SiteHeader() {
         <svg
           aria-hidden="true"
           viewBox="0 0 22 22"
-          className={`pointer-events-none absolute top-0 -right-[21px] hidden size-[22px] text-nav transition-opacity duration-300 md:block ${
+          className={`pointer-events-none absolute top-0 -right-5.25 hidden size-5.5 text-nav transition-opacity duration-300 md:block ${
             docked ? "opacity-100" : "opacity-0"
           }`}
         >
@@ -255,34 +255,34 @@ export function SiteHeader() {
         <div
           data-docked={docked}
           data-mobile-open={menuOpen}
-          className={`flex w-full flex-col overflow-hidden text-white transition-[height,border-radius,background-color,box-shadow,border-color] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] md:w-auto md:overflow-visible ${
+          className={`flex w-full flex-col overflow-hidden text-white transition-[height,border-radius,background-color,box-shadow,border-color] duration-450 ease-sf md:w-auto md:overflow-visible ${
             menuOpen
-              ? "h-[100dvh] rounded-none border-0 bg-[#121213] shadow-none md:h-auto md:bg-nav"
+              ? "h-dvh rounded-none border-0 bg-[#121213] shadow-none md:h-auto md:bg-nav"
               : docked
-                ? "h-[58px] rounded-t-none rounded-b-[24px] border-x border-b border-white/[0.08] bg-nav shadow-[0_20px_50px_-14px_rgb(0_0_0/0.85)]"
-                : "h-[52px] rounded-[26px] border border-white/[0.09] bg-nav shadow-[0_12px_34px_-12px_rgb(0_0_0/0.7)]"
+                ? "h-14.5 rounded-t-none rounded-b-3xl border-x border-b border-white/8 bg-nav shadow-[0_20px_50px_-14px_rgb(0_0_0/0.85)]"
+                : "h-13 rounded-[26px] border border-white/9 bg-nav shadow-[0_12px_34px_-12px_rgb(0_0_0/0.7)]"
           } ${
             docked
-              ? "md:rounded-t-none md:rounded-b-[24px] md:border-x md:border-b md:border-white/[0.08] md:shadow-[0_20px_50px_-14px_rgb(0_0_0/0.85)]"
-              : "md:rounded-[26px] md:border md:border-white/[0.09] md:shadow-[0_12px_34px_-12px_rgb(0_0_0/0.7)]"
+              ? "md:rounded-t-none md:rounded-b-3xl md:border-x md:border-b md:border-white/8 md:shadow-[0_20px_50px_-14px_rgb(0_0_0/0.85)]"
+              : "md:rounded-[26px] md:border md:border-white/9 md:shadow-[0_12px_34px_-12px_rgb(0_0_0/0.7)]"
           }`}
         >
           {/* Persistent top bar row — exact same pill header stays on top while pill expands */}
           <nav
             aria-label="Primary"
-            className={`flex shrink-0 items-center pr-1.5 pl-4 transition-[height] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] sm:pl-5 ${
+            className={`flex shrink-0 items-center pr-1.5 pl-4 transition-[height] duration-400 ease-sf sm:pl-5 ${
               menuOpen
-                ? "h-[60px] pr-3 pl-5"
+                ? "h-15 pr-3 pl-5"
                 : docked
-                  ? "h-[58px]"
-                  : "h-[52px]"
+                  ? "h-14.5"
+                  : "h-13"
             }`}
           >
             <Link
               href="/"
               onClick={closeAll}
               aria-label="Stepfield home"
-              className="inline-flex shrink-0 items-center gap-2.5 rounded-full text-[16px] leading-none font-semibold tracking-[-0.025em] text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:text-[17px]"
+              className="inline-flex shrink-0 items-center gap-2.5 rounded-full text-[16px] leading-none font-semibold tracking-tight text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:text-[17px]"
             >
               <StepfieldMark size={20} className="text-white" />
               Stepfield
@@ -304,8 +304,8 @@ export function SiteHeader() {
                   }
                   className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-sm leading-none font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:px-4 ${
                     openMenu === "platform" || isPlatformRoute
-                      ? "bg-white/[0.14] text-white"
-                      : "text-white/75 hover:bg-white/[0.12] hover:text-white"
+                      ? "bg-white/14 text-white"
+                      : "text-white/75 hover:bg-white/12 hover:text-white"
                   }`}
                 >
                   <span>Platform</span>
@@ -334,8 +334,8 @@ export function SiteHeader() {
                   }
                   className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-sm leading-none font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:px-4 ${
                     openMenu === "resources" || isResourcesRoute
-                      ? "bg-white/[0.14] text-white"
-                      : "text-white/75 hover:bg-white/[0.12] hover:text-white"
+                      ? "bg-white/14 text-white"
+                      : "text-white/75 hover:bg-white/12 hover:text-white"
                   }`}
                 >
                   <span>Resources</span>
@@ -360,8 +360,8 @@ export function SiteHeader() {
                       aria-current={isActive ? "page" : undefined}
                       className={`flex h-9 items-center rounded-full px-3.5 text-sm leading-none font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:px-4 ${
                         isActive
-                          ? "bg-white/[0.14] text-white"
-                          : "text-white/75 hover:bg-white/[0.12] hover:text-white"
+                          ? "bg-white/14 text-white"
+                          : "text-white/75 hover:bg-white/12 hover:text-white"
                       }`}
                     >
                       {item.label}
@@ -383,13 +383,13 @@ export function SiteHeader() {
                   menuOpen ? "hidden md:inline-flex" : "inline-flex"
                 }`}
               >
-                <span className="flex items-center rounded-r-full bg-[#f7f3ec] pr-4 pl-4 text-[#0a0a09] transition-colors duration-200 group-hover:bg-white">
+                <span className="flex items-center rounded-r-full bg-[#f7f3ec] text-[#0a0a09] transition-colors duration-200 px-4 group-hover:bg-white">
                   <span className="hidden min-[380px]:inline">Connect stack</span>
                   <span className="min-[380px]:hidden">Access</span>
                 </span>
                 <span className="flex items-center justify-center pr-3 pl-2 text-[#0a0a09]">
                   <ArrowDownRight
-                    className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
+                    className="size-4 transition-transform duration-300 group-hover:translate-0.5"
                     strokeWidth={1.75}
                     aria-hidden="true"
                   />
@@ -403,7 +403,7 @@ export function SiteHeader() {
                 aria-controls="mobile-nav-drawer"
                 aria-label={menuOpen ? "Close menu" : "Open menu"}
                 onClick={() => setMenuOpen((prev) => !prev)}
-                className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-white/[0.08] text-white transition-colors duration-200 hover:bg-white/[0.16] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden"
+                className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-white/8 text-white transition-colors duration-200 hover:bg-white/16 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden"
               >
                 <svg
                   viewBox="0 0 20 20"
@@ -416,14 +416,14 @@ export function SiteHeader() {
                 >
                   <path
                     d="M4 7.5h12"
-                    className={`origin-center transition-transform duration-300 [transform-box:fill-box] ${
+                    className={`origin-center transition-transform duration-300 transform-fill ${
                       menuOpen ? "translate-y-[2.5px] rotate-45" : ""
                     }`}
                   />
                   <path
                     d="M4 12.5h12"
-                    className={`origin-center transition-transform duration-300 [transform-box:fill-box] ${
-                      menuOpen ? "-translate-y-[2.5px] -rotate-45" : ""
+                    className={`origin-center transition-transform duration-300 transform-fill ${
+                      menuOpen ? "translate-y-[-2.5px] -rotate-45" : ""
                     }`}
                   />
                 </svg>
@@ -440,15 +440,15 @@ export function SiteHeader() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
                 transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                className="flex min-h-0 flex-1 flex-col overflow-y-auto border-t border-white/[0.08] px-5 pt-2 pb-6 md:hidden"
+                className="flex min-h-0 flex-1 flex-col overflow-y-auto border-t border-white/8 px-5 pt-2 pb-6 md:hidden"
               >
                 <ul className="flex flex-col">
-                  <li className="border-b border-white/[0.09]">
+                  <li className="border-b border-white/9">
                     <button
                       type="button"
                       aria-expanded={mobilePlatformOpen}
                       onClick={() => setMobilePlatformOpen((v) => !v)}
-                      className="flex min-h-[60px] w-full cursor-pointer items-center justify-between py-4 text-left text-[20px] font-medium tracking-[-0.02em] text-white transition-colors hover:text-white/90"
+                      className="flex min-h-15 w-full cursor-pointer items-center justify-between py-4 text-left text-[20px] font-medium tracking-[-0.02em] text-white transition-colors hover:text-white/90"
                     >
                       <span>Platform</span>
                       <ChevronDown
@@ -486,7 +486,7 @@ export function SiteHeader() {
                                   onClick={closeAll}
                                   className="flex items-center gap-3.5 rounded-xl px-2 py-3 text-left transition-colors hover:bg-[#24262d] active:bg-[#2a2d35]"
                                 >
-                                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.05] text-white/90">
+                                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white/90">
                                     <Icon
                                       className="size-4.5"
                                       strokeWidth={1.65}
@@ -494,7 +494,7 @@ export function SiteHeader() {
                                     />
                                   </span>
                                   <span className="min-w-0">
-                                    <span className="block text-[16px] leading-snug font-medium text-white">
+                                    <span className="block font-medium text-white text-base/snug">
                                       {item.label}
                                     </span>
                                     <span className="mt-0.5 block text-[13px] leading-snug text-white/60">
@@ -510,11 +510,11 @@ export function SiteHeader() {
                     </AnimatePresence>
                   </li>
 
-                  <li className="border-b border-white/[0.09]">
+                  <li className="border-b border-white/9">
                     <Link
                       href="/integrations"
                       onClick={closeAll}
-                      className="flex min-h-[60px] items-center justify-between py-4 text-[20px] font-medium tracking-[-0.02em] text-white/90 transition-colors hover:text-white active:text-white"
+                      className="flex min-h-15 items-center justify-between py-4 text-[20px] font-medium tracking-[-0.02em] text-white/90 transition-colors hover:text-white active:text-white"
                     >
                       <span>Integrations</span>
                       <span className="flex items-center gap-2.5">
@@ -523,7 +523,7 @@ export function SiteHeader() {
                             <span
                               key={item.id}
                               style={{ color: item.tint }}
-                              className="flex size-7 items-center justify-center rounded-full border border-white/[0.14] bg-[#1a1b1f]"
+                              className="flex size-7 items-center justify-center rounded-full border border-white/14 bg-[#1a1b1f]"
                             >
                               <BrandMark id={item.id} className="size-3.5" />
                             </span>
@@ -538,12 +538,12 @@ export function SiteHeader() {
                     </Link>
                   </li>
 
-                  <li className="border-b border-white/[0.09]">
+                  <li className="border-b border-white/9">
                     <button
                       type="button"
                       aria-expanded={mobileResourcesOpen}
                       onClick={() => setMobileResourcesOpen((v) => !v)}
-                      className="flex min-h-[60px] w-full cursor-pointer items-center justify-between py-4 text-left text-[20px] font-medium tracking-[-0.02em] text-white/90 transition-colors hover:text-white"
+                      className="flex min-h-15 w-full cursor-pointer items-center justify-between py-4 text-left text-[20px] font-medium tracking-[-0.02em] text-white/90 transition-colors hover:text-white"
                     >
                       <span>Resources</span>
                       <ChevronDown
@@ -581,7 +581,7 @@ export function SiteHeader() {
                                   onClick={closeAll}
                                   className="flex items-center gap-3.5 rounded-xl px-2 py-3 text-left transition-colors hover:bg-[#24262d] active:bg-[#2a2d35]"
                                 >
-                                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.05] text-white/90">
+                                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white/90">
                                     <Icon
                                       className="size-4.5"
                                       strokeWidth={1.65}
@@ -589,7 +589,7 @@ export function SiteHeader() {
                                     />
                                   </span>
                                   <span className="min-w-0">
-                                    <span className="block text-[16px] leading-snug font-medium text-white">
+                                    <span className="block font-medium text-white text-base/snug">
                                       {item.label}
                                     </span>
                                     <span className="mt-0.5 block text-[13px] leading-snug text-white/60">
@@ -608,12 +608,12 @@ export function SiteHeader() {
                   {DIRECT_LINKS.map((item) => (
                     <li
                       key={item.href}
-                      className="border-b border-white/[0.09]"
+                      className="border-b border-white/9"
                     >
                       <Link
                         href={item.href}
                         onClick={closeAll}
-                        className="flex min-h-[60px] items-center justify-between py-4 text-[20px] font-medium tracking-[-0.02em] text-white/90 transition-colors hover:text-white active:text-white"
+                        className="flex min-h-15 items-center justify-between py-4 text-[20px] font-medium tracking-[-0.02em] text-white/90 transition-colors hover:text-white active:text-white"
                       >
                         <span>{item.label}</span>
                         <ArrowRight
@@ -671,7 +671,7 @@ export function SiteHeader() {
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               className="absolute top-full left-1/2 hidden w-[min(776px,calc(100vw-32px))] -translate-x-1/2 pt-2.5 md:block lg:w-[min(1020px,calc(100vw-32px))]"
             >
-              <div className="rounded-[22px] border border-white/[0.12] bg-[#111214] p-4 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_32px_84px_-18px_rgba(0,0,0,0.94)] lg:p-4.5">
+              <div className="rounded-[22px] border border-white/12 bg-[#111214] p-4 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_32px_84px_-18px_rgba(0,0,0,0.94)] lg:p-4.5">
                 <div className="grid gap-4 md:grid-cols-[minmax(0,1.02fr)_1px_minmax(0,1.08fr)] lg:grid-cols-[minmax(0,0.98fr)_1px_minmax(0,1.05fr)_360px] lg:gap-5">
                   {/* Column 1: Tighter Platform surfaces */}
                   <div className="flex flex-col">
@@ -687,13 +687,13 @@ export function SiteHeader() {
                             <Link
                               href={item.href}
                               onClick={closeAll}
-                              className={`group/item flex cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2 transition-[background-color,border-color,box-shadow] duration-150 hover:border-white/[0.16] hover:bg-[#24262d] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] focus-visible:border-white/[0.18] focus-visible:bg-[#24262d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                              className={`group/item flex cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2 transition-[background-color,border-color,box-shadow] duration-150 hover:border-white/16 hover:bg-[#24262d] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] focus-visible:border-white/18 focus-visible:bg-[#24262d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                                 active
-                                  ? "border-white/[0.12] bg-[#1c1e23]"
+                                  ? "border-white/12 bg-[#1c1e23]"
                                   : "border-transparent"
                               }`}
                             >
-                              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.04] text-foreground/80 transition-[border-color,background-color,color] duration-150 group-hover/item:border-[#ff7d42]/50 group-hover/item:bg-[#2c1b12] group-hover/item:text-[#ffa273]">
+                              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/4 text-foreground/80 transition-[border-color,background-color,color] duration-150 group-hover/item:border-[#ff7d42]/50 group-hover/item:bg-[#2c1b12] group-hover/item:text-[#ffa273]">
                                 <Icon
                                   className="size-3.5"
                                   strokeWidth={1.65}
@@ -704,7 +704,7 @@ export function SiteHeader() {
                                 <span className="block text-[13px] leading-snug font-medium text-foreground transition-colors duration-150 group-hover/item:text-white">
                                   {item.label}
                                 </span>
-                                <span className="block text-xs leading-snug text-muted-foreground transition-colors duration-150 group-hover/item:text-[#c9c7c0]">
+                                <span className="block text-muted-foreground transition-colors duration-150 text-xs/snug group-hover/item:text-[#c9c7c0]">
                                   {item.desc}
                                 </span>
                               </span>
@@ -723,7 +723,7 @@ export function SiteHeader() {
                   {/* Subtle vertical hairline divider */}
                   <div
                     aria-hidden="true"
-                    className="hidden h-full w-px bg-white/[0.08] md:block"
+                    className="hidden h-full w-px bg-white/8 md:block"
                   />
 
                   {/* Column 2: Compact airy Integrations list */}
@@ -738,7 +738,7 @@ export function SiteHeader() {
                           <Link
                             href="/integrations"
                             onClick={closeAll}
-                            className="group/int flex cursor-pointer items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-[13px] font-medium whitespace-nowrap text-foreground/85 transition-[background-color,border-color,color,box-shadow] duration-150 hover:border-white/[0.16] hover:bg-[#24262d] hover:text-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] focus-visible:border-white/[0.18] focus-visible:bg-[#24262d] focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                            className="group/int flex cursor-pointer items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-[13px] font-medium whitespace-nowrap text-foreground/85 transition-[background-color,border-color,color,box-shadow] duration-150 hover:border-white/16 hover:bg-[#24262d] hover:text-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] focus-visible:border-white/18 focus-visible:bg-[#24262d] focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                           >
                             <span
                               style={{ color: item.tint }}
@@ -756,7 +756,7 @@ export function SiteHeader() {
                       <Link
                         href="/integrations"
                         onClick={closeAll}
-                        className="group/all inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-transparent px-2.5 py-1.5 text-[13px] font-medium text-foreground/90 transition-[background-color,border-color,color] duration-150 hover:border-white/[0.16] hover:bg-[#24262d] hover:text-white focus-visible:border-white/[0.18] focus-visible:bg-[#24262d] focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                        className="group/all inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-transparent px-2.5 py-1.5 text-[13px] font-medium text-foreground/90 transition-[background-color,border-color,color] duration-150 hover:border-white/16 hover:bg-[#24262d] hover:text-white focus-visible:border-white/18 focus-visible:bg-[#24262d] focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                       >
                         <span>All integrations</span>
                         <ArrowRight
@@ -800,7 +800,7 @@ export function SiteHeader() {
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               className="absolute top-full left-1/2 hidden w-[min(680px,calc(100vw-32px))] -translate-x-1/2 pt-2.5 md:block"
             >
-              <div className="rounded-[22px] border border-white/[0.12] bg-[#111214] p-4 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_32px_84px_-18px_rgba(0,0,0,0.94)] lg:p-4.5">
+              <div className="rounded-[22px] border border-white/12 bg-[#111214] p-4 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_32px_84px_-18px_rgba(0,0,0,0.94)] lg:p-4.5">
                 <div className="grid gap-4 md:grid-cols-[minmax(0,0.92fr)_1px_minmax(0,1.08fr)] lg:gap-5">
                   {/* Column 1: Company & legal links */}
                   <div className="flex flex-col">
@@ -816,13 +816,13 @@ export function SiteHeader() {
                             <Link
                               href={item.href}
                               onClick={closeAll}
-                              className={`group/item flex cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2 transition-[background-color,border-color,box-shadow] duration-150 hover:border-white/[0.16] hover:bg-[#24262d] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] focus-visible:border-white/[0.18] focus-visible:bg-[#24262d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                              className={`group/item flex cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2 transition-[background-color,border-color,box-shadow] duration-150 hover:border-white/16 hover:bg-[#24262d] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] focus-visible:border-white/18 focus-visible:bg-[#24262d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                                 active
-                                  ? "border-white/[0.12] bg-[#1c1e23]"
+                                  ? "border-white/12 bg-[#1c1e23]"
                                   : "border-transparent"
                               }`}
                             >
-                              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.04] text-foreground/80 transition-[border-color,background-color,color] duration-150 group-hover/item:border-[#ff7d42]/50 group-hover/item:bg-[#2c1b12] group-hover/item:text-[#ffa273]">
+                              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/4 text-foreground/80 transition-[border-color,background-color,color] duration-150 group-hover/item:border-[#ff7d42]/50 group-hover/item:bg-[#2c1b12] group-hover/item:text-[#ffa273]">
                                 <Icon
                                   className="size-3.5"
                                   strokeWidth={1.65}
@@ -833,7 +833,7 @@ export function SiteHeader() {
                                 <span className="block text-[13px] leading-snug font-medium text-foreground transition-colors duration-150 group-hover/item:text-white">
                                   {item.label}
                                 </span>
-                                <span className="block text-xs leading-snug text-muted-foreground transition-colors duration-150 group-hover/item:text-[#c9c7c0]">
+                                <span className="block text-muted-foreground transition-colors duration-150 text-xs/snug group-hover/item:text-[#c9c7c0]">
                                   {item.desc}
                                 </span>
                               </span>
@@ -852,7 +852,7 @@ export function SiteHeader() {
                   {/* Subtle vertical hairline divider */}
                   <div
                     aria-hidden="true"
-                    className="hidden h-full w-px bg-white/[0.08] md:block"
+                    className="hidden h-full w-px bg-white/8 md:block"
                   />
 
                   {/* Column 2: From the blog */}
@@ -866,13 +866,13 @@ export function SiteHeader() {
                           <Link
                             href={`/blog#${post.slug}`}
                             onClick={closeAll}
-                            className="group/post flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-transparent px-2.5 py-2 transition-[background-color,border-color,box-shadow] duration-150 hover:border-white/[0.16] hover:bg-[#24262d] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] focus-visible:border-white/[0.18] focus-visible:bg-[#24262d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                            className="group/post flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-transparent px-2.5 py-2 transition-[background-color,border-color,box-shadow] duration-150 hover:border-white/16 hover:bg-[#24262d] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] focus-visible:border-white/18 focus-visible:bg-[#24262d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                           >
                             <span className="min-w-0 flex-1">
                               <span className="block text-[13px] leading-snug font-medium text-foreground/90 transition-colors duration-150 group-hover/post:text-white">
                                 {post.title}
                               </span>
-                              <span className="mt-0.5 block text-xs leading-snug text-muted-foreground transition-colors duration-150 group-hover/post:text-[#c9c7c0]">
+                              <span className="mt-0.5 block text-muted-foreground transition-colors duration-150 text-xs/snug group-hover/post:text-[#c9c7c0]">
                                 {post.category} · {post.readTime}
                               </span>
                             </span>
@@ -890,7 +890,7 @@ export function SiteHeader() {
                       <Link
                         href="/blog"
                         onClick={closeAll}
-                        className="group/all inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-transparent px-2.5 py-1.5 text-[13px] font-medium text-foreground/90 transition-[background-color,border-color,color] duration-150 hover:border-white/[0.16] hover:bg-[#24262d] hover:text-white focus-visible:border-white/[0.18] focus-visible:bg-[#24262d] focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                        className="group/all inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-transparent px-2.5 py-1.5 text-[13px] font-medium text-foreground/90 transition-[background-color,border-color,color] duration-150 hover:border-white/16 hover:bg-[#24262d] hover:text-white focus-visible:border-white/18 focus-visible:bg-[#24262d] focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                       >
                         <span>All posts</span>
                         <ArrowRight

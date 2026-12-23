@@ -29,7 +29,7 @@ export function ContactView() {
 
   return (
     <section aria-labelledby="contact-title" className="pt-32 pb-20 sm:pt-40 sm:pb-28">
-      <div className="mx-auto grid w-full max-w-[1200px] gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:px-10">
+      <div className="mx-auto grid w-full max-w-300 gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:px-10">
         <div>
           <h1
             id="contact-title"
@@ -37,12 +37,12 @@ export function ContactView() {
           >
             <BurnHeading trigger="load" delayMs={80} text="Get in touch" />
           </h1>
-          <p className="mt-5 max-w-[440px] text-[16px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
+          <p className="mt-5 max-w-110 text-[16px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
             Questions about early access, connectors, Cloudflare DNS scope, or Remote MCP
             policies? Send a note and we will follow up directly.
           </p>
 
-          <dl className="mt-10 space-y-6 border-t border-white/[0.1] pt-8 text-[15px]">
+          <dl className="mt-10 space-y-6 border-t border-white/10 pt-8 text-[15px]">
             <div className="flex items-start gap-3">
               <Mail className="mt-0.5 size-4.5 shrink-0 text-accent" strokeWidth={1.6} aria-hidden="true" />
               <div>
@@ -67,16 +67,16 @@ export function ContactView() {
           </dl>
         </div>
 
-        <div className="rounded-[24px] border border-white/[0.1] bg-[#121316] p-6 sm:p-8 lg:p-9">
+        <div className="rounded-3xl border border-white/10 bg-[#121316] p-6 sm:p-8 lg:p-9">
           {sent ? (
             <div className="py-10 text-center">
               <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-status-ok/15 text-status-ok">
                 <Check className="size-6" strokeWidth={2} aria-hidden="true" />
               </span>
-              <h2 className="mt-5 text-[24px] font-medium tracking-[-0.025em] text-foreground">
+              <h2 className="mt-5 text-[24px] font-medium tracking-tight text-foreground">
                 Message recorded
               </h2>
-              <p className="mx-auto mt-2.5 max-w-[400px] text-[15px] leading-relaxed text-muted-foreground">
+              <p className="mx-auto mt-2.5 max-w-100 text-[15px] leading-relaxed text-muted-foreground">
                 Thanks{name.trim() ? `, ${name.trim()}` : ""}. This preview site saves
                 inquiries locally only—for urgent questions, reach out at{" "}
                 <span className="text-foreground">hello@stepfield.dev</span>.
@@ -87,7 +87,7 @@ export function ContactView() {
                   setSent(false);
                   setMessage("");
                 }}
-                className="mt-7 inline-flex h-11 cursor-pointer items-center justify-center rounded-full border border-white/[0.15] px-5 text-sm font-medium text-foreground transition-colors hover:bg-white/[0.06]"
+                className="mt-7 inline-flex h-11 cursor-pointer items-center justify-center rounded-full border border-white/15 px-5 text-sm font-medium text-foreground transition-colors hover:bg-white/6"
               >
                 Send another note
               </button>
@@ -105,7 +105,7 @@ export function ContactView() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Alex Rivera"
-                    className="mt-2 h-11 w-full rounded-xl border border-white/[0.12] bg-background px-3.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-accent focus:outline-none"
+                    className="mt-2 h-11 w-full rounded-xl border border-white/12 bg-background px-3.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-accent focus:outline-none"
                   />
                 </div>
                 <div>
@@ -119,7 +119,7 @@ export function ContactView() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="alex@company.com"
-                    className="mt-2 h-11 w-full rounded-xl border border-white/[0.12] bg-background px-3.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-accent focus:outline-none"
+                    className="mt-2 h-11 w-full rounded-xl border border-white/12 bg-background px-3.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-accent focus:outline-none"
                   />
                 </div>
               </div>
@@ -132,7 +132,7 @@ export function ContactView() {
                   id="contact-topic"
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
-                  className="mt-2 h-11 w-full rounded-xl border border-white/[0.12] bg-background px-3.5 text-sm text-foreground focus:border-accent focus:outline-none"
+                  className="mt-2 h-11 w-full rounded-xl border border-white/12 bg-background px-3.5 text-sm text-foreground focus:border-accent focus:outline-none"
                 >
                   <option>Early access &amp; stack setup</option>
                   <option>Connector request</option>
@@ -152,7 +152,7 @@ export function ContactView() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Share the deployment hosts, databases, or MCP workflow you want to connect..."
-                  className="mt-2 w-full rounded-xl border border-white/[0.12] bg-background px-3.5 py-3 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-accent focus:outline-none"
+                  className="mt-2 w-full rounded-xl border border-white/12 bg-background px-3.5 py-3 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-accent focus:outline-none"
                 />
               </div>
 
