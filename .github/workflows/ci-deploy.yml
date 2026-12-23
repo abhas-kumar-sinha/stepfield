@@ -26,6 +26,7 @@ on:
           - auto
           - all
           - web
+          - app
           - api
 
 permissions:
@@ -41,6 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       web: ${{ steps.filter.outputs.web }}
+      app: ${{ steps.filter.outputs.app }}
       api: ${{ steps.filter.outputs.api }}
       db_migrations: ${{ steps.filter.outputs.db_migrations }}
       any_code: ${{ steps.filter.outputs.any_code }}
@@ -57,14 +59,16 @@ jobs:
           # Manual override on workflow_dispatch
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.target }}" != "auto" ]; then
             target="${{ inputs.target }}"
-            web=false; api=false
+            web=false; app=false; api=false
             if [ "$target" = "all" ] || [ "$target" = "web" ]; then web=true; fi
+            if [ "$target" = "all" ] || [ "$target" = "app" ]; then app=true; fi
             if [ "$target" = "all" ] || [ "$target" = "api" ]; then api=true; fi
             echo "web=${web}" >> "$GITHUB_OUTPUT"
+            echo "app=${app}" >> "$GITHUB_OUTPUT"
             echo "api=${api}" >> "$GITHUB_OUTPUT"
             echo "db_migrations=false" >> "$GITHUB_OUTPUT"
             echo "any_code=true" >> "$GITHUB_OUTPUT"
-            echo "Manual target: web=${web}, api=${api}"
+            echo "Manual target: web=${web}, app=${app}, api=${api}"
             exit 0
           fi
 
@@ -80,6 +84,7 @@ jobs:
           if [ -z "$base" ]; then
             echo "No valid diff base; marking all services affected."
             echo "web=true" >> "$GITHUB_OUTPUT"
+            echo "app=true" >> "$GITHUB_OUTPUT"
             echo "api=true" >> "$GITHUB_OUTPUT"
             echo "db_migrations=false" >> "$GITHUB_OUTPUT"
             echo "any_code=true" >> "$GITHUB_OUTPUT"
@@ -91,6 +96,7 @@ jobs:
           echo "$changed"
 
           web=false
+          app=false
           api=false
           db_migrations=false
           any_code=false
@@ -99,7 +105,11 @@ jobs:
             web=true
           fi
 
-          if echo "$changed" | grep -qE '^(apps/api/|packages/auth/|packages/db/|dockerfiles/Dockerfile\.api|docker-compose\.yml|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.pnpmfile\.cjs|turbo\.json)'; then
+          if echo "$changed" | grep -qE '^(apps/app/|packages/ui/|packages/auth/|packages/contracts/|packages/connectors/|dockerfiles/Dockerfile\.app|docker-compose\.yml|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.pnpmfile\.cjs|turbo\.json)'; then
+            app=true
+          fi
+
+          if echo "$changed" | grep -qE '^(apps/api/|packages/auth/|packages/db/|packages/crypto/|packages/contracts/|packages/connectors/|dockerfiles/Dockerfile\.api|docker-compose\.yml|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.pnpmfile\.cjs|turbo\.json)'; then
             api=true
           fi
 
@@ -107,15 +117,16 @@ jobs:
             db_migrations=true
           fi
 
-          if [ "$web" = "true" ] || [ "$api" = "true" ] || echo "$changed" | grep -qE '^(apps/|packages/)'; then
+          if [ "$web" = "true" ] || [ "$app" = "true" ] || [ "$api" = "true" ] || echo "$changed" | grep -qE '^(apps/|packages/)'; then
             any_code=true
           fi
 
           echo "web=${web}" >> "$GITHUB_OUTPUT"
+          echo "app=${app}" >> "$GITHUB_OUTPUT"
           echo "api=${api}" >> "$GITHUB_OUTPUT"
           echo "db_migrations=${db_migrations}" >> "$GITHUB_OUTPUT"
           echo "any_code=${any_code}" >> "$GITHUB_OUTPUT"
-          echo "Detected: web=${web}, api=${api}, db_migrations=${db_migrations}, any_code=${any_code}"
+          echo "Detected: web=${web}, app=${app}, api=${api}, db_migrations=${db_migrations}, any_code=${any_code}"
 
   verify:
     name: Typecheck, lint & affected build
@@ -159,12 +170,22 @@ jobs:
         if: needs.changes.outputs.web == 'true'
         run: pnpm --filter web build
 
+      - name: Build & test api/auth
+        if: needs.changes.outputs.api == 'true'
+        run: |
+          pnpm --filter @stepfield/api build
+          pnpm --filter @stepfield/api test
+
+      - name: Build app
+        if: needs.changes.outputs.app == 'true'
+        run: pnpm --filter @stepfield/app build
+
   deploy:
     name: Deploy changed services to server
     needs: [changes, verify]
     if: >-
       (github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
-      && (needs.changes.outputs.web == 'true' || needs.changes.outputs.api == 'true')
+      && (needs.changes.outputs.web == 'true' || needs.changes.outputs.app == 'true' || needs.changes.outputs.api == 'true')
     runs-on: ubuntu-latest
     environment: production
     steps:
@@ -200,6 +221,7 @@ jobs:
           DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
           DEPLOY_WEB: ${{ needs.changes.outputs.web }}
+          DEPLOY_APP: ${{ needs.changes.outputs.app }}
           DEPLOY_API: ${{ needs.changes.outputs.api }}
         run: |
           set -euo pipefail
@@ -229,17 +251,20 @@ jobs:
 
           SERVICES=""
           if [ "$DEPLOY_WEB" = "true" ]; then SERVICES="${SERVICES} stepfield-web"; fi
+          if [ "$DEPLOY_APP" = "true" ]; then SERVICES="${SERVICES} stepfield-app"; fi
           if [ "$DEPLOY_API" = "true" ]; then SERVICES="${SERVICES} stepfield-api"; fi
 
           echo "Rebuilding & restarting:${SERVICES}"
-          "${SSH_CMD[@]}" bash -s -- "$TARGET_DIR" "$DEPLOY_WEB" "$DEPLOY_API" <<'REMOTE'
+          "${SSH_CMD[@]}" bash -s -- "$TARGET_DIR" "$DEPLOY_WEB" "$DEPLOY_APP" "$DEPLOY_API" <<'REMOTE'
           set -euo pipefail
           TARGET_DIR="$1"
           DEPLOY_WEB="$2"
-          DEPLOY_API="$3"
+          DEPLOY_APP="$3"
+          DEPLOY_API="$4"
 
           SERVICES=""
           if [ "$DEPLOY_WEB" = "true" ]; then SERVICES="${SERVICES} stepfield-web"; fi
+          if [ "$DEPLOY_APP" = "true" ]; then SERVICES="${SERVICES} stepfield-app"; fi
           if [ "$DEPLOY_API" = "true" ]; then SERVICES="${SERVICES} stepfield-api"; fi
 
           docker compose -f "${TARGET_DIR}/docker-compose.yml" up -d --build ${SERVICES}
@@ -253,6 +278,17 @@ jobs:
               fi
               sleep 2
               if [ "$i" -eq 20 ]; then echo "ERROR: stepfield-web healthcheck failed" >&2; exit 1; fi
+            done
+          fi
+
+          if [ "$DEPLOY_APP" = "true" ]; then
+            for i in $(seq 1 20); do
+              if wget -qO- http://127.0.0.1:3100/ >/dev/null 2>&1; then
+                echo "stepfield-app healthy."
+                break
+              fi
+              sleep 2
+              if [ "$i" -eq 20 ]; then echo "ERROR: stepfield-app healthcheck failed" >&2; exit 1; fi
             done
           fi
 

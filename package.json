@@ -7,11 +7,26 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "turbo run dev",
-    "dev:web": "turbo run dev --filter=web",
+    "setup:local": "node scripts/setup-local.mjs",
+    "dev:infra": "docker compose -f docker-compose.local.yml up -d --wait",
+    "dev:infra:down": "docker compose -f docker-compose.local.yml down",
+    "dev:infra:reset": "docker compose -f docker-compose.local.yml down -v",
+    "db:migrate": "node scripts/db-migrate-local.mjs",
+    "dev": "turbo run dev --env-mode=loose",
+    "dev:web": "turbo run dev --env-mode=loose --filter=web",
+    "dev:app": "turbo run dev --env-mode=loose --filter=@stepfield/app",
+    "dev:api": "turbo run dev --env-mode=loose --filter=@stepfield/api",
     "build": "turbo run build",
+    "build:web": "turbo run build --filter=web",
+    "build:app": "turbo run build --filter=@stepfield/app",
+    "build:api": "turbo run build --filter=@stepfield/api",
+    "start": "turbo run start --env-mode=loose",
+    "start:web": "turbo run start --env-mode=loose --filter=web",
+    "start:app": "turbo run start --env-mode=loose --filter=@stepfield/app",
+    "start:api": "turbo run start --env-mode=loose --filter=@stepfield/api",
     "lint": "turbo run lint",
-    "typecheck": "turbo run typecheck"
+    "typecheck": "turbo run typecheck",
+    "test": "pnpm --filter @stepfield/api test"
   },
   "devDependencies": {
     "turbo": "^2.11.17",
