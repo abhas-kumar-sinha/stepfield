@@ -26,7 +26,7 @@ FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NITRO_HOST=127.0.0.1
-ENV NITRO_PORT=3100
+ENV NITRO_PORT=3210
 
 RUN addgroup --system --gid 1001 nodejs \
  && adduser --system --uid 1001 stepfield
@@ -34,5 +34,5 @@ RUN addgroup --system --gid 1001 nodejs \
 COPY --from=builder --chown=stepfield:nodejs /app/apps/app/.output ./apps/app/.output
 
 USER stepfield
-EXPOSE 3100
+EXPOSE 3210
 CMD ["node", "apps/app/.output/server/index.mjs"]

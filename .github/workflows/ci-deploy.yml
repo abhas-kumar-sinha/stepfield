@@ -283,7 +283,7 @@ jobs:
 
           if [ "$DEPLOY_APP" = "true" ]; then
             for i in $(seq 1 20); do
-              if wget -qO- http://127.0.0.1:3100/ >/dev/null 2>&1; then
+              if wget -qO- http://127.0.0.1:3210/ >/dev/null 2>&1; then
                 echo "stepfield-app healthy."
                 break
               fi
