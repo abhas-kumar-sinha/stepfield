@@ -7,17 +7,17 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowDownRight,
   ArrowRight,
-  BookOpen,
   Bot,
   ChevronDown,
   FileText,
+  History,
   Mail,
+  Newspaper,
   Radio,
   ShieldCheck,
   Workflow,
 } from "lucide-react";
 import { StepfieldMark } from "@stepfield/ui/logo";
-import { BLOG_POSTS } from "@/lib/blog";
 import { PlatformNavCard } from "./platform-nav-card";
 import { BrandMark, type BrandMarkId } from "./provider-marks";
 import { useWaitlist } from "./waitlist-provider";
@@ -62,12 +62,66 @@ const FEATURED_INTEGRATIONS: {
   { id: "inngest", name: "Inngest", tint: "#f6f5f2" },
 ];
 
+const RESOURCES_GROUPS = [
+  {
+    title: "Legal",
+    items: [
+      {
+        href: "/privacy",
+        label: "Privacy Policy",
+        desc: "Data handling & DNS scope.",
+        icon: ShieldCheck,
+      },
+      {
+        href: "/terms",
+        label: "Terms of Service",
+        desc: "Early-access usage terms.",
+        icon: FileText,
+      },
+    ],
+  },
+  {
+    title: "Company",
+    items: [
+      {
+        href: "/blog",
+        label: "Blog",
+        desc: "Architecture & MCP notes.",
+        icon: Newspaper,
+      },
+      {
+        href: "/changelog",
+        label: "Changelog",
+        desc: "Releases starting at v1.0.0.",
+        icon: History,
+      },
+    ],
+  },
+  {
+    title: "Get in touch",
+    items: [
+      {
+        href: "/contact",
+        label: "Contact",
+        desc: "Early access & questions.",
+        icon: Mail,
+      },
+    ],
+  },
+] as const;
+
 const RESOURCES_MENU_ITEMS = [
   {
     href: "/blog",
     label: "Blog",
     desc: "Architecture & MCP notes.",
-    icon: BookOpen,
+    icon: Newspaper,
+  },
+  {
+    href: "/changelog",
+    label: "Changelog",
+    desc: "Releases starting at v1.0.0.",
+    icon: History,
   },
   {
     href: "/contact",
@@ -268,6 +322,7 @@ export function SiteHeader() {
 
   const isResourcesRoute =
     pathname === "/blog" ||
+    pathname === "/changelog" ||
     pathname === "/contact" ||
     pathname === "/privacy" ||
     pathname === "/terms";
@@ -769,19 +824,17 @@ export function SiteHeader() {
                             <Link
                               href={item.href}
                               onClick={closeAll}
-                              className={`group/item flex cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2 transition-[background-color,border-color,box-shadow] duration-150 hover:border-white/16 hover:bg-[#24262d] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] focus-visible:border-white/18 focus-visible:bg-[#24262d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                              className={`group/item flex cursor-pointer items-start gap-3 rounded-xl border px-2.5 py-2.5 transition-[background-color,border-color,box-shadow] duration-150 hover:border-white/16 hover:bg-[#24262d] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] focus-visible:border-white/18 focus-visible:bg-[#24262d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                                 active
                                   ? "border-white/12 bg-[#1c1e23]"
                                   : "border-transparent"
                               }`}
                             >
-                              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/4 text-foreground/80 transition-[border-color,background-color,color] duration-150 group-hover/item:border-[#ff7d42]/50 group-hover/item:bg-[#2c1b12] group-hover/item:text-[#ffa273]">
-                                <Icon
-                                  className="size-3.5"
-                                  strokeWidth={1.65}
-                                  aria-hidden="true"
-                                />
-                              </span>
+                              <Icon
+                                className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-colors duration-150 group-hover/item:text-[#ffa273]"
+                                strokeWidth={1.65}
+                                aria-hidden="true"
+                              />
                               <span className="min-w-0 flex-1">
                                 <span className="block text-[13px] leading-snug font-medium text-foreground transition-colors duration-150 group-hover/item:text-white">
                                   {item.label}
@@ -880,109 +933,43 @@ export function SiteHeader() {
                   : { opacity: 0, y: -6, scale: 0.985 }
               }
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute top-full left-1/2 hidden w-[min(680px,calc(100vw-32px))] -translate-x-1/2 pt-2.5 md:block"
+              className="absolute top-full left-1/2 hidden w-[min(600px,calc(100vw-32px))] -translate-x-1/2 pt-2.5 md:block"
             >
-              <div className="rounded-[22px] border border-white/12 bg-[#111214] p-4 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_32px_84px_-18px_rgba(0,0,0,0.94)] lg:p-4.5">
-                <div className="grid gap-4 md:grid-cols-[minmax(0,0.92fr)_1px_minmax(0,1.08fr)] lg:gap-5">
-                  {/* Column 1: Company & legal links */}
-                  <div className="flex flex-col">
-                    <p className="px-2 pb-1.5 text-xs font-medium text-muted-foreground">
-                      Company &amp; legal
-                    </p>
-                    <ul className="flex flex-col gap-0.5">
-                      {RESOURCES_MENU_ITEMS.map((item) => {
-                        const Icon = item.icon;
-                        const active = pathname === item.href;
-                        return (
-                          <li key={item.href}>
-                            <Link
-                              href={item.href}
-                              onClick={closeAll}
-                              className={`group/item flex cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2 transition-[background-color,border-color,box-shadow] duration-150 hover:border-white/16 hover:bg-[#24262d] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] focus-visible:border-white/18 focus-visible:bg-[#24262d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                                active
-                                  ? "border-white/12 bg-[#1c1e23]"
-                                  : "border-transparent"
-                              }`}
-                            >
-                              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/4 text-foreground/80 transition-[border-color,background-color,color] duration-150 group-hover/item:border-[#ff7d42]/50 group-hover/item:bg-[#2c1b12] group-hover/item:text-[#ffa273]">
+              <div className="rounded-[22px] border border-white/12 bg-[#111214] p-5 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_32px_84px_-18px_rgba(0,0,0,0.94)] sm:p-6">
+                <div className="grid grid-cols-3 gap-x-5">
+                  {RESOURCES_GROUPS.map((group) => (
+                    <div key={group.title} className="flex flex-col">
+                      <p className="px-2.5 pb-2.5 text-xs font-medium text-muted-foreground">
+                        {group.title}
+                      </p>
+                      <ul className="flex flex-col gap-1">
+                        {group.items.map((item) => {
+                          const Icon = item.icon;
+                          const active = pathname === item.href;
+                          return (
+                            <li key={item.href}>
+                              <Link
+                                href={item.href}
+                                onClick={closeAll}
+                                className={`group/item flex cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2.5 text-[14px] font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow] duration-150 hover:border-white/16 hover:bg-[#24262d] hover:text-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] focus-visible:border-white/18 focus-visible:bg-[#24262d] focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                                  active
+                                    ? "border-white/12 bg-[#1c1e23] text-white"
+                                    : "border-transparent text-foreground/90"
+                                }`}
+                              >
                                 <Icon
-                                  className="size-3.5"
+                                  className="size-4 shrink-0 text-muted-foreground transition-colors duration-150 group-hover/item:text-[#ffa273]"
                                   strokeWidth={1.65}
                                   aria-hidden="true"
                                 />
-                              </span>
-                              <span className="min-w-0 flex-1">
-                                <span className="block text-[13px] leading-snug font-medium text-foreground transition-colors duration-150 group-hover/item:text-white">
-                                  {item.label}
-                                </span>
-                                <span className="block text-muted-foreground transition-colors duration-150 text-xs/snug group-hover/item:text-[#c9c7c0]">
-                                  {item.desc}
-                                </span>
-                              </span>
-                              <ArrowRight
-                                className="size-3.5 shrink-0 -translate-x-1 text-white/80 opacity-0 transition-[opacity,transform] duration-150 group-hover/item:translate-x-0 group-hover/item:opacity-100"
-                                strokeWidth={1.75}
-                                aria-hidden="true"
-                              />
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-
-                  {/* Subtle vertical hairline divider */}
-                  <div
-                    aria-hidden="true"
-                    className="hidden h-full w-px bg-white/8 md:block"
-                  />
-
-                  {/* Column 2: From the blog */}
-                  <div className="flex flex-col">
-                    <p className="px-2 pb-1.5 text-xs font-medium text-muted-foreground">
-                      From the blog
-                    </p>
-                    <ul className="flex flex-col gap-0.5">
-                      {BLOG_POSTS.map((post) => (
-                        <li key={post.slug}>
-                          <Link
-                            href={`/blog#${post.slug}`}
-                            onClick={closeAll}
-                            className="group/post flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-transparent px-2.5 py-2 transition-[background-color,border-color,box-shadow] duration-150 hover:border-white/16 hover:bg-[#24262d] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] focus-visible:border-white/18 focus-visible:bg-[#24262d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                          >
-                            <span className="min-w-0 flex-1">
-                              <span className="block text-[13px] leading-snug font-medium text-foreground/90 transition-colors duration-150 group-hover/post:text-white">
-                                {post.title}
-                              </span>
-                              <span className="mt-0.5 block text-muted-foreground transition-colors duration-150 text-xs/snug group-hover/post:text-[#c9c7c0]">
-                                {post.category} · {post.readTime}
-                              </span>
-                            </span>
-                            <ArrowRight
-                              className="mt-0.5 size-3.5 shrink-0 -translate-x-1 text-white/80 opacity-0 transition-[opacity,transform] duration-150 group-hover/post:translate-x-0 group-hover/post:opacity-100"
-                              strokeWidth={1.75}
-                              aria-hidden="true"
-                            />
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <div className="mt-auto pt-3">
-                      <Link
-                        href="/blog"
-                        onClick={closeAll}
-                        className="group/all inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-transparent px-2.5 py-1.5 text-[13px] font-medium text-foreground/90 transition-[background-color,border-color,color] duration-150 hover:border-white/16 hover:bg-[#24262d] hover:text-white focus-visible:border-white/18 focus-visible:bg-[#24262d] focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                      >
-                        <span>All posts</span>
-                        <ArrowRight
-                          className="size-3.5 transition-transform duration-200 group-hover/all:translate-x-1"
-                          strokeWidth={1.7}
-                          aria-hidden="true"
-                        />
-                      </Link>
+                                <span>{item.label}</span>
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
                     </div>
-                  </div>
+                  ))}
                 </div>
               </div>
             </motion.div>

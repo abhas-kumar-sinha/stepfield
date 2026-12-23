@@ -1,0 +1,108 @@
+export type ReleaseCategory =
+  | "all"
+  | "feature"
+  | "improvement"
+  | "integration"
+  | "fix";
+
+export type ReleaseTag = Exclude<ReleaseCategory, "all"> | "milestone";
+
+export interface ChangelogItem {
+  title: string;
+  description: string;
+}
+
+export interface ChangelogSection {
+  heading: "Added" | "Improved" | "Integrations" | "Fixed";
+  items: ChangelogItem[];
+}
+
+export interface ChangelogRelease {
+  version: string;
+  slug: string;
+  date: string;
+  isoDate: string;
+  title: string;
+  summary?: string;
+  tags: ReleaseTag[];
+  sections: ChangelogSection[];
+}
+
+export const RELEASE_FILTER_TABS: { id: ReleaseCategory; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "feature", label: "New feature" },
+  { id: "improvement", label: "Improvement" },
+  { id: "integration", label: "Integration" },
+  { id: "fix", label: "Fix" },
+];
+
+export const RELEASE_TAG_LABELS: Record<ReleaseTag, string> = {
+  feature: "New feature",
+  improvement: "Improvement",
+  integration: "Integration",
+  fix: "Fix",
+  milestone: "Milestone",
+};
+
+/**
+ * Official post-launch releases go here in reverse chronological order
+ * (newest first). Once v1.0.0 launches officially, add its entry below
+ * and /changelog automatically renders the full searchable timeline.
+ *
+ * Example entry shape:
+ * {
+ *   version: "v1.0.0",
+ *   slug: "stepfield-1-0-0",
+ *   date: "January 2027",
+ *   isoDate: "2027-01-15",
+ *   title: "Stepfield 1.0.0",
+ *   summary: "First public release of the Stepfield production operating layer.",
+ *   tags: ["feature", "milestone"],
+ *   sections: [
+ *     {
+ *       heading: "Added",
+ *       items: [
+ *         {
+ *           title: "Live Infra Board",
+ *           description: "Interactive multi-provider topology across connected stacks.",
+ *         },
+ *       ],
+ *     },
+ *   ],
+ * }
+ */
+export const CHANGELOG_RELEASES: ChangelogRelease[] = [];
+
+/** Scope summary shown cleanly in the timeline slot before v1.0.0 ships. */
+export const UPCOMING_V1_SCOPE: ChangelogSection[] = [
+  {
+    heading: "Added",
+    items: [
+      {
+        title: "Live Infra Board",
+        description:
+          "Unified multi-provider topology mapping frontends, APIs, caches, queues, and databases without migration.",
+      },
+      {
+        title: "Always-On Log Sentinel",
+        description:
+          "Read-only 24/7 log watching that correlates anomalies to recent commits and environment changes.",
+      },
+      {
+        title: "Remote MCP Control Layer",
+        description:
+          "Scoped mcp.stepfield.dev endpoint for Claude Code, OpenAI Codex, and Cursor with human-gated production writes.",
+      },
+    ],
+  },
+  {
+    heading: "Integrations",
+    items: [
+      {
+        title: "18 zero-migration connectors",
+        description:
+          "Vercel, Render, Railway, Fly.io, Netlify, Cloudflare (DNS-only), GitHub MCP, Supabase, Neon, Upstash, Inngest, Trigger.dev, Sentry, Better Stack, PostHog, Google Analytics, Vercel Analytics, and Resend.",
+      },
+    ],
+  },
+];

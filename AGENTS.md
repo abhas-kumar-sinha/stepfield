@@ -8,7 +8,7 @@
 
 ## Workspace Layout & Product Boundaries
 - `apps/web` (`stepfield.dev`): Public multi-page marketing, product, integrations, MCP, pricing, and docs site + client-side early-access waitlist only.
-  - **Current built routes**: `/` (Landing), `/platform`, `/integrations`, `/mcp`, `/pricing`, `/blog`, `/contact`, `/privacy`, `/terms`. Future planned routes: `/docs`.
+  - **Current built routes**: `/` (Landing), `/platform`, `/integrations`, `/mcp`, `/pricing`, `/blog`, `/changelog`, `/contact`, `/privacy`, `/terms`. Future planned routes: `/docs`.
   - **Hard boundary**: Do **not** add authentication, databases, ORM clients, or backend API routes to `apps/web`.
   - All primary CTAs target the client-side waitlist modal or `#early-access` until the product app is connected.
 - `packages/ui` (`@stepfield/ui`): Internal JIT package (no separate build step). Apps consume TypeScript/CSS directly via `transpilePackages: ["@stepfield/ui"]`.
