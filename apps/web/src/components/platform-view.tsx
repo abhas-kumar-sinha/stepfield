@@ -641,22 +641,23 @@ export function PlatformView() {
               one system.
             </p>
 
-            <div className="mt-8 flex animate-appear flex-wrap items-center justify-center gap-3 [animation-delay:220ms]">
+            <div className="mt-8 flex animate-appear flex-wrap items-center justify-center gap-2 [animation-delay:220ms] sm:gap-3">
               <button
                 type="button"
                 onClick={() => open("platform-hero")}
-                className="group inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#f6f5f2] px-6 text-[15px]/none font-medium whitespace-nowrap text-[#0a0a09] transition-[background-color,transform] duration-200 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]"
+                className="group inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#f6f5f2] px-3.5 text-[13px]/none font-medium whitespace-nowrap text-[#0a0a09] transition-[background-color,transform] duration-200 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] sm:h-12 sm:gap-2 sm:px-6 sm:text-[15px]/none"
               >
-                Connect your stack
+                <span className="sm:hidden">Connect stack</span>
+                <span className="hidden sm:inline">Connect your stack</span>
                 <ArrowRight
-                  className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
+                  className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 sm:size-4"
                   strokeWidth={1.6}
                   aria-hidden="true"
                 />
               </button>
               <Link
                 href="/mcp"
-                className="inline-flex h-12 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/40 px-6 text-[15px]/none font-medium whitespace-nowrap text-foreground backdrop-blur-md transition-[background-color,border-color,transform] duration-200 hover:border-white/25 hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]"
+                className="inline-flex h-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/40 px-3.5 text-[13px]/none font-medium whitespace-nowrap text-foreground backdrop-blur-md transition-[background-color,border-color,transform] duration-200 hover:border-white/25 hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] sm:h-12 sm:px-6 sm:text-[15px]/none"
               >
                 Explore Remote MCP
               </Link>

@@ -101,16 +101,38 @@ export function SiteHeader() {
   const pathname = usePathname();
   const reducedMotion = Boolean(useReducedMotion());
   const [docked, setDocked] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [mobilePlatformOpen, setMobilePlatformOpen] = useState(true);
+  const [mobilePlatformOpen, setMobilePlatformOpen] = useState(false);
   const [mobileResourcesOpen, setMobileResourcesOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const closeTimerRef = useRef<number | null>(null);
   const navRootRef = useRef<HTMLDivElement>(null);
+  const menuOpenRef = useRef(false);
+  const pathnameRef = useRef(pathname);
+
+  useEffect(() => {
+    menuOpenRef.current = menuOpen;
+  }, [menuOpen]);
+
+  useEffect(() => {
+    pathnameRef.current = pathname;
+  }, [pathname]);
 
   useEffect(() => {
     const checkScroll = () => {
+      if (menuOpenRef.current) return;
       setDocked(window.scrollY > 12);
+      if (pathname === "/") {
+        const hero = document.getElementById("hero-section");
+        if (hero) {
+          setPastHero(hero.getBoundingClientRect().bottom <= 80);
+        } else {
+          setPastHero(window.scrollY > 560);
+        }
+      } else {
+        setPastHero(true);
+      }
     };
 
     checkScroll();
@@ -155,10 +177,47 @@ export function SiteHeader() {
 
   useEffect(() => {
     if (!menuOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const html = document.documentElement;
+    const body = document.body;
+    const lockedScrollY = window.scrollY;
+    const openPathname = pathnameRef.current;
+
+    const prevHtmlOverflow = html.style.overflow;
+    const prevHtmlOverscroll = html.style.overscrollBehavior;
+    const prevHtmlScrollBehavior = html.style.scrollBehavior;
+    const prevBodyOverflow = body.style.overflow;
+    const prevBodyPosition = body.style.position;
+    const prevBodyTop = body.style.top;
+    const prevBodyLeft = body.style.left;
+    const prevBodyRight = body.style.right;
+    const prevBodyWidth = body.style.width;
+    const prevBodyOverscroll = body.style.overscrollBehavior;
+
+    html.style.overflow = "hidden";
+    html.style.overscrollBehavior = "none";
+    body.style.overflow = "hidden";
+    body.style.position = "fixed";
+    body.style.top = `-${lockedScrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+    body.style.overscrollBehavior = "none";
+
     return () => {
-      document.body.style.overflow = prevOverflow;
+      html.style.scrollBehavior = "auto";
+      html.style.overflow = prevHtmlOverflow;
+      html.style.overscrollBehavior = prevHtmlOverscroll;
+      body.style.overflow = prevBodyOverflow;
+      body.style.position = prevBodyPosition;
+      body.style.top = prevBodyTop;
+      body.style.left = prevBodyLeft;
+      body.style.right = prevBodyRight;
+      body.style.width = prevBodyWidth;
+      body.style.overscrollBehavior = prevBodyOverscroll;
+      if (pathnameRef.current === openPathname) {
+        window.scrollTo(0, lockedScrollY);
+      }
+      html.style.scrollBehavior = prevHtmlScrollBehavior;
     };
   }, [menuOpen]);
 
@@ -192,6 +251,16 @@ export function SiteHeader() {
     setMenuOpen(false);
   };
 
+  const toggleMobileMenu = () => {
+    setMenuOpen((prev) => {
+      if (!prev) {
+        setMobilePlatformOpen(false);
+        setMobileResourcesOpen(false);
+      }
+      return !prev;
+    });
+  };
+
   const isPlatformRoute =
     pathname === "/platform" ||
     pathname === "/mcp" ||
@@ -203,14 +272,16 @@ export function SiteHeader() {
     pathname === "/privacy" ||
     pathname === "/terms";
 
+  const hideMobileTopCta = pathname === "/" && !pastHero;
+
   return (
     <header
-      className={`pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center transition-[padding] duration-400 ease-sf ${
+      className={`pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center transition-[padding] ease-sf ${
         menuOpen
-          ? "px-0 pt-0 md:px-3 md:pt-4 lg:pt-6"
+          ? "bottom-0 px-0 pt-0 duration-280 md:bottom-auto md:px-3 md:pt-4 lg:pt-6"
           : docked
-            ? "px-0 pt-0"
-            : "px-3 pt-4 sm:pt-5 lg:pt-6"
+            ? "px-0 pt-0 duration-220"
+            : "px-3 pt-4 duration-220 sm:pt-5 lg:pt-6"
       } ${
         menuOpen && docked ? "md:px-0 md:pt-0" : ""
       }`}
@@ -225,8 +296,8 @@ export function SiteHeader() {
 
       <div
         ref={navRootRef}
-        className={`pointer-events-auto relative flex w-full justify-center transition-[max-width] duration-400 ease-sf md:w-auto md:max-w-none ${
-          menuOpen ? "max-w-none" : "max-w-110"
+        className={`pointer-events-auto relative flex w-full justify-center transition-[max-width] ease-sf md:w-auto md:max-w-none ${
+          menuOpen ? "max-w-none duration-280" : "max-w-110 duration-200"
         }`}
       >
         {/* Left inverted concave corner fillet (visible when docked on md+) */}
@@ -255,12 +326,12 @@ export function SiteHeader() {
         <div
           data-docked={docked}
           data-mobile-open={menuOpen}
-          className={`flex w-full flex-col overflow-hidden text-white transition-[height,border-radius,background-color,box-shadow,border-color] duration-450 ease-sf md:w-auto md:overflow-visible ${
+          className={`relative flex w-full flex-col overflow-hidden text-white transition-[height,border-radius,background-color,box-shadow] ease-sf after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-white/9 after:transition-opacity md:w-auto md:overflow-visible md:after:hidden ${
             menuOpen
-              ? "h-dvh rounded-none border-0 bg-[#121213] shadow-none md:h-auto md:bg-nav"
+              ? "h-dvh rounded-none bg-[#121213] shadow-none duration-280 after:opacity-0 after:duration-75 md:h-auto md:bg-nav"
               : docked
-                ? "h-14.5 rounded-t-none rounded-b-3xl border-x border-b border-white/8 bg-nav shadow-[0_20px_50px_-14px_rgb(0_0_0/0.85)]"
-                : "h-13 rounded-[26px] border border-white/9 bg-nav shadow-[0_12px_34px_-12px_rgb(0_0_0/0.7)]"
+                ? "h-14.5 rounded-t-none rounded-b-3xl bg-nav shadow-[0_20px_50px_-14px_rgb(0_0_0/0.85)] duration-200 after:opacity-100 after:delay-160 after:duration-150"
+                : "h-13 rounded-[26px] bg-nav shadow-[0_12px_34px_-12px_rgb(0_0_0/0.7)] duration-200 after:opacity-100 after:delay-160 after:duration-150"
           } ${
             docked
               ? "md:rounded-t-none md:rounded-b-3xl md:border-x md:border-b md:border-white/8 md:shadow-[0_20px_50px_-14px_rgb(0_0_0/0.85)]"
@@ -270,12 +341,12 @@ export function SiteHeader() {
           {/* Persistent top bar row — exact same pill header stays on top while pill expands */}
           <nav
             aria-label="Primary"
-            className={`flex shrink-0 items-center pr-1.5 pl-4 transition-[height] duration-400 ease-sf sm:pl-5 ${
+            className={`flex shrink-0 items-center pr-1.5 pl-4 transition-[height] ease-sf sm:pl-5 ${
               menuOpen
-                ? "h-15 pr-3 pl-5"
+                ? "h-15 touch-none pr-3 pl-5 duration-260"
                 : docked
-                  ? "h-14.5"
-                  : "h-13"
+                  ? "h-14.5 duration-200"
+                  : "h-13 duration-200"
             }`}
           >
             <Link
@@ -371,25 +442,33 @@ export function SiteHeader() {
               })}
             </ul>
 
-            <div className="ml-auto flex shrink-0 items-center gap-1.5 md:ml-5 lg:ml-9">
-              {/* Split pill CTA — hidden on mobile while menu is expanded so it moves to the bottom */}
+            <div
+              className={`ml-auto flex shrink-0 items-center transition-[gap] duration-250 md:ml-5 md:gap-1.5 lg:ml-9 ${
+                hideMobileTopCta || menuOpen ? "gap-0" : "gap-1.5"
+              }`}
+            >
+              {/* Split pill CTA — hidden on mobile home until hero scrolls away, and moves to bottom when drawer is open */}
               <button
                 type="button"
                 onClick={() => {
                   closeAll();
                   open("navbar");
                 }}
-                className={`group h-10 shrink-0 cursor-pointer items-stretch overflow-hidden rounded-full bg-accent text-sm leading-none font-medium whitespace-nowrap transition-transform duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.97] ${
-                  menuOpen ? "hidden md:inline-flex" : "inline-flex"
+                className={`group h-9.5 shrink-0 cursor-pointer items-stretch overflow-hidden rounded-full bg-accent text-[13px]/none font-medium whitespace-nowrap transition-[opacity,transform,max-width] duration-250 ease-sf focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.97] md:h-10 md:text-sm/none ${
+                  menuOpen
+                    ? "hidden md:inline-flex md:visible md:pointer-events-auto md:max-w-none md:scale-100 md:opacity-100"
+                    : hideMobileTopCta
+                      ? "invisible pointer-events-none inline-flex max-w-0 scale-95 opacity-0 md:visible md:pointer-events-auto md:max-w-none md:scale-100 md:opacity-100"
+                      : "visible pointer-events-auto inline-flex max-w-50 scale-100 opacity-100"
                 }`}
               >
-                <span className="flex items-center rounded-r-full bg-[#f7f3ec] text-[#0a0a09] transition-colors duration-200 px-4 group-hover:bg-white">
+                <span className="flex items-center rounded-r-full bg-[#f7f3ec] px-3.5 text-[#0a0a09] transition-colors duration-200 group-hover:bg-white md:px-4">
                   <span className="hidden min-[380px]:inline">Connect stack</span>
                   <span className="min-[380px]:hidden">Access</span>
                 </span>
-                <span className="flex items-center justify-center pr-3 pl-2 text-[#0a0a09]">
+                <span className="flex items-center justify-center pr-2.5 pl-1.5 text-[#0a0a09] md:pr-3 md:pl-2">
                   <ArrowDownRight
-                    className="size-4 transition-transform duration-300 group-hover:translate-0.5"
+                    className="size-3.5 transition-transform duration-300 group-hover:translate-0.5 md:size-4"
                     strokeWidth={1.75}
                     aria-hidden="true"
                   />
@@ -402,8 +481,8 @@ export function SiteHeader() {
                 aria-expanded={menuOpen}
                 aria-controls="mobile-nav-drawer"
                 aria-label={menuOpen ? "Close menu" : "Open menu"}
-                onClick={() => setMenuOpen((prev) => !prev)}
-                className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-white/8 text-white transition-colors duration-200 hover:bg-white/16 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden"
+                onClick={toggleMobileMenu}
+                className="flex size-9.5 cursor-pointer items-center justify-center rounded-full bg-white/8 text-white transition-colors duration-200 hover:bg-white/16 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden md:size-10"
               >
                 <svg
                   viewBox="0 0 20 20"
@@ -436,11 +515,14 @@ export function SiteHeader() {
             {menuOpen ? (
               <motion.div
                 id="mobile-nav-drawer"
-                initial={reducedMotion ? false : { opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                className="flex min-h-0 flex-1 flex-col overflow-y-auto border-t border-white/8 px-5 pt-2 pb-6 md:hidden"
+                initial={reducedMotion ? false : { opacity: 0, y: -6 }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
+                }}
+                exit={{ opacity: 0, transition: { duration: 0.08 } }}
+                className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-y-auto overscroll-contain border-t border-white/8 px-5 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:hidden"
               >
                 <ul className="flex flex-col">
                   <li className="border-b border-white/9">

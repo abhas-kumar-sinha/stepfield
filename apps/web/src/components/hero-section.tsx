@@ -577,7 +577,7 @@ export function HeroSection() {
           seed={0}
         />
 
-        <div className="relative mx-auto flex max-w-240 flex-col items-center px-5 pt-30 text-center sm:pt-36 lg:pt-39">
+        <div className="relative mx-auto flex max-w-240 flex-col items-center px-5 text-center pt-40">
           <h1
             id="hero-title"
             className="text-[clamp(2.4rem,5vw,4rem)] leading-[1.04] font-medium tracking-[-0.038em] text-balance text-foreground"
@@ -598,22 +598,23 @@ export function HeroSection() {
             Codex, and Cursor.
           </p>
 
-          <div className="mt-8 flex animate-appear flex-wrap items-center justify-center gap-3 [animation-delay:240ms]">
+          <div className="mt-8 flex animate-appear flex-wrap items-center justify-center gap-2 [animation-delay:240ms] sm:gap-3">
             <button
               type="button"
               onClick={() => open("hero")}
-              className="group inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-black/6 bg-white px-6 text-[15px]/none font-medium whitespace-nowrap text-[#0c0c0d] transition-[background-color,transform] duration-200 hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]"
+              className="group inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-black/6 bg-white px-3.5 text-[13px]/none font-medium whitespace-nowrap text-[#0c0c0d] transition-[background-color,transform] duration-200 hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] sm:h-12 sm:gap-2 sm:px-6 sm:text-[15px]/none"
             >
-              Connect your stack
+              <span className="sm:hidden">Connect stack</span>
+              <span className="hidden sm:inline">Connect your stack</span>
               <ArrowRight
-                className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
+                className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 sm:size-4"
                 strokeWidth={1.5}
                 aria-hidden="true"
               />
             </button>
             <Link
               href="/platform"
-              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-white/15 bg-black/40 px-6 text-[15px]/none font-medium whitespace-nowrap text-foreground backdrop-blur-md transition-[background-color,border-color,transform] duration-200 hover:border-white/25 hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98]"
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-white/15 bg-black/40 px-3.5 text-[13px]/none font-medium whitespace-nowrap text-foreground backdrop-blur-md transition-[background-color,border-color,transform] duration-200 hover:border-white/25 hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] sm:h-12 sm:gap-2 sm:px-6 sm:text-[15px]/none"
             >
               Explore platform
             </Link>

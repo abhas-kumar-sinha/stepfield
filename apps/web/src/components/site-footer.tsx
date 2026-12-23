@@ -78,7 +78,8 @@ export function SiteFooter() {
                           onClick={() => open("footer")}
                           className="cursor-pointer rounded-sm text-left text-[15px] text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
                         >
-                          {link.label}
+                          <span className="sm:hidden">Connect stack</span>
+                          <span className="hidden sm:inline">Connect your stack</span>
                         </button>
                       ) : (
                         <Link

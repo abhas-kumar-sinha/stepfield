@@ -22,6 +22,7 @@ interface PricingTier {
   unit: Record<BillingCycle, [string, string]>;
   tablePrice: Record<BillingCycle, [string, string]>;
   cta: string;
+  mobileCta?: string;
   tableCta: string;
   features: string[];
 }
@@ -42,6 +43,7 @@ const TIERS: PricingTier[] = [
       yearly: ["$0 / month", "Free early access"],
     },
     cta: "Connect your stack",
+    mobileCta: "Connect stack",
     tableCta: "Start free",
     features: [
       "1 workspace & live infra board",
@@ -370,15 +372,22 @@ export function PricingView() {
                       <button
                         type="button"
                         onClick={() => open(`pricing-${tier.id}`)}
-                        className={`group mt-8 flex h-12 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-[15px] leading-none font-medium whitespace-nowrap transition-[background-color,transform] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] ${
+                        className={`group mt-8 flex h-10.5 w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-[13px]/none font-medium whitespace-nowrap transition-[background-color,transform] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] sm:h-12 sm:gap-2 sm:px-6 sm:text-[15px]/none ${
                           isFeatured
                             ? "bg-[#f7f3ec] text-[#0a0a09] hover:bg-white"
                             : "border border-white/12 bg-card text-foreground hover:border-white/25 hover:bg-white/8"
                         }`}
                       >
-                        {tier.cta}
+                        {tier.mobileCta ? (
+                          <>
+                            <span className="sm:hidden">{tier.mobileCta}</span>
+                            <span className="hidden sm:inline">{tier.cta}</span>
+                          </>
+                        ) : (
+                          tier.cta
+                        )}
                         <ArrowRight
-                          className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
+                          className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 sm:size-4"
                           strokeWidth={1.6}
                           aria-hidden="true"
                         />

@@ -62,7 +62,8 @@ export function FaqSection() {
               onClick={() => open("faq")}
               className="group mt-7 inline-flex cursor-pointer items-center gap-1.5 rounded-full text-[15px] font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors duration-200 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
             >
-              Connect your stack
+              <span className="sm:hidden">Connect stack</span>
+              <span className="hidden sm:inline">Connect your stack</span>
               <ArrowUpRight
                 className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 strokeWidth={1.6}
