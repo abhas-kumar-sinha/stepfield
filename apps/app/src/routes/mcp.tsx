@@ -1,0 +1,129 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
+import { Check, Copy } from "lucide-react";
+import { useState } from "react";
+import {
+  EmptyState,
+  PageHeader,
+  StatusPill,
+  TableSkeleton,
+  secondaryButtonClass,
+} from "~/components/ui";
+import { api } from "~/lib/api";
+import { authClient } from "~/lib/auth-client";
+import { CONSOLE_CONFIG } from "~/lib/config";
+
+export const Route = createFileRoute("/mcp")({
+  component: McpPage,
+});
+
+function McpPage() {
+  const { data: session } = authClient.useSession();
+  const orgId = session?.session?.activeOrganizationId ?? undefined;
+  const queryClient = useQueryClient();
+  const [copied, setCopied] = useState(false);
+
+  const policies = useQuery({
+    queryKey: ["policies", orgId],
+    queryFn: () => api.listPolicies(orgId),
+    enabled: Boolean(session?.user),
+  });
+
+  const toggleReadTools = useMutation({
+    mutationFn: (args: { id: string; allowReadTools: boolean }) =>
+      api.updatePolicy(args.id, { allowReadTools: args.allowReadTools }, orgId),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["policies"] }),
+  });
+
+  const claudeConfig = JSON.stringify(
+    {
+      mcpServers: {
+        stepfield: {
+          type: "http",
+          url: CONSOLE_CONFIG.mcpUrl,
+        },
+      },
+    },
+    null,
+    2,
+  );
+
+  async function copyConfig() {
+    await navigator.clipboard.writeText(claudeConfig);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Remote MCP & Policies"
+        description="Connect Claude Code, OpenAI Codex, or Cursor over OAuth 2.1 + CIMD. Mutating tools can only submit proposals to your Approval Queue."
+      />
+
+      <section className="rounded-xl border border-border bg-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-medium text-foreground">Endpoint</h2>
+            <p className="mt-1 font-mono text-xs text-accent-ink">
+              {CONSOLE_CONFIG.mcpUrl}
+            </p>
+          </div>
+          <button type="button" onClick={() => void copyConfig()} className={`${secondaryButtonClass} h-8 text-xs`}>
+            {copied ? <Check className="size-3.5 text-status-ok" /> : <Copy className="size-3.5" />}
+            {copied ? "Copied" : "Copy config"}
+          </button>
+        </div>
+
+        <pre className="mt-4 overflow-x-auto rounded-lg border border-border bg-muted p-3.5 font-mono text-xs text-foreground">
+          {claudeConfig}
+        </pre>
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-sm font-medium text-foreground">Workspace agent policies</h2>
+        {policies.isLoading ? (
+          <TableSkeleton rows={3} />
+        ) : (policies.data?.items ?? []).length === 0 ? (
+          <EmptyState
+            title="No agent policy found"
+            description="Every newly created workspace automatically seeds a read-first agent policy."
+          />
+        ) : (
+          <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+            {(policies.data?.items ?? []).map((policy) => (
+              <div key={policy.id} className="flex flex-wrap items-center justify-between gap-4 p-4">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-foreground">{policy.name}</span>
+                    {policy.isDefault ? <StatusPill status="active" label="default" /> : null}
+                  </div>
+                  <p className="mt-1 font-mono text-xs text-muted-foreground">
+                    Scopes: {policy.allowedScopes.join(", ") || "none"}
+                  </p>
+                </div>
+                <div className="flex items-center gap-3 text-xs">
+                  <span className="text-muted-foreground">
+                    Mutations require approval: {policy.requireApprovalForMutations ? "On" : "Off"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      toggleReadTools.mutate({
+                        id: policy.id,
+                        allowReadTools: !policy.allowReadTools,
+                      })
+                    }
+                    className={`${secondaryButtonClass} h-8 text-xs`}
+                  >
+                    Read tools: {policy.allowReadTools ? "Enabled" : "Paused"}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

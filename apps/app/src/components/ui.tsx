@@ -1,0 +1,121 @@
+import type { ReactNode } from "react";
+
+export function PageHeader({
+  title,
+  description,
+  actions,
+}: {
+  title: string;
+  description?: string;
+  actions?: ReactNode;
+}) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+      <div className="min-w-0">
+        <h1 className="text-xl font-medium tracking-[-0.02em] text-foreground">
+          {title}
+        </h1>
+        {description ? (
+          <p className="mt-1 max-w-[68ch] text-sm text-muted-foreground">
+            {description}
+          </p>
+        ) : null}
+      </div>
+      {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
+    </div>
+  );
+}
+
+export function StatusPill({
+  status,
+  label,
+}: {
+  status: string;
+  label?: string;
+}) {
+  const normalized = status.toLowerCase();
+  const tone =
+    normalized === "healthy" ||
+    normalized === "ready" ||
+    normalized === "active" ||
+    normalized === "executed" ||
+    normalized === "resolved" ||
+    normalized === "ok"
+      ? "border-status-ok/30 bg-status-ok/10 text-status-ok"
+      : normalized === "degraded" ||
+          normalized === "building" ||
+          normalized === "queued" ||
+          normalized === "pending" ||
+          normalized === "investigating" ||
+          normalized === "warning"
+        ? "border-status-warn/30 bg-status-warn/10 text-status-warn"
+        : normalized === "down" ||
+            normalized === "error" ||
+            normalized === "critical" ||
+            normalized === "open" ||
+            normalized === "rejected"
+          ? "border-status-alert/35 bg-accent-soft text-accent-ink"
+          : "border-border bg-muted text-muted-foreground";
+
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${tone}`}
+    >
+      <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
+      {label ?? status.replaceAll("_", " ")}
+    </span>
+  );
+}
+
+export function EmptyState({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted/40 px-6 py-12 text-center">
+      <h2 className="text-sm font-medium text-foreground">{title}</h2>
+      <p className="mt-1.5 max-w-[46ch] text-sm text-muted-foreground">{description}</p>
+      {action ? <div className="mt-5">{action}</div> : null}
+    </div>
+  );
+}
+
+export function TableSkeleton({ rows = 5 }: { rows?: number }) {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-border bg-card">
+      {Array.from({ length: rows }).map((_, i) => (
+        <div
+          key={i}
+          className="flex items-center gap-4 border-b border-border/70 px-4 py-3.5 last:border-b-0"
+        >
+          <div className="h-3.5 w-32 animate-pulse rounded bg-white/8" />
+          <div className="h-3.5 w-48 animate-pulse rounded bg-white/6" />
+          <div className="ml-auto h-5 w-16 animate-pulse rounded-full bg-white/6" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export const primaryButtonClass =
+  "inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-accent px-3.5 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+
+export const secondaryButtonClass =
+  "inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+
+export const inputClass =
+  "h-9.5 w-full rounded-lg border border-border bg-muted/70 px-3 text-sm text-foreground placeholder:text-muted-foreground/70 transition-colors focus:border-accent focus:bg-card focus:outline-none";
+
+export function formatRelative(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const diffSec = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
+  if (diffSec < 60) return "just now";
+  if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+  return `${Math.floor(diffSec / 86400)}d ago`;
+}

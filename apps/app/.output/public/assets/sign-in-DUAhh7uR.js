@@ -1,0 +1,1 @@
+import{t as e}from"./auth-split-shell-8PEdicer.js";import{d as t}from"./index-DqfDDHV1.js";var n=t(),r=`C:/Users/Abhas Kumar Sinha/Desktop/stepfield/apps/app/src/routes/sign-in.tsx?tsr-split=component`;function i(){return n.jsxDEV(e,{initialMode:`signin`},void 0,!1,{fileName:r,lineNumber:3,columnNumber:10},this)}export{i as component};
