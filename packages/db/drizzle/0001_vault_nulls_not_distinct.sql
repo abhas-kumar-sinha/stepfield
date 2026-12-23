@@ -1,0 +1,2 @@
+DROP INDEX "provider_connections_org_provider_ext_idx";--> statement-breakpoint
+ALTER TABLE "provider_connections" ADD CONSTRAINT "provider_connections_org_provider_ext_uidx" UNIQUE NULLS NOT DISTINCT("organization_id","provider","external_account_id");

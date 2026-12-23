@@ -4,7 +4,7 @@ import {
   pgTable,
   text,
   timestamp,
-  uniqueIndex,
+  unique,
 } from "drizzle-orm/pg-core";
 
 /**
@@ -36,11 +36,9 @@ export const providerConnections = pgTable(
   },
   (table) => [
     index("provider_connections_org_idx").on(table.organizationId),
-    uniqueIndex("provider_connections_org_provider_ext_idx").on(
-      table.organizationId,
-      table.provider,
-      table.externalAccountId,
-    ),
+    unique("provider_connections_org_provider_ext_uidx")
+      .on(table.organizationId, table.provider, table.externalAccountId)
+      .nullsNotDistinct(),
   ],
 );
 

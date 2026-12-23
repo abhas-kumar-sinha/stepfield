@@ -1,0 +1,157 @@
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
+import { projects } from "./governance";
+import { providerConnections } from "./vault";
+
+export const services = pgTable(
+  "services",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id").notNull(),
+    projectId: text("project_id").references(() => projects.id, { onDelete: "set null" }),
+    providerConnectionId: text("provider_connection_id").references(
+      () => providerConnections.id,
+      { onDelete: "set null" },
+    ),
+    provider: text("provider").notNull(),
+    externalId: text("external_id").notNull(),
+    name: text("name").notNull(),
+    kind: text("kind").notNull().default("api"), // frontend | api | worker | database | cache | queue | dns | repo | observability
+    url: text("url"),
+    region: text("region"),
+    status: text("status").notNull().default("unknown"), // healthy | degraded | down | unknown
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("services_org_idx").on(table.organizationId),
+    uniqueIndex("services_org_provider_ext_uidx").on(
+      table.organizationId,
+      table.provider,
+      table.externalId,
+    ),
+  ],
+);
+
+export const deployments = pgTable(
+  "deployments",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id").notNull(),
+    projectId: text("project_id").references(() => projects.id, { onDelete: "set null" }),
+    serviceId: text("service_id").references(() => services.id, { onDelete: "set null" }),
+    provider: text("provider").notNull(),
+    externalDeploymentId: text("external_deployment_id").notNull(),
+    commitSha: text("commit_sha"),
+    commitMessage: text("commit_message"),
+    branch: text("branch"),
+    environment: text("environment").notNull().default("production"),
+    status: text("status").notNull().default("queued"), // queued | building | ready | error | canceled | rolled_back
+    url: text("url"),
+    preview: boolean("preview").notNull().default(false),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("deployments_org_started_idx").on(table.organizationId, table.startedAt),
+    index("deployments_commit_idx").on(table.organizationId, table.commitSha),
+    uniqueIndex("deployments_org_provider_ext_uidx").on(
+      table.organizationId,
+      table.provider,
+      table.externalDeploymentId,
+    ),
+  ],
+);
+
+export const incidents = pgTable(
+  "incidents",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id").notNull(),
+    projectId: text("project_id").references(() => projects.id, { onDelete: "set null" }),
+    serviceId: text("service_id").references(() => services.id, { onDelete: "set null" }),
+    deploymentId: text("deployment_id").references(() => deployments.id, {
+      onDelete: "set null",
+    }),
+    severity: text("severity").notNull().default("warning"), // critical | warning | info
+    status: text("status").notNull().default("open"), // open | investigating | resolved
+    title: text("title").notNull(),
+    summary: text("summary").notNull().default(""),
+    rootCauseCommitSha: text("root_cause_commit_sha"),
+    source: text("source").notNull().default("sentinel"),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+    detectedAt: timestamp("detected_at", { withTimezone: true }).notNull().defaultNow(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("incidents_org_status_idx").on(table.organizationId, table.status),
+    index("incidents_org_detected_idx").on(table.organizationId, table.detectedAt),
+  ],
+);
+
+export const spendSnapshots = pgTable(
+  "spend_snapshots",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id").notNull(),
+    providerConnectionId: text("provider_connection_id").references(
+      () => providerConnections.id,
+      { onDelete: "set null" },
+    ),
+    provider: text("provider").notNull(),
+    periodStart: timestamp("period_start", { withTimezone: true }).notNull(),
+    periodEnd: timestamp("period_end", { withTimezone: true }).notNull(),
+    currency: text("currency").notNull().default("USD"),
+    amountCents: integer("amount_cents").notNull().default(0),
+    breakdown: jsonb("breakdown").$type<Record<string, unknown>>().notNull().default({}),
+    recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("spend_snapshots_org_period_idx").on(table.organizationId, table.periodStart),
+  ],
+);
+
+export const connectorWebhooks = pgTable(
+  "connector_webhooks",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id").notNull(),
+    providerConnectionId: text("provider_connection_id").references(
+      () => providerConnections.id,
+      { onDelete: "cascade" },
+    ),
+    provider: text("provider").notNull(),
+    deliveryId: text("delivery_id").notNull(),
+    eventType: text("event_type").notNull(),
+    payloadHash: text("payload_hash").notNull(),
+    status: text("status").notNull().default("received"), // received | processed | ignored | failed
+    receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+    processedAt: timestamp("processed_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("connector_webhooks_org_idx").on(table.organizationId, table.receivedAt),
+    uniqueIndex("connector_webhooks_provider_delivery_uidx").on(
+      table.provider,
+      table.deliveryId,
+    ),
+  ],
+);
+
+export type ServiceRow = typeof services.$inferSelect;
+export type DeploymentRow = typeof deployments.$inferSelect;
+export type IncidentRow = typeof incidents.$inferSelect;
+export type SpendSnapshotRow = typeof spendSnapshots.$inferSelect;
+export type ConnectorWebhookRow = typeof connectorWebhooks.$inferSelect;

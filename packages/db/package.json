@@ -5,11 +5,13 @@
   "type": "module",
   "exports": {
     "./client": "./src/client.ts",
+    "./operators": "./src/operators.ts",
     "./schema": "./src/schema/index.ts",
     "./schema/auth": "./src/schema/auth.ts",
     "./schema/audit": "./src/schema/audit.ts",
     "./schema/vault": "./src/schema/vault.ts",
-    "./schema/governance": "./src/schema/governance.ts"
+    "./schema/governance": "./src/schema/governance.ts",
+    "./schema/operations": "./src/schema/operations.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

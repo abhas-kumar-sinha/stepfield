@@ -8,6 +8,27 @@
       "when": 1798048803548,
       "tag": "0000_majestic_spot",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798054608448,
+      "tag": "0001_vault_nulls_not_distinct",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798054609856,
+      "tag": "0002_audit_and_member_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798055106960,
+      "tag": "0003_operations_slice",
+      "breakpoints": true
     }
   ]
 }
