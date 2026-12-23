@@ -1,67 +1,72 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Lock } from "lucide-react";
-import { PROVIDERS } from "@/lib/stack";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from "motion/react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Bot,
+  Check,
+  Eye,
+  FileDiff,
+  Lock,
+  Plus,
+  Plug,
+  ShieldCheck,
+  Terminal,
+} from "lucide-react";
+import { StepfieldMark } from "@stepfield/ui/logo";
+import { PROVIDERS, type ProviderCategory } from "@/lib/stack";
 import { BrandMark, type BrandMarkId } from "./provider-marks";
+import { BurnHeading } from "./burn-heading";
 import { ClosingCtaSection } from "./closing-cta-section";
 import { LightField } from "./light-field";
+import { OrganicMist } from "./organic-mist";
 import { Reveal } from "./reveal";
 import { useWaitlist } from "./waitlist-provider";
 
-type CategoryId = "all" | "hosting" | "data" | "observability" | "agents";
+type CategoryFilter = "all" | ProviderCategory | "agents";
 
 interface CatalogItem {
   id: BrandMarkId;
   name: string;
   role: string;
-  category: Exclude<CategoryId, "all">;
+  category: Exclude<CategoryFilter, "all">;
   method: string;
   signals: string;
 }
 
-const CATEGORIES: { id: CategoryId; label: string }[] = [
-  { id: "all", label: "All connections" },
-  { id: "hosting", label: "Source & hosting" },
-  { id: "data", label: "Data & jobs" },
-  { id: "observability", label: "Observability & billing" },
+const CATEGORIES: { id: CategoryFilter; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "deployment", label: "Deployment" },
+  { id: "dns-source", label: "DNS & GitHub MCP" },
+  { id: "data", label: "Databases" },
+  { id: "jobs", label: "Background jobs" },
+  { id: "observability", label: "Observability & analytics" },
   { id: "agents", label: "MCP agents" },
 ];
 
-const CATEGORY_MAP: Record<string, { cat: Exclude<CategoryId, "all">; method: string }> = {
-  github: { cat: "hosting", method: "OAuth + Webhook" },
-  vercel: { cat: "hosting", method: "OAuth + Webhook" },
-  railway: { cat: "hosting", method: "Scoped Token" },
-  cloudflare: { cat: "hosting", method: "Scoped Token" },
-  aws: { cat: "hosting", method: "IAM Read Role" },
-  digitalocean: { cat: "hosting", method: "OAuth + Token" },
-  supabase: { cat: "data", method: "OAuth + API" },
-  upstash: { cat: "data", method: "Scoped Token" },
-  inngest: { cat: "data", method: "Webhook + API" },
-  sentry: { cat: "observability", method: "OAuth + Webhook" },
-  posthog: { cat: "observability", method: "Scoped API Key" },
-  "better-stack": { cat: "observability", method: "Webhook + API" },
-  stripe: { cat: "observability", method: "Restricted Key" },
-  resend: { cat: "observability", method: "Webhook + API" },
-};
-
 const CATALOG: CatalogItem[] = [
-  ...PROVIDERS.map((p) => {
-    const meta = CATEGORY_MAP[p.id] ?? { cat: "hosting" as const, method: "OAuth" };
-    return {
-      id: p.id as BrandMarkId,
-      name: p.name,
-      role: p.role,
-      category: meta.cat,
-      method: meta.method,
-      signals: p.signals,
-    };
-  }),
+  ...PROVIDERS.map((p) => ({
+    id: p.id as BrandMarkId,
+    name: p.name,
+    role: p.role,
+    category: p.category,
+    method: p.method,
+    signals: p.signals,
+  })),
   {
     id: "claude",
     name: "Claude Code",
-    role: "MCP Agent",
+    role: "MCP agent",
     category: "agents",
     method: "Remote MCP",
     signals: "Reads live logs and release diffs; drafts rollbacks behind human approval gates.",
@@ -69,58 +74,297 @@ const CATALOG: CatalogItem[] = [
   {
     id: "codex",
     name: "OpenAI Codex",
-    role: "MCP Agent",
+    role: "MCP agent",
     category: "agents",
     method: "Remote MCP",
-    signals: "Inspects live topology and validates dry-run configuration fixes without raw cloud keys.",
+    signals: "Inspects live topology and validates dry-run fixes without holding raw provider tokens.",
   },
   {
     id: "cursor",
     name: "Cursor",
-    role: "MCP Agent",
+    role: "MCP agent",
     category: "agents",
     method: "Remote MCP",
-    signals: "Streams production context directly into the editor over policy-scoped MCP tools.",
+    signals: "Streams production context straight into the editor over policy-scoped MCP tools.",
   },
 ];
 
-const ACCESS_MATRIX = [
+const DEFINITION_TEXT =
+  "Stepfield connects natively to Vercel, Render, Railway, Fly.io, and Netlify for deployments, to Cloudflare strictly for DNS management, to GitHub through scoped MCP tools, and to your databases, job runners, observability, and analytics tools—while coding agents connect over Remote MCP with read-only defaults and zero migration.";
+const DEFINITION_WORDS = DEFINITION_TEXT.split(" ");
+
+const ACCESS_PRINCIPLES = [
   {
-    layer: "Source & hosting (GitHub, Vercel, Railway, Cloudflare)",
-    reads: "Commits, PR diffs, preview/prod deploys, build logs, DNS & SSL state",
-    writes: "Coordinated rollbacks & env sync only after named human approval",
+    id: "read-only",
+    title: "Read-only by default",
+    summary: "Every connection starts read-only. Production writes stay off until you opt in.",
+    icon: Eye,
+    badge: "Default",
+    target: "All 18 connectors",
+    rows: [
+      { label: "Deployment logs & status", state: "Allowed", active: true },
+      { label: "Env key names & drift", state: "Allowed", active: true },
+      { label: "Analytics & error streams", state: "Allowed", active: true },
+      { label: "Direct production writes", state: "Blocked", active: false },
+    ],
+    footer: "Mutations return policy_denied before touching any provider API.",
   },
   {
-    layer: "Databases & queues (Supabase, Upstash, Inngest)",
-    reads: "Pool utilization, slow-query spikes, cache hit ratios, dead-letter queues",
-    writes: "Dry-run diff verification; job replays gated by environment policy",
+    id: "dns-scope",
+    title: "Cloudflare DNS only",
+    summary: "Tokens are strictly scoped to DNS records and TLS checks—never Workers or R2.",
+    icon: Lock,
+    badge: "zone:dns:read",
+    target: "Cloudflare DNS zones",
+    rows: [
+      { label: "A, AAAA, CNAME & TXT records", state: "Allowed", active: true },
+      { label: "SSL/TLS verification drift", state: "Allowed", active: true },
+      { label: "Proxy & propagation state", state: "Allowed", active: true },
+      { label: "Workers, R2 & account settings", state: "Excluded", active: false },
+    ],
+    footer: "Broad Cloudflare account permissions are neither requested nor stored.",
   },
   {
-    layer: "Errors, uptime & billing (Sentry, Better Stack, PostHog, Stripe)",
-    reads: "Error bursts, uptime incidents, traffic surges, invoice & cloud spend",
-    writes: "Read-only correlation; incident summaries written to alert channels",
+    id: "no-raw-keys",
+    title: "No raw keys in agent .env",
+    summary: "Coding agents call mcp.stepfield.dev instead of holding Vercel, Render, or Postgres keys.",
+    icon: ShieldCheck,
+    badge: "MCP",
+    target: "Claude Code · Codex · Cursor",
+    rows: [
+      { label: "Claude Code session token", state: "Scoped", active: true },
+      { label: "OpenAI Codex session token", state: "Scoped", active: true },
+      { label: "Cursor editor MCP stream", state: "Scoped", active: true },
+      { label: "Raw provider admin secrets", state: "Sealed", active: false },
+    ],
+    footer: "Provider credentials remain encrypted inside server-side connectors.",
   },
   {
-    layer: "Coding agents (Claude Code, Codex, Cursor)",
-    reads: "Scoped read tools over mcp.stepfield.dev (no raw provider admin keys)",
-    writes: "Zero unapproved writes; every execution requires approval & logs audit",
+    id: "dry-run",
+    title: "Dry-run diffs first",
+    summary: "Rollbacks, env fixes, and job replays validate against live state with a readable diff.",
+    icon: FileDiff,
+    badge: "Dry-run",
+    target: "GitHub MCP · Jobs · Deploys",
+    rows: [
+      { label: "Snapshot target verification", state: "Verified", active: true },
+      { label: "Rollback diff artifact", state: "Ready", active: true },
+      { label: "Env parity comparison", state: "Checked", active: true },
+      { label: "Unreviewed live apply", state: "Blocked", active: false },
+    ],
+    footer: "Every proposed change outputs a reviewable diff before execution.",
+  },
+  {
+    id: "sign-off",
+    title: "Human approval gates",
+    summary: "Production mutations pause until a named teammate signs off inside Stepfield.",
+    icon: Check,
+    badge: "Gated",
+    target: "Production environments",
+    rows: [
+      { label: "Staging preview rollbacks", state: "Fast path", active: true },
+      { label: "Production service rollbacks", state: "Approval", active: true },
+      { label: "Inngest / Trigger.dev replays", state: "Approval", active: true },
+      { label: "Anonymous agent writes", state: "Blocked", active: false },
+    ],
+    footer: "Separate policies keep staging nimble and production strictly gated.",
+  },
+  {
+    id: "audit",
+    title: "Every call on record",
+    summary: "Each connector read, GitHub MCP tool call, and approved rollback lands in one audit trail.",
+    icon: Terminal,
+    badge: "Audit",
+    target: "Immutable event stream",
+    rows: [
+      { label: "Actor & agent identity", state: "Signed", active: true },
+      { label: "Diff & rollback target SHA", state: "Recorded", active: true },
+      { label: "Timestamp & approval link", state: "Recorded", active: true },
+      { label: "Retroactive log edits", state: "Locked", active: false },
+    ],
+    footer: "Tamper-evident history links every incident to the exact approver.",
   },
 ];
+
+const RUN_MATRIX: {
+  id: string;
+  label: string;
+  marks: BrandMarkId[];
+  triggers: string;
+  reads: string;
+  writes: string;
+}[] = [
+  {
+    id: "deployment",
+    label: "Deployment",
+    marks: ["vercel", "render", "railway"],
+    triggers: "Deploy events, failed builds, crash loops, 5xx spikes (Vercel, Render, Railway, Fly.io, Netlify)",
+    reads: "Build output, runtime logs, active revisions, env key names, health checks",
+    writes: "Coordinated rollbacks and restarts only after named human approval",
+  },
+  {
+    id: "cloudflare",
+    label: "Cloudflare DNS",
+    marks: ["cloudflare"],
+    triggers: "Propagation drift, SSL expiry warnings, failed domain checks",
+    reads: "A, AAAA, CNAME, and TXT records, proxy state, TLS verification status",
+    writes: "Read-only verification; record patches proposed as reviewable diffs",
+  },
+  {
+    id: "github",
+    label: "GitHub MCP",
+    marks: ["github"],
+    triggers: "Push to main, merged PRs, failing Actions runs, issue mentions",
+    reads: "Commits, diffs, PR checks, Actions logs, and repo metadata via GitHub MCP",
+    writes: "Draft rollback PRs, incident comments, and review links via scoped MCP tools",
+  },
+  {
+    id: "data",
+    label: "Databases & Redis",
+    marks: ["supabase", "neon", "upstash"],
+    triggers: "Pool saturation, branch drift, latency spikes, eviction bursts",
+    reads: "Connection pools, slow-query summaries, branch status, Redis hit rate",
+    writes: "Read-only diagnostics and dry-run config diffs (never destructive SQL)",
+  },
+  {
+    id: "jobs",
+    label: "Background jobs",
+    marks: ["inngest", "trigger"],
+    triggers: "Failed durable steps, retry storms, dead-letter queue buildup",
+    reads: "Run timelines, step payloads, retry backoffs, scheduled crons",
+    writes: "Targeted job replays queued strictly behind environment approval policy",
+  },
+  {
+    id: "observability",
+    label: "Observability & analytics",
+    marks: ["sentry", "posthog", "google-analytics"],
+    triggers: "Error bursts, uptime alerts, bounce spikes, traffic & Web Vitals drops",
+    reads: "Traces, uptime checks, GA4, PostHog & Vercel Analytics metrics, Resend delivery",
+    writes: "Read-only correlation; incident summaries posted to alert channels",
+  },
+  {
+    id: "agents",
+    label: "MCP coding agents",
+    marks: ["claude", "codex", "cursor"],
+    triggers: "On-demand investigation or sentinel-linked incident handoff",
+    reads: "Scoped telemetry, logs, and topology via mcp.stepfield.dev",
+    writes: "Allowlisted dry-run actions only; mutations wait for human sign-off",
+  },
+];
+
+const INTEGRATION_FAQS = [
+  {
+    q: "Do we have to migrate off Vercel, Render, Railway, Fly.io, or Netlify?",
+    a: "No. Stepfield connects above your existing deployment accounts via OAuth, webhooks, and scoped API keys. Your apps, previews, and databases stay exactly where they run.",
+  },
+  {
+    q: "How does Stepfield integrate with Cloudflare?",
+    a: "Strictly for DNS management. Stepfield uses a narrowly scoped DNS token to inspect records (A, AAAA, CNAME, TXT), SSL/TLS verification, and domain routing drift. It does not require Workers, R2, or broad Cloudflare account permissions.",
+  },
+  {
+    q: "Do analytics tools like Google Analytics and Vercel Analytics live under Observability?",
+    a: "Yes. Google Analytics (GA4), Vercel Analytics, and PostHog sit in Observability & analytics right beside Sentry, Better Stack, and Resend so traffic drops and Web Vitals regressions correlate directly to deploys.",
+  },
+  {
+    q: "What do GitHub MCP tools handle inside Stepfield?",
+    a: "GitHub MCP tools give both the sentinel and your coding agents scoped access to commits, PR diffs, Actions logs, and issues—making it easy to pinpoint the exact change behind an outage and open a clean rollback pull request.",
+  },
+  {
+    q: "Can we restrict access to specific services, databases, or repos?",
+    a: "Yes. Every connector lets you pick exact projects, repositories, DNS zones, and environments. Production mutations stay disabled until you enable an explicit approval gate.",
+  },
+];
+
+const CYCLE_MS = 5200;
+
+const NATIVE_RING_MARKS: { id: BrandMarkId; x: string; y: string }[] = [
+  { id: "vercel", x: "16%", y: "22%" },
+  { id: "render", x: "50%", y: "14%" },
+  { id: "railway", x: "84%", y: "22%" },
+  { id: "fly", x: "13%", y: "54%" },
+  { id: "netlify", x: "87%", y: "54%" },
+  { id: "cloudflare", x: "22%", y: "82%" },
+  { id: "supabase", x: "50%", y: "86%" },
+  { id: "inngest", x: "78%", y: "82%" },
+];
+
+const MCP_NODES: { id: BrandMarkId; label: string; meta: string }[] = [
+  { id: "github", label: "GitHub MCP", meta: "PRs & Actions" },
+  { id: "claude", label: "Claude Code", meta: "Read · dry-run" },
+  { id: "codex", label: "OpenAI Codex", meta: "Read · dry-run" },
+  { id: "cursor", label: "Cursor", meta: "IDE telemetry" },
+];
+
+function DefinitionWord({
+  word,
+  index,
+  total,
+  progress,
+  reduced,
+}: {
+  word: string;
+  index: number;
+  total: number;
+  progress: MotionValue<number>;
+  reduced: boolean;
+}) {
+  const start = (index / total) * 0.78;
+  const end = Math.min(1, start + 0.14);
+  const opacity = useTransform(progress, [start, end], [0.22, 1]);
+
+  return (
+    <motion.span
+      style={reduced ? undefined : { opacity }}
+      className={reduced ? "inline text-[#0d0d0c]" : "inline"}
+    >
+      {word}{" "}
+    </motion.span>
+  );
+}
 
 export function IntegrationsView() {
   const { open } = useWaitlist();
-  const [activeCat, setActiveCat] = useState<CategoryId>("all");
+  const reducedMotion = Boolean(useReducedMotion());
+  const faqBaseId = useId();
+  const tabUnderlineId = useId();
+
+  const definitionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: definitionRef,
+    offset: ["start 86%", "end 62%"],
+  });
+
+  const [activeCat, setActiveCat] = useState<CategoryFilter>("all");
+  const [activePrinciple, setActivePrinciple] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  useEffect(() => {
+    if (reducedMotion || paused) return;
+    const id = window.setInterval(() => {
+      setActivePrinciple((prev) => (prev + 1) % ACCESS_PRINCIPLES.length);
+    }, CYCLE_MS);
+    return () => window.clearInterval(id);
+  }, [reducedMotion, paused]);
 
   const filtered =
     activeCat === "all"
       ? CATALOG
       : CATALOG.filter((item) => item.category === activeCat);
 
+  const principle = ACCESS_PRINCIPLES[activePrinciple] ?? ACCESS_PRINCIPLES[0];
+  const PrincipleIcon = principle.icon;
+
   return (
     <>
-      <section aria-labelledby="integrations-hero-title" className="px-2 pt-2 sm:px-3 sm:pt-3">
-        <div className="relative isolate mx-auto max-w-[1800px] overflow-hidden rounded-[28px] sm:rounded-[36px] lg:rounded-[40px]">
+      {/* 1. LIGHT — Hero */}
+      <section
+        aria-labelledby="integrations-hero-title"
+        className="sf-light-band bg-[#f6f5f2] px-2 pt-2 pb-2 text-[#0d0d0c] sm:px-3 sm:pt-3 sm:pb-4"
+      >
+        <div className="relative isolate mx-auto max-w-[1800px] overflow-hidden rounded-[28px] border border-[#e3e0d9] sm:rounded-[36px] lg:rounded-[40px]">
           <LightField
+            tone="light"
             className="[--field-ceiling:300px] sm:[--field-ceiling:360px] lg:[--field-ceiling:400px]"
             reach={0.6}
             seed={2.1}
@@ -129,22 +373,26 @@ export function IntegrationsView() {
           <div className="relative mx-auto flex max-w-[820px] flex-col items-center px-5 pt-32 pb-20 text-center sm:pt-40 sm:pb-24 lg:pt-44 lg:pb-28">
             <h1
               id="integrations-hero-title"
-              className="animate-appear text-[clamp(2.4rem,5vw,4rem)] leading-[1.04] font-medium tracking-[-0.038em] text-balance text-foreground [animation-delay:80ms]"
+              className="text-[clamp(2.4rem,5vw,4rem)] leading-[1.04] font-medium tracking-[-0.038em] text-balance text-[#0d0d0c]"
             >
-              Works with the stack you already run
+              <BurnHeading
+                trigger="load"
+                delayMs={80}
+                text="Works with the stack you already run"
+              />
             </h1>
 
-            <p className="mt-5 max-w-[600px] animate-appear text-[16px] leading-[1.55] text-pretty text-foreground/75 [animation-delay:150ms] sm:text-[18px]">
-              Connect 14+ cloud hosts, databases, error trackers, and billing tools over
-              OAuth, webhooks, and scoped tokens—and plug every coding agent in over Remote
-              MCP.
+            <p className="mt-5 max-w-[620px] animate-appear text-[16px] leading-[1.55] text-pretty text-[#4c4a45] [animation-delay:150ms] sm:text-[18px]">
+              Connect Vercel, Render, Railway, Fly.io, Netlify, Cloudflare DNS, GitHub MCP
+              tools, databases, background jobs, and analytics—zero migration, read-only by
+              default.
             </p>
 
             <div className="mt-8 flex animate-appear flex-wrap items-center justify-center gap-3 [animation-delay:220ms]">
               <button
                 type="button"
                 onClick={() => open("integrations-hero")}
-                className="group inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#f6f5f2] px-6 text-[15px] leading-none font-medium text-[#0a0a09] transition-[background-color,transform] duration-200 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]"
+                className="group inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0d0d0c] px-6 text-[15px] leading-none font-medium text-[#f6f5f2] transition-[background-color,transform] duration-200 hover:bg-[#222220] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2410c] active:scale-[0.98]"
               >
                 Connect your stack
                 <ArrowRight
@@ -155,7 +403,7 @@ export function IntegrationsView() {
               </button>
               <Link
                 href="/mcp"
-                className="inline-flex h-12 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/40 px-6 text-[15px] leading-none font-medium text-foreground backdrop-blur-md transition-colors hover:border-white/25 hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="inline-flex h-12 shrink-0 items-center justify-center rounded-full border border-[#d5d2ca] bg-white/85 px-6 text-[15px] leading-none font-medium text-[#0d0d0c] backdrop-blur-md transition-colors hover:border-[#0d0d0c]/40 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2410c]"
               >
                 Inspect MCP policies
               </Link>
@@ -164,30 +412,54 @@ export function IntegrationsView() {
         </div>
       </section>
 
-      {/* Filterable connector directory */}
-      <section aria-labelledby="directory-title" className="py-14 sm:py-20 lg:py-24">
+      {/* 2. LIGHT — Statement scrub only (no top line, no small label, generous bottom padding) */}
+      <section
+        ref={definitionRef}
+        aria-label="How Stepfield connects to your stack"
+        className="sf-light-band bg-[#f6f5f2] pt-20 pb-20 text-[#0d0d0c] sm:pt-28 sm:pb-24 lg:pt-32 lg:pb-28"
+      >
         <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <Reveal>
-              <h2
-                id="directory-title"
-                className="max-w-[540px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
-              >
-                Zero-migration connectors and MCP agents
-              </h2>
-            </Reveal>
+          <p className="max-w-[920px] text-[clamp(1.5rem,2.85vw,2.45rem)] leading-[1.24] font-medium tracking-[-0.03em] text-pretty text-[#0d0d0c]">
+            {DEFINITION_WORDS.map((word, idx) => (
+              <DefinitionWord
+                key={`${word}-${idx}`}
+                word={word}
+                index={idx}
+                total={DEFINITION_WORDS.length}
+                progress={scrollYProgress}
+                reduced={reducedMotion}
+              />
+            ))}
+          </p>
+        </div>
+      </section>
+
+      {/* 3. LIGHT — Tool directory (crisp white cards over warm alabaster) */}
+      <section
+        id="stack"
+        aria-labelledby="directory-title"
+        className="sf-light-band scroll-mt-24 bg-[#f6f5f2] pt-4 pb-20 text-[#0d0d0c] sm:pb-28 lg:pb-32"
+      >
+        <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
+            <h2
+              id="directory-title"
+              className="max-w-[540px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance text-[#0d0d0c]"
+            >
+              <BurnHeading text="Find your tools and see how they connect" />
+            </h2>
             <Reveal delay={0.05}>
-              <p className="max-w-[400px] text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
-                Every provider starts read-only and feeds the same unified release graph.
+              <p className="max-w-[400px] text-[15px] leading-[1.6] text-pretty text-[#55534e] sm:text-[17px]">
+                18 zero-migration connectors across deployment, DNS, GitHub MCP, data,
+                jobs, and analytics—plus 3 coding agents over Remote MCP.
               </p>
             </Reveal>
           </div>
 
-          {/* Category filter pills */}
           <div
             role="tablist"
             aria-label="Filter integrations by category"
-            className="mt-10 flex flex-wrap gap-2"
+            className="sf-no-scrollbar -mx-5 mt-9 flex gap-5 overflow-x-auto border-b border-[#dad7cf] px-5 sm:mx-0 sm:mt-11 sm:gap-7 sm:px-0"
           >
             {CATEGORIES.map((cat) => {
               const active = activeCat === cat.id;
@@ -198,114 +470,537 @@ export function IntegrationsView() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveCat(cat.id)}
-                  className={`h-9 cursor-pointer rounded-full border px-4 text-xs font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-[13px] ${
-                    active
-                      ? "border-white/30 bg-[#f6f5f2] text-[#0a0a09]"
-                      : "border-border bg-muted text-muted-foreground hover:border-white/20 hover:text-foreground"
+                  className={`relative shrink-0 cursor-pointer pb-3.5 text-[15px] leading-snug font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#c2410c] sm:pb-4 ${
+                    active ? "text-[#0d0d0c]" : "text-[#5f5d57] hover:text-[#0d0d0c]"
                   }`}
                 >
                   {cat.label}
+                  {active ? (
+                    <motion.span
+                      layoutId={tabUnderlineId}
+                      transition={
+                        reducedMotion
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 420, damping: 36 }
+                      }
+                      className="absolute inset-x-0 bottom-[-1px] h-[2px] bg-[#ff7d42]"
+                    />
+                  ) : null}
                 </button>
               );
             })}
           </div>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((item) => (
-              <article
-                key={item.id}
-                className="flex flex-col justify-between rounded-[20px] border border-white/[0.08] bg-gradient-to-b from-[#17181c] to-[#121316] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-colors duration-200 hover:border-white/20"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="flex size-10 items-center justify-center rounded-xl border border-white/[0.09] bg-[#101114] text-foreground">
-                      <BrandMark id={item.id} className="size-5" />
-                    </span>
-                    <span className="rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
-                      {item.role}
-                    </span>
-                  </div>
+          <ul className="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+            {filtered.map((item) => {
+              const highlighted = item.id === "cloudflare" || item.id === "github";
+              return (
+                <li key={item.id} className="flex">
+                  <button
+                    type="button"
+                    onClick={() => open(`integration-${item.id}`)}
+                    className="group relative flex min-h-[228px] flex-1 cursor-pointer flex-col items-start overflow-hidden rounded-[16px] border border-[#e3e0d9] bg-white p-5 text-left transition-[border-color,background-color,box-shadow] duration-200 hover:border-[#0d0d0c] hover:bg-[#fcfcfa] hover:shadow-[0_14px_34px_-20px_rgba(13,13,12,0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2410c] sm:min-h-[268px] sm:p-6"
+                  >
+                    <div className="flex w-full items-start justify-between gap-3">
+                      <span className="flex size-11 shrink-0 items-center justify-center rounded-[10px] border border-[#e4e2dc] bg-[#f4f3ef] text-[#111110] transition-colors duration-200 group-hover:border-[#cfccc4] group-hover:bg-[#eceae4]">
+                        <BrandMark id={item.id} className="size-5" />
+                      </span>
+                      <span
+                        className={`inline-flex h-7 items-center rounded-[6px] px-2.5 text-xs font-medium ${
+                          highlighted
+                            ? "bg-[#ff7d42]/14 text-[#b33d0c]"
+                            : "bg-[#f1f0ec] text-[#4f4d48]"
+                        }`}
+                      >
+                        {item.role}
+                      </span>
+                    </div>
 
-                  <h3 className="mt-4 text-[17px] font-medium text-foreground">
-                    {item.name}
-                  </h3>
-                  <p className="mt-2 text-[14px] leading-relaxed text-pretty text-muted-foreground">
-                    {item.signals}
-                  </p>
-                </div>
+                    <h3 className="mt-5 text-[clamp(1.375rem,2vw,1.65rem)] leading-[1.12] font-normal tracking-[-0.03em] text-[#0d0d0c] sm:mt-7">
+                      {item.name}
+                    </h3>
+                    <p className="mt-1.5 text-[13px] leading-snug text-[#615f59]">
+                      {item.method}
+                    </p>
 
-                <div className="mt-5 flex items-center justify-between border-t border-white/[0.06] pt-3.5 font-mono text-xs">
-                  <span className="text-muted-foreground">{item.method}</span>
-                  <span className="inline-flex items-center gap-1 text-status-ok">
-                    <Check className="size-3" strokeWidth={2.2} aria-hidden="true" />
-                    Zero migration
-                  </span>
-                </div>
-              </article>
-            ))}
-          </div>
+                    <p className="mt-3.5 text-[14px] leading-[1.55] text-pretty text-[#3f3e3a] sm:mt-4">
+                      {item.signals}
+                    </p>
+
+                    <div className="mt-auto flex w-full items-center justify-between pt-5 sm:pt-6">
+                      <span className="flex size-9 items-center justify-center rounded-full border border-[#d5d2ca] text-[#0d0d0c] transition-[background-color,color,border-color] duration-200 group-hover:border-[#0d0d0c] group-hover:bg-[#0d0d0c] group-hover:text-white">
+                        <ArrowUpRight className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#52504a]">
+                        <Check className="size-3.5 text-[#0f7b52]" strokeWidth={2.2} aria-hidden="true" />
+                        Zero migration
+                      </span>
+                    </div>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
 
-      {/* Least-privilege access matrix */}
-      <section aria-labelledby="access-title" className="py-14 sm:py-20 lg:py-24">
+      {/* 4. DARK — Two ways your stack connects */}
+      <section aria-labelledby="ways-title" className="bg-[#0d0d0e] py-16 text-foreground sm:py-24 lg:py-28">
         <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <Reveal>
-              <h2
-                id="access-title"
-                className="max-w-[540px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
-              >
-                Least-privilege access across every connection
-              </h2>
-            </Reveal>
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
+            <h2
+              id="ways-title"
+              className="max-w-[540px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
+            >
+              <BurnHeading text="Two ways your stack connects" />
+            </h2>
             <Reveal delay={0.05}>
               <p className="max-w-[400px] text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
-                Every read and write is declared up front and logged to your immutable audit
-                stream.
+                Connect directly with native provider APIs, or use scoped MCP for GitHub
+                and coding agents—without hosting Stepfield inside your cloud account.
               </p>
             </Reveal>
           </div>
 
-          <div className="mt-10 overflow-hidden rounded-[22px] border border-border bg-muted">
-            <div className="hidden grid-cols-[minmax(0,1.2fr)_minmax(0,1.3fr)_minmax(0,1.3fr)] gap-4 border-b border-border bg-card/70 px-6 py-3.5 font-mono text-xs text-muted-foreground lg:grid">
-              <span>Layer</span>
-              <span>Stepfield reads</span>
-              <span>Stepfield writes</span>
-            </div>
-            <div className="divide-y divide-border">
-              {ACCESS_MATRIX.map((row) => (
+          <ol className="mt-9 grid gap-4 sm:mt-11 lg:grid-cols-2 lg:gap-5">
+            <Reveal>
+              <li className="flex h-full flex-col overflow-hidden rounded-[18px] border border-white/[0.09] bg-[#131417]">
                 <div
-                  key={row.layer}
-                  className="grid gap-3 px-6 py-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.3fr)_minmax(0,1.3fr)] lg:items-center lg:gap-4"
+                  aria-hidden="true"
+                  className="sf-board-dots relative flex h-[240px] items-center justify-center overflow-hidden border-b border-white/[0.07] sm:h-[300px]"
                 >
-                  <p className="text-sm font-medium text-foreground">{row.layer}</p>
-                  <p className="text-[14px] leading-relaxed text-muted-foreground">
-                    <span className="mr-1.5 font-mono text-xs text-foreground/70 lg:hidden">
-                      Reads:
+                  <OrganicMist palette="obsidian" metallic grain={0.04} seed={2.8} />
+
+                  <svg
+                    viewBox="0 0 400 260"
+                    fill="none"
+                    preserveAspectRatio="none"
+                    className="pointer-events-none absolute inset-0 z-10 size-full"
+                  >
+                    {NATIVE_RING_MARKS.map((m) => (
+                      <line
+                        key={m.id}
+                        x1="200"
+                        y1="130"
+                        x2={(parseFloat(m.x) / 100) * 400}
+                        y2={(parseFloat(m.y) / 100) * 260}
+                        stroke="rgba(255,255,255,0.14)"
+                        strokeWidth="1"
+                        strokeDasharray="3 4"
+                      />
+                    ))}
+                  </svg>
+
+                  {NATIVE_RING_MARKS.map((m) => (
+                    <span
+                      key={m.id}
+                      style={{ left: m.x, top: m.y }}
+                      className="absolute z-10 flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-xl border border-white/[0.12] bg-[#15171c]/95 text-foreground/90 shadow-[0_12px_24px_-10px_rgba(0,0,0,0.85)] backdrop-blur-sm sm:size-11"
+                    >
+                      <BrandMark id={m.id} className="size-4 sm:size-4.5" />
+                    </span>
+                  ))}
+
+                  <span className="relative z-20 flex size-15 items-center justify-center rounded-2xl border border-white/25 bg-[#101114] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_0_0_6px_rgba(255,125,66,0.08),0_20px_40px_-14px_rgba(0,0,0,0.95)] sm:size-18">
+                    <StepfieldMark size={24} />
+                  </span>
+                </div>
+
+                <div className="flex flex-1 flex-col p-6 sm:p-9">
+                  <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                    <Plug className="size-3.5 text-accent" strokeWidth={1.7} aria-hidden="true" />
+                    <span>OAuth, webhooks &amp; scoped tokens</span>
+                  </div>
+                  <h3 className="mt-3 text-[24px] leading-[1.12] font-normal tracking-[-0.03em] text-foreground sm:text-[30px]">
+                    Native integrations
+                  </h3>
+                  <p className="mt-2.5 max-w-[44ch] text-[15px] leading-[1.58] text-pretty text-foreground/65 sm:mt-3">
+                    Built into Stepfield: authorize Vercel, Render, Railway, Fly.io,
+                    Netlify, Cloudflare DNS, Supabase, Neon, Upstash, Inngest,
+                    Trigger.dev, and your analytics tools once—with zero migration.
+                  </p>
+                </div>
+              </li>
+            </Reveal>
+
+            <Reveal delay={0.06}>
+              <li className="flex h-full flex-col overflow-hidden rounded-[18px] border border-white/[0.09] bg-[#131417]">
+                <div
+                  aria-hidden="true"
+                  className="sf-board-dots relative flex h-[240px] flex-col items-center justify-center overflow-hidden border-b border-white/[0.07] px-4 sm:h-[300px] sm:px-8"
+                >
+                  <OrganicMist palette="titanium" metallic grain={0.05} seed={3.7} />
+
+                  <div className="relative z-10 w-full max-w-[380px] rounded-2xl border border-white/[0.14] bg-[#0e1014]/92 p-3.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-md sm:p-4">
+                    <div className="flex items-center justify-between border-b border-white/[0.08] pb-2.5 sm:pb-3">
+                      <span className="inline-flex items-center gap-2 text-xs font-medium text-foreground">
+                        <Bot className="size-3.5 text-accent" strokeWidth={1.75} />
+                        mcp.stepfield.dev
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-2.5 py-0.5 font-mono text-xs text-foreground/85">
+                        <span className="size-1.5 rounded-full bg-accent" />
+                        Gated
+                      </span>
+                    </div>
+
+                    <div className="mt-2.5 grid grid-cols-2 gap-2 sm:mt-3">
+                      {MCP_NODES.map((node) => (
+                        <div
+                          key={node.id}
+                          className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-[#15171d] px-2.5 py-2 sm:gap-2.5 sm:px-3 sm:py-2.5"
+                        >
+                          <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/[0.1] bg-[#0d0e11] text-foreground">
+                            <BrandMark id={node.id} className="size-3.5" />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-medium text-foreground">
+                              {node.label}
+                            </p>
+                            <p className="truncate text-xs text-muted-foreground">
+                              {node.meta}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-1 flex-col p-6 sm:p-9">
+                  <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                    <Bot className="size-3.5 text-accent" strokeWidth={1.7} aria-hidden="true" />
+                    <span>Model Context Protocol</span>
+                  </div>
+                  <h3 className="mt-3 text-[24px] leading-[1.12] font-normal tracking-[-0.03em] text-foreground sm:text-[30px]">
+                    Every other tool through MCP
+                  </h3>
+                  <p className="mt-2.5 max-w-[44ch] text-[15px] leading-[1.58] text-pretty text-foreground/65 sm:mt-3">
+                    Connect GitHub MCP tools, Claude Code, Codex, Cursor, or internal
+                    services over one policy-scoped endpoint. Agents inspect live logs and
+                    draft dry-run diffs while every production write waits for your
+                    approval.
+                  </p>
+                </div>
+              </li>
+            </Reveal>
+          </ol>
+        </div>
+      </section>
+
+      {/* 5. LIGHT — Least-privilege access (open light hairlines + dark cobalt-steel metallic stage) */}
+      <section
+        aria-labelledby="access-title"
+        className="sf-light-band bg-[#f6f5f2] py-16 text-[#0d0d0c] sm:py-24 lg:py-28"
+      >
+        <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
+            <h2
+              id="access-title"
+              className="max-w-[560px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance text-[#0d0d0c]"
+            >
+              <BurnHeading text="Least-privilege access across every connection" />
+            </h2>
+            <Reveal delay={0.05}>
+              <p className="max-w-[400px] text-[15px] leading-[1.6] text-pretty text-[#55534e] sm:text-[17px]">
+                These guardrails apply equally to native providers, Cloudflare DNS, GitHub
+                MCP tools, and coding agents.
+              </p>
+            </Reveal>
+          </div>
+
+          <div
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            className="mt-9 grid gap-8 sm:mt-12 lg:grid-cols-[minmax(0,1.22fr)_minmax(0,1fr)] lg:items-stretch lg:gap-12"
+          >
+            <ol className="order-2 border-b border-[#dad7cf] lg:order-1">
+              {ACCESS_PRINCIPLES.map((item, idx) => {
+                const active = idx === activePrinciple;
+                const Icon = item.icon;
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => setActivePrinciple(idx)}
+                      aria-pressed={active}
+                      className={`relative grid w-full cursor-pointer grid-cols-[20px_minmax(0,1fr)] gap-x-3.5 gap-y-1 border-t border-[#dad7cf] py-4.5 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#c2410c] sm:grid-cols-[22px_minmax(0,0.9fr)_minmax(0,1.25fr)] sm:gap-x-5 sm:py-5 ${
+                        active ? "text-[#0d0d0c]" : "text-[#63615b] hover:text-[#0d0d0c]"
+                      }`}
+                    >
+                      {active ? (
+                        <motion.span
+                          key={`${item.id}-${paused ? "p" : "r"}`}
+                          aria-hidden="true"
+                          initial={{ scaleX: reducedMotion || paused ? 1 : 0 }}
+                          animate={{ scaleX: 1 }}
+                          transition={
+                            reducedMotion || paused
+                              ? { duration: 0 }
+                              : { duration: CYCLE_MS / 1000, ease: "linear" }
+                          }
+                          className="absolute inset-x-0 top-[-1px] h-[2px] origin-left bg-[#ff7d42]"
+                        />
+                      ) : null}
+
+                      <Icon
+                        className={`mt-0.5 size-4.5 transition-colors ${
+                          active ? "text-[#c2410c]" : "text-[#716e67]"
+                        }`}
+                        strokeWidth={1.6}
+                        aria-hidden="true"
+                      />
+                      <span className="text-[16px] leading-[1.28] font-medium tracking-[-0.02em] sm:text-[17px]">
+                        {item.title}
+                      </span>
+                      <span
+                        className={`col-start-2 text-[14px] leading-[1.5] sm:col-start-3 ${
+                          active ? "text-[#3f3e3a]" : "text-[#63615b]"
+                        }`}
+                      >
+                        {item.summary}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+
+            {/* Full-height dark brushed cobalt-steel panel contrasting against alabaster */}
+            <div className="relative isolate order-1 flex min-h-[380px] flex-col justify-center overflow-hidden rounded-[20px] border border-[#0d0d0c]/15 p-5 shadow-[0_24px_55px_-28px_rgba(13,13,12,0.5)] sm:min-h-[420px] sm:p-7 lg:order-2 lg:h-full lg:p-8">
+              <OrganicMist palette="cobalt-steel" metallic grain={0.06} seed={5.2} />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-8 top-0 z-10 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent"
+              />
+
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={principle.id}
+                  initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="relative z-10 flex h-full flex-col justify-between rounded-2xl border border-white/[0.14] bg-[#0b0e14]/94 p-5 shadow-[0_24px_50px_-20px_rgba(0,0,0,0.95)] backdrop-blur-md sm:p-6 lg:p-7"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+                      <span className="inline-flex min-w-0 items-center gap-2.5 text-[15px] font-medium text-white sm:text-[16px]">
+                        <PrincipleIcon
+                          className="size-4.5 shrink-0 text-[#ff7d42]"
+                          strokeWidth={1.7}
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">{principle.title}</span>
+                      </span>
+                      <span className="shrink-0 rounded-full bg-white/[0.08] px-2.5 py-1 font-mono text-xs text-white/90">
+                        {principle.badge}
+                      </span>
+                    </div>
+
+                    <div className="mt-4 flex items-center justify-between gap-2 text-xs text-[#a4a29c]">
+                      <span>{principle.target}</span>
+                      <span className="font-mono tabular-nums text-white/75">
+                        0{activePrinciple + 1} / 0{ACCESS_PRINCIPLES.length}
+                      </span>
+                    </div>
+
+                    <ul className="mt-4 divide-y divide-white/[0.08]">
+                      {principle.rows.map((row) => (
+                        <li
+                          key={row.label}
+                          className="flex items-center justify-between gap-3 py-3.5 text-[13px] sm:py-4 sm:text-[14px]"
+                        >
+                          <span className="min-w-0 truncate text-white/88">{row.label}</span>
+                          <span
+                            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-xs ${
+                              row.active
+                                ? "bg-status-ok/15 text-status-ok"
+                                : "bg-white/[0.07] text-white/65"
+                            }`}
+                          >
+                            <span
+                              className={`size-1.5 rounded-full ${
+                                row.active ? "bg-status-ok" : "bg-white/40"
+                              }`}
+                            />
+                            {row.state}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <p className="mt-5 border-t border-white/[0.08] pt-4 text-[13px] leading-relaxed text-white/72">
+                    {principle.footer}
+                  </p>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. DARK — Borderless editorial run matrix */}
+      <section aria-labelledby="matrix-title" className="bg-[#0d0d0e] py-16 text-foreground sm:py-24 lg:py-28">
+        <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
+            <h2
+              id="matrix-title"
+              className="max-w-[540px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
+            >
+              <BurnHeading text="What each integration does in a run" />
+            </h2>
+            <Reveal delay={0.05}>
+              <p className="max-w-[400px] text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
+                Every trigger, read, and write declared before you connect—and recorded on
+                every run.
+              </p>
+            </Reveal>
+          </div>
+
+          <div
+            role="table"
+            aria-labelledby="matrix-title"
+            className="mt-10 border-t border-white/25 sm:mt-12 lg:border-t-0"
+          >
+            <div
+              role="row"
+              className="hidden grid-cols-[minmax(0,1.6fr)_minmax(0,2.6fr)_minmax(0,2.6fr)_minmax(0,2.8fr)] gap-8 border-b border-white/25 pb-3.5 text-xs font-medium text-muted-foreground lg:grid"
+            >
+              <span role="columnheader">Tool</span>
+              <span role="columnheader">Starts runs</span>
+              <span role="columnheader">Stepfield reads</span>
+              <span role="columnheader" className="text-foreground">
+                Stepfield writes
+              </span>
+            </div>
+
+            <div role="rowgroup">
+              {RUN_MATRIX.map((row) => (
+                <div
+                  key={row.id}
+                  role="row"
+                  className="grid gap-3 border-b border-white/[0.1] py-6 text-[15px] leading-[1.55] lg:grid-cols-[minmax(0,1.6fr)_minmax(0,2.6fr)_minmax(0,2.6fr)_minmax(0,2.8fr)] lg:items-start lg:gap-8 lg:py-7"
+                >
+                  <div
+                    role="rowheader"
+                    className="flex items-center gap-2.5 font-medium text-foreground"
+                  >
+                    <span className="inline-flex shrink-0 items-center gap-1.5 text-foreground/90">
+                      {row.marks.map((id) => (
+                        <BrandMark key={id} id={id} className="size-4.5" />
+                      ))}
+                    </span>
+                    <span>{row.label}</span>
+                  </div>
+
+                  <p role="cell" className="text-foreground/65">
+                    <span className="mb-1 block text-xs font-medium text-muted-foreground lg:hidden">
+                      Starts runs
+                    </span>
+                    {row.triggers}
+                  </p>
+                  <p role="cell" className="text-foreground/65">
+                    <span className="mb-1 block text-xs font-medium text-muted-foreground lg:hidden">
+                      Stepfield reads
                     </span>
                     {row.reads}
                   </p>
-                  <p className="text-[14px] leading-relaxed text-foreground/90">
-                    <span className="mr-1.5 font-mono text-xs text-accent-ink lg:hidden">
-                      Writes:
+                  <p role="cell" className="text-foreground">
+                    <span className="mb-1 block text-xs font-medium text-accent-ink lg:hidden">
+                      Stepfield writes
                     </span>
                     {row.writes}
                   </p>
                 </div>
               ))}
             </div>
-            <div className="flex items-center gap-2 border-t border-border bg-background/60 px-6 py-3.5 text-xs text-muted-foreground">
-              <Lock className="size-3.5 text-accent" aria-hidden="true" />
-              <span>
-                Need a custom internal service? Connect any MCP-compatible server alongside
-                your cloud stack.
-              </span>
-            </div>
+          </div>
+
+          <p className="mt-6 flex items-center gap-2 text-[14px] text-muted-foreground">
+            <Lock className="size-4 shrink-0 text-accent" strokeWidth={1.6} aria-hidden="true" />
+            <span>Every read and write is logged in the run&apos;s audit trail.</span>
+          </p>
+        </div>
+      </section>
+
+      {/* 7. LIGHT — Integrations FAQ (crisp white accordions on warm alabaster) */}
+      <section
+        aria-labelledby="int-faq-title"
+        className="sf-light-band bg-[#f6f5f2] py-16 text-[#0d0d0c] sm:py-24 lg:py-28"
+      >
+        <div className="mx-auto grid w-full max-w-[1200px] gap-8 px-5 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:px-10">
+          <div>
+            <h2
+              id="int-faq-title"
+              className="text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance text-[#0d0d0c]"
+            >
+              <BurnHeading text="Questions about integrations" />
+            </h2>
+            <Reveal delay={0.05}>
+              <p className="mt-4 max-w-[420px] text-[15px] leading-[1.6] text-pretty text-[#55534e] sm:text-[17px]">
+                Need a connector prioritized for your deployment host, database, or
+                analytics tool? Tell us what you run when you join early access.
+              </p>
+            </Reveal>
+          </div>
+
+          <div className="flex flex-col gap-3">
+            {INTEGRATION_FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              const panelId = `${faqBaseId}-int-faq-${idx}`;
+              const btnId = `${faqBaseId}-int-btn-${idx}`;
+              return (
+                <div
+                  key={item.q}
+                  className="overflow-hidden rounded-[20px] border border-[#e3e0d9] bg-white transition-colors duration-200 hover:border-[#0d0d0c]/30"
+                >
+                  <h3>
+                    <button
+                      id={btnId}
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4.5 text-left text-[15px] leading-snug font-medium text-[#0d0d0c] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#c2410c] sm:px-6 sm:py-5 sm:text-[16px]"
+                    >
+                      <span>{item.q}</span>
+                      <Plus
+                        className={`size-5 shrink-0 text-[#5f5d57] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          isOpen ? "rotate-45 text-[#c2410c]" : ""
+                        }`}
+                        strokeWidth={1.6}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </h3>
+
+                  <AnimatePresence initial={false}>
+                    {isOpen ? (
+                      <motion.div
+                        id={panelId}
+                        role="region"
+                        aria-labelledby={btnId}
+                        initial={reducedMotion ? false : { height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={reducedMotion ? undefined : { height: 0, opacity: 0 }}
+                        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <p className="px-5 pb-5 text-[15px] leading-[1.6] text-pretty text-[#4e4c47] sm:px-6 sm:pb-6">
+                          {item.a}
+                        </p>
+                      </motion.div>
+                    ) : null}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
+      {/* 8. DARK — Closing CTA + dark SiteFooter */}
       <ClosingCtaSection />
     </>
   );

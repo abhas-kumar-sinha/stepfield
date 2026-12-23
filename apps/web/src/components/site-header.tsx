@@ -7,13 +7,17 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowDownRight,
   ArrowRight,
+  BookOpen,
   Bot,
   ChevronDown,
+  FileText,
+  Mail,
   Radio,
   ShieldCheck,
   Workflow,
 } from "lucide-react";
 import { StepfieldMark } from "@stepfield/ui/logo";
+import { BLOG_POSTS } from "@/lib/blog";
 import { PlatformNavCard } from "./platform-nav-card";
 import { BrandMark, type BrandMarkId } from "./provider-marks";
 import { useWaitlist } from "./waitlist-provider";
@@ -50,18 +54,47 @@ const FEATURED_INTEGRATIONS: {
   name: string;
   tint: string;
 }[] = [
-  { id: "github", name: "GitHub", tint: "#f6f5f2" },
+  { id: "github", name: "GitHub MCP", tint: "#f6f5f2" },
   { id: "vercel", name: "Vercel", tint: "#f6f5f2" },
+  { id: "render", name: "Render", tint: "#e5e7eb" },
   { id: "railway", name: "Railway", tint: "#d8dce3" },
   { id: "supabase", name: "Supabase", tint: "#3ecf8e" },
-  { id: "cloudflare", name: "Cloudflare", tint: "#f38020" },
-  { id: "aws", name: "AWS", tint: "#ff9900" },
+  { id: "inngest", name: "Inngest", tint: "#f6f5f2" },
 ];
+
+const RESOURCES_MENU_ITEMS = [
+  {
+    href: "/blog",
+    label: "Blog",
+    desc: "Architecture & MCP notes.",
+    icon: BookOpen,
+  },
+  {
+    href: "/contact",
+    label: "Contact",
+    desc: "Early access & questions.",
+    icon: Mail,
+  },
+  {
+    href: "/privacy",
+    label: "Privacy Policy",
+    desc: "Data handling & DNS scope.",
+    icon: ShieldCheck,
+  },
+  {
+    href: "/terms",
+    label: "Terms of Service",
+    desc: "Early-access usage terms.",
+    icon: FileText,
+  },
+] as const;
 
 const DIRECT_LINKS = [
   { href: "/pricing", label: "Pricing" },
   { href: "/#faq", label: "FAQ" },
 ] as const;
+
+type OpenMenu = "platform" | "resources" | null;
 
 export function SiteHeader() {
   const { open } = useWaitlist();
@@ -70,7 +103,8 @@ export function SiteHeader() {
   const [docked, setDocked] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobilePlatformOpen, setMobilePlatformOpen] = useState(true);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [mobileResourcesOpen, setMobileResourcesOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const closeTimerRef = useRef<number | null>(null);
   const navRootRef = useRef<HTMLDivElement>(null);
 
@@ -90,7 +124,7 @@ export function SiteHeader() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setMenuOpen(false);
-        setDropdownOpen(false);
+        setOpenMenu(null);
       }
     };
     const onPointerDown = (e: MouseEvent) => {
@@ -98,14 +132,14 @@ export function SiteHeader() {
         navRootRef.current &&
         !navRootRef.current.contains(e.target as Node)
       ) {
-        setDropdownOpen(false);
+        setOpenMenu(null);
       }
     };
     const onResize = () => {
       if (window.innerWidth >= 768) {
         setMenuOpen(false);
       } else {
-        setDropdownOpen(false);
+        setOpenMenu(null);
       }
     };
 
@@ -136,25 +170,25 @@ export function SiteHeader() {
     };
   }, []);
 
-  const openDropdown = () => {
+  const openDesktopMenu = (menu: Exclude<OpenMenu, null>) => {
     if (closeTimerRef.current !== null) {
       window.clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
-    setDropdownOpen(true);
+    setOpenMenu(menu);
   };
 
-  const scheduleCloseDropdown = () => {
+  const scheduleCloseMenu = () => {
     if (closeTimerRef.current !== null) {
       window.clearTimeout(closeTimerRef.current);
     }
     closeTimerRef.current = window.setTimeout(() => {
-      setDropdownOpen(false);
+      setOpenMenu(null);
     }, 160);
   };
 
   const closeAll = () => {
-    setDropdownOpen(false);
+    setOpenMenu(null);
     setMenuOpen(false);
   };
 
@@ -162,6 +196,12 @@ export function SiteHeader() {
     pathname === "/platform" ||
     pathname === "/mcp" ||
     pathname === "/integrations";
+
+  const isResourcesRoute =
+    pathname === "/blog" ||
+    pathname === "/contact" ||
+    pathname === "/privacy" ||
+    pathname === "/terms";
 
   return (
     <header
@@ -248,18 +288,22 @@ export function SiteHeader() {
               Stepfield
             </Link>
 
-            <ul className="ml-7 hidden h-9 items-center gap-1 md:flex lg:ml-10">
+            <ul className="ml-5 hidden h-9 items-center gap-0.5 md:flex lg:ml-9 lg:gap-1">
               <li
-                onMouseEnter={openDropdown}
-                onMouseLeave={scheduleCloseDropdown}
+                onMouseEnter={() => openDesktopMenu("platform")}
+                onMouseLeave={scheduleCloseMenu}
               >
                 <button
                   type="button"
-                  aria-expanded={dropdownOpen}
+                  aria-expanded={openMenu === "platform"}
                   aria-controls="stepfield-platform-menu"
-                  onClick={() => setDropdownOpen((v) => !v)}
-                  className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-4 text-sm leading-none font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                    dropdownOpen || isPlatformRoute
+                  onClick={() =>
+                    setOpenMenu((cur) =>
+                      cur === "platform" ? null : "platform"
+                    )
+                  }
+                  className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-sm leading-none font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:px-4 ${
+                    openMenu === "platform" || isPlatformRoute
                       ? "bg-white/[0.14] text-white"
                       : "text-white/75 hover:bg-white/[0.12] hover:text-white"
                   }`}
@@ -267,7 +311,37 @@ export function SiteHeader() {
                   <span>Platform</span>
                   <ChevronDown
                     className={`size-3.5 transition-transform duration-200 ${
-                      dropdownOpen ? "rotate-180" : ""
+                      openMenu === "platform" ? "rotate-180" : ""
+                    }`}
+                    strokeWidth={1.7}
+                    aria-hidden="true"
+                  />
+                </button>
+              </li>
+
+              <li
+                onMouseEnter={() => openDesktopMenu("resources")}
+                onMouseLeave={scheduleCloseMenu}
+              >
+                <button
+                  type="button"
+                  aria-expanded={openMenu === "resources"}
+                  aria-controls="stepfield-resources-menu"
+                  onClick={() =>
+                    setOpenMenu((cur) =>
+                      cur === "resources" ? null : "resources"
+                    )
+                  }
+                  className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-sm leading-none font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:px-4 ${
+                    openMenu === "resources" || isResourcesRoute
+                      ? "bg-white/[0.14] text-white"
+                      : "text-white/75 hover:bg-white/[0.12] hover:text-white"
+                  }`}
+                >
+                  <span>Resources</span>
+                  <ChevronDown
+                    className={`size-3.5 transition-transform duration-200 ${
+                      openMenu === "resources" ? "rotate-180" : ""
                     }`}
                     strokeWidth={1.7}
                     aria-hidden="true"
@@ -284,7 +358,7 @@ export function SiteHeader() {
                       href={item.href}
                       onClick={closeAll}
                       aria-current={isActive ? "page" : undefined}
-                      className={`flex h-9 items-center rounded-full px-4 text-sm leading-none font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                      className={`flex h-9 items-center rounded-full px-3.5 text-sm leading-none font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:px-4 ${
                         isActive
                           ? "bg-white/[0.14] text-white"
                           : "text-white/75 hover:bg-white/[0.12] hover:text-white"
@@ -297,7 +371,7 @@ export function SiteHeader() {
               })}
             </ul>
 
-            <div className="ml-auto flex shrink-0 items-center gap-1.5 md:ml-8 lg:ml-10">
+            <div className="ml-auto flex shrink-0 items-center gap-1.5 md:ml-5 lg:ml-9">
               {/* Split pill CTA — hidden on mobile while menu is expanded so it moves to the bottom */}
               <button
                 type="button"
@@ -464,6 +538,73 @@ export function SiteHeader() {
                     </Link>
                   </li>
 
+                  <li className="border-b border-white/[0.09]">
+                    <button
+                      type="button"
+                      aria-expanded={mobileResourcesOpen}
+                      onClick={() => setMobileResourcesOpen((v) => !v)}
+                      className="flex min-h-[60px] w-full cursor-pointer items-center justify-between py-4 text-left text-[20px] font-medium tracking-[-0.02em] text-white/90 transition-colors hover:text-white"
+                    >
+                      <span>Resources</span>
+                      <ChevronDown
+                        className={`size-5 text-white/60 transition-transform duration-200 ${
+                          mobileResourcesOpen ? "rotate-180" : ""
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    <AnimatePresence initial={false}>
+                      {mobileResourcesOpen ? (
+                        <motion.ul
+                          initial={
+                            reducedMotion ? false : { height: 0, opacity: 0 }
+                          }
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={
+                            reducedMotion
+                              ? { opacity: 0 }
+                              : { height: 0, opacity: 0 }
+                          }
+                          transition={{
+                            duration: 0.22,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          className="overflow-hidden pb-3"
+                        >
+                          {RESOURCES_MENU_ITEMS.map((item) => {
+                            const Icon = item.icon;
+                            return (
+                              <li key={item.href}>
+                                <Link
+                                  href={item.href}
+                                  onClick={closeAll}
+                                  className="flex items-center gap-3.5 rounded-xl px-2 py-3 text-left transition-colors hover:bg-[#24262d] active:bg-[#2a2d35]"
+                                >
+                                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.05] text-white/90">
+                                    <Icon
+                                      className="size-4.5"
+                                      strokeWidth={1.65}
+                                      aria-hidden="true"
+                                    />
+                                  </span>
+                                  <span className="min-w-0">
+                                    <span className="block text-[16px] leading-snug font-medium text-white">
+                                      {item.label}
+                                    </span>
+                                    <span className="mt-0.5 block text-[13px] leading-snug text-white/60">
+                                      {item.desc}
+                                    </span>
+                                  </span>
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </motion.ul>
+                      ) : null}
+                    </AnimatePresence>
+                  </li>
+
                   {DIRECT_LINKS.map((item) => (
                     <li
                       key={item.href}
@@ -510,13 +651,14 @@ export function SiteHeader() {
           </AnimatePresence>
         </div>
 
-        {/* Desktop 3-Column Mega Menu — absolutely anchored so pill & fillets never shift */}
+        {/* Desktop Mega Menus — absolutely anchored so pill & fillets never shift */}
         <AnimatePresence>
-          {dropdownOpen ? (
+          {openMenu === "platform" ? (
             <motion.div
+              key="platform-menu"
               id="stepfield-platform-menu"
-              onMouseEnter={openDropdown}
-              onMouseLeave={scheduleCloseDropdown}
+              onMouseEnter={() => openDesktopMenu("platform")}
+              onMouseLeave={scheduleCloseMenu}
               initial={
                 reducedMotion ? false : { opacity: 0, y: -8, scale: 0.985 }
               }
@@ -527,10 +669,10 @@ export function SiteHeader() {
                   : { opacity: 0, y: -6, scale: 0.985 }
               }
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute top-full left-1/2 hidden w-[min(736px,calc(100vw-32px))] -translate-x-1/2 pt-2.5 md:block lg:w-[min(980px,calc(100vw-32px))]"
+              className="absolute top-full left-1/2 hidden w-[min(776px,calc(100vw-32px))] -translate-x-1/2 pt-2.5 md:block lg:w-[min(1020px,calc(100vw-32px))]"
             >
               <div className="rounded-[22px] border border-white/[0.12] bg-[#111214] p-4 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_32px_84px_-18px_rgba(0,0,0,0.94)] lg:p-4.5">
-                <div className="grid gap-4 md:grid-cols-[minmax(0,1.08fr)_1px_minmax(0,0.95fr)] lg:grid-cols-[minmax(0,1fr)_1px_minmax(0,0.9fr)_360px] lg:gap-5">
+                <div className="grid gap-4 md:grid-cols-[minmax(0,1.02fr)_1px_minmax(0,1.08fr)] lg:grid-cols-[minmax(0,0.98fr)_1px_minmax(0,1.05fr)_360px] lg:gap-5">
                   {/* Column 1: Tighter Platform surfaces */}
                   <div className="flex flex-col">
                     <p className="px-2 pb-1.5 text-xs font-medium text-muted-foreground">
@@ -590,7 +732,7 @@ export function SiteHeader() {
                       Integrations
                     </p>
 
-                    <ul className="grid grid-cols-2 gap-x-1.5 gap-y-0.5">
+                    <ul className="grid grid-cols-2 gap-x-6 gap-y-0.5">
                       {FEATURED_INTEGRATIONS.map((item) => (
                         <li key={item.id}>
                           <Link
@@ -610,7 +752,7 @@ export function SiteHeader() {
                       ))}
                     </ul>
 
-                    <div className="mt-auto border-t border-white/[0.08] pt-2.5">
+                    <div className="mt-auto pt-3">
                       <Link
                         href="/integrations"
                         onClick={closeAll}
@@ -635,6 +777,130 @@ export function SiteHeader() {
                 {/* Tablet (md only): compact Platform Overview card below the two columns */}
                 <div className="mt-4 lg:hidden">
                   <PlatformNavCard compact onNavigate={closeAll} />
+                </div>
+              </div>
+            </motion.div>
+          ) : null}
+
+          {openMenu === "resources" ? (
+            <motion.div
+              key="resources-menu"
+              id="stepfield-resources-menu"
+              onMouseEnter={() => openDesktopMenu("resources")}
+              onMouseLeave={scheduleCloseMenu}
+              initial={
+                reducedMotion ? false : { opacity: 0, y: -8, scale: 0.985 }
+              }
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={
+                reducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: -6, scale: 0.985 }
+              }
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute top-full left-1/2 hidden w-[min(680px,calc(100vw-32px))] -translate-x-1/2 pt-2.5 md:block"
+            >
+              <div className="rounded-[22px] border border-white/[0.12] bg-[#111214] p-4 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_32px_84px_-18px_rgba(0,0,0,0.94)] lg:p-4.5">
+                <div className="grid gap-4 md:grid-cols-[minmax(0,0.92fr)_1px_minmax(0,1.08fr)] lg:gap-5">
+                  {/* Column 1: Company & legal links */}
+                  <div className="flex flex-col">
+                    <p className="px-2 pb-1.5 text-xs font-medium text-muted-foreground">
+                      Company &amp; legal
+                    </p>
+                    <ul className="flex flex-col gap-0.5">
+                      {RESOURCES_MENU_ITEMS.map((item) => {
+                        const Icon = item.icon;
+                        const active = pathname === item.href;
+                        return (
+                          <li key={item.href}>
+                            <Link
+                              href={item.href}
+                              onClick={closeAll}
+                              className={`group/item flex cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2 transition-[background-color,border-color,box-shadow] duration-150 hover:border-white/[0.16] hover:bg-[#24262d] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] focus-visible:border-white/[0.18] focus-visible:bg-[#24262d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                                active
+                                  ? "border-white/[0.12] bg-[#1c1e23]"
+                                  : "border-transparent"
+                              }`}
+                            >
+                              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.04] text-foreground/80 transition-[border-color,background-color,color] duration-150 group-hover/item:border-[#ff7d42]/50 group-hover/item:bg-[#2c1b12] group-hover/item:text-[#ffa273]">
+                                <Icon
+                                  className="size-3.5"
+                                  strokeWidth={1.65}
+                                  aria-hidden="true"
+                                />
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block text-[13px] leading-snug font-medium text-foreground transition-colors duration-150 group-hover/item:text-white">
+                                  {item.label}
+                                </span>
+                                <span className="block text-xs leading-snug text-muted-foreground transition-colors duration-150 group-hover/item:text-[#c9c7c0]">
+                                  {item.desc}
+                                </span>
+                              </span>
+                              <ArrowRight
+                                className="size-3.5 shrink-0 -translate-x-1 text-white/80 opacity-0 transition-[opacity,transform] duration-150 group-hover/item:translate-x-0 group-hover/item:opacity-100"
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                              />
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+
+                  {/* Subtle vertical hairline divider */}
+                  <div
+                    aria-hidden="true"
+                    className="hidden h-full w-px bg-white/[0.08] md:block"
+                  />
+
+                  {/* Column 2: From the blog */}
+                  <div className="flex flex-col">
+                    <p className="px-2 pb-1.5 text-xs font-medium text-muted-foreground">
+                      From the blog
+                    </p>
+                    <ul className="flex flex-col gap-0.5">
+                      {BLOG_POSTS.map((post) => (
+                        <li key={post.slug}>
+                          <Link
+                            href={`/blog#${post.slug}`}
+                            onClick={closeAll}
+                            className="group/post flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-transparent px-2.5 py-2 transition-[background-color,border-color,box-shadow] duration-150 hover:border-white/[0.16] hover:bg-[#24262d] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] focus-visible:border-white/[0.18] focus-visible:bg-[#24262d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                          >
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-[13px] leading-snug font-medium text-foreground/90 transition-colors duration-150 group-hover/post:text-white">
+                                {post.title}
+                              </span>
+                              <span className="mt-0.5 block text-xs leading-snug text-muted-foreground transition-colors duration-150 group-hover/post:text-[#c9c7c0]">
+                                {post.category} · {post.readTime}
+                              </span>
+                            </span>
+                            <ArrowRight
+                              className="mt-0.5 size-3.5 shrink-0 -translate-x-1 text-white/80 opacity-0 transition-[opacity,transform] duration-150 group-hover/post:translate-x-0 group-hover/post:opacity-100"
+                              strokeWidth={1.75}
+                              aria-hidden="true"
+                            />
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="mt-auto pt-3">
+                      <Link
+                        href="/blog"
+                        onClick={closeAll}
+                        className="group/all inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-transparent px-2.5 py-1.5 text-[13px] font-medium text-foreground/90 transition-[background-color,border-color,color] duration-150 hover:border-white/[0.16] hover:bg-[#24262d] hover:text-white focus-visible:border-white/[0.18] focus-visible:bg-[#24262d] focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      >
+                        <span>All posts</span>
+                        <ArrowRight
+                          className="size-3.5 transition-transform duration-200 group-hover/all:translate-x-1"
+                          strokeWidth={1.7}
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    </div>
+                  </div>
                 </div>
               </div>
             </motion.div>

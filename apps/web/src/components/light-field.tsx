@@ -178,12 +178,28 @@ interface LightFieldProps {
   className?: string;
   reach?: number;
   seed?: number;
+  tone?: "dark" | "light";
 }
 
-export function LightField({ className = "", reach = 0.66, seed = 0 }: LightFieldProps) {
+const LIGHT_FIELD_VARS = {
+  "--field-base": "#f6f5f2",
+  "--field-warm": "#f4e5d8",
+  "--field-mid": "#f1be97",
+  "--field-deep": "#e88446",
+  "--field-spark": "#edb082",
+  "--field-spark-lit": "#d95218",
+} as React.CSSProperties;
+
+export function LightField({
+  className = "",
+  reach = 0.66,
+  seed = 0,
+  tone = "dark",
+}: LightFieldProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const ceilingRef = useRef<HTMLSpanElement>(null);
   const reducedMotion = Boolean(useReducedMotion());
+  const isLight = tone === "light";
 
   useEffect(() => {
     const container = containerRef.current;
@@ -196,9 +212,9 @@ export function LightField({ className = "", reach = 0.66, seed = 0 }: LightFiel
       floats: {
         uReach: reach,
         uSeed: seed,
-        uGrain: 0.026,
+        uGrain: isLight ? 0.018 : 0.026,
         uCell: 28,
-        uStrength: 1,
+        uStrength: isLight ? 0.65 : 1,
       },
       measures: {
         uCeiling: () => ceiling.offsetHeight,
@@ -210,13 +226,14 @@ export function LightField({ className = "", reach = 0.66, seed = 0 }: LightFiel
       pointer: true,
       reducedMotion,
     });
-  }, [reach, seed, reducedMotion]);
+  }, [reach, seed, reducedMotion, isLight]);
 
   return (
     <>
       <div
         ref={containerRef}
         aria-hidden="true"
+        style={isLight ? LIGHT_FIELD_VARS : undefined}
         className={`sf-field-fallback pointer-events-none absolute inset-0 overflow-hidden ${className}`}
       >
         <span
@@ -226,7 +243,11 @@ export function LightField({ className = "", reach = 0.66, seed = 0 }: LightFiel
       </div>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[length:28px_28px] bg-top bg-[linear-gradient(to_right,var(--color-grid-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-grid-line)_1px,transparent_1px)] [mask-image:linear-gradient(to_top,black_18%,transparent_82%)]"
+        className={`pointer-events-none absolute inset-0 bg-[length:28px_28px] bg-top [mask-image:linear-gradient(to_top,black_18%,transparent_82%)] ${
+          isLight
+            ? "bg-[linear-gradient(to_right,rgba(13,13,12,0.065)_1px,transparent_1px),linear-gradient(to_bottom,rgba(13,13,12,0.065)_1px,transparent_1px)]"
+            : "bg-[linear-gradient(to_right,var(--color-grid-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-grid-line)_1px,transparent_1px)]"
+        }`}
       />
     </>
   );

@@ -25,7 +25,7 @@ const PILLARS = [
   {
     icon: LayoutGrid,
     title: "One live infra board",
-    body: "See every Vercel app, Railway service, Supabase database, and Cloudflare route wired together with zero migration.",
+    body: "See every Vercel, Render, Railway, or Fly.io service, Supabase or Neon database, and Cloudflare DNS record wired together with zero migration.",
   },
   {
     icon: ShieldCheck,
@@ -47,36 +47,37 @@ function ScrubWord({
   progress: MotionValue<number>;
   reduced: boolean;
 }) {
-  // Fast, crisp sequential fill across the upper-middle viewport
-  const start = (index / total) * 0.62;
+  // Smooth continuous reading-pass ramp matching the integrations statement scrub
+  const start = (index / total) * 0.78;
   const end = Math.min(1, start + 0.14);
-  const opacity = useTransform(progress, [start, end], [0.46, 1]);
+  const opacity = useTransform(progress, [start, end], [0.22, 1]);
 
   return (
-    <motion.span style={reduced ? undefined : { opacity }} className="inline-block">
-      {word}&nbsp;
+    <motion.span
+      style={reduced ? undefined : { opacity }}
+      className={reduced ? "inline text-foreground" : "inline"}
+    >
+      {word}{" "}
     </motion.span>
   );
 }
 
 export function StatementSection() {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const reduced = Boolean(useReducedMotion());
   const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start 0.92", "start 0.34"],
+    target: sectionRef,
+    offset: ["start 86%", "end 62%"],
   });
 
   return (
     <section
+      ref={sectionRef}
       aria-label="Stepfield product thesis"
-      className="pb-20 pt-32 sm:pt-36 lg:pt-40"
+      className="pt-28 pb-24 sm:pt-36 sm:pb-32 lg:pt-40 lg:pb-36"
     >
-      <div
-        ref={containerRef}
-        className="mx-auto w-full max-w-300 px-5 sm:px-8 lg:px-10"
-      >
-        <p className="max-w-230 text-[clamp(1.625rem,3vw,2.45rem)] leading-[1.24] font-medium tracking-[-0.03em] text-foreground">
+      <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
+        <p className="max-w-[920px] text-[clamp(1.625rem,3vw,2.45rem)] leading-[1.24] font-medium tracking-[-0.03em] text-pretty text-foreground">
           {WORDS.map((word, idx) => (
             <ScrubWord
               key={`${word}-${idx}`}
@@ -89,7 +90,7 @@ export function StatementSection() {
           ))}
         </p>
 
-        <div className="mt-16 grid gap-8 sm:mt-20 sm:grid-cols-3 sm:gap-10">
+        <div className="mt-20 grid gap-8 sm:mt-24 sm:grid-cols-3 sm:gap-10 lg:mt-28">
           {PILLARS.map((pillar, idx) => {
             const Icon = pillar.icon;
             return (

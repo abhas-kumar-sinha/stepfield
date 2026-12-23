@@ -12,6 +12,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { BrandMark, type BrandMarkId } from "./provider-marks";
+import { BurnHeading } from "./burn-heading";
 import { ClosingCtaSection } from "./closing-cta-section";
 import { LightField } from "./light-field";
 import { OrganicMist } from "./organic-mist";
@@ -108,7 +109,7 @@ const TIERS = [
   {
     num: "01",
     title: "Read-only telemetry",
-    body: "Agents inspect live logs, release graphs, and cloud spend freely without holding raw AWS, Railway, or Postgres credentials.",
+    body: "Agents inspect live logs, release graphs, and spend freely without holding raw Vercel, Render, Railway, or Postgres credentials.",
   },
   {
     num: "02",
@@ -146,9 +147,13 @@ export function McpView() {
           <div className="relative mx-auto flex max-w-[820px] flex-col items-center px-5 pt-32 pb-20 text-center sm:pt-40 sm:pb-24 lg:pt-44 lg:pb-28">
             <h1
               id="mcp-hero-title"
-              className="animate-appear text-[clamp(2.4rem,5vw,4rem)] leading-[1.04] font-medium tracking-[-0.038em] text-balance text-foreground [animation-delay:80ms]"
+              className="text-[clamp(2.4rem,5vw,4rem)] leading-[1.04] font-medium tracking-[-0.038em] text-balance text-foreground"
             >
-              Governed production control over Remote MCP
+              <BurnHeading
+                trigger="load"
+                delayMs={80}
+                text="Governed production control over Remote MCP"
+              />
             </h1>
 
             <p className="mt-5 max-w-[600px] animate-appear text-[16px] leading-[1.55] text-pretty text-foreground/75 [animation-delay:150ms] sm:text-[18px]">
@@ -174,7 +179,7 @@ export function McpView() {
                 href="/integrations"
                 className="inline-flex h-12 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/40 px-6 text-[15px] leading-none font-medium text-foreground backdrop-blur-md transition-colors hover:border-white/25 hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
-                View 14+ integrations
+                View 18+ integrations
               </Link>
             </div>
           </div>
@@ -185,14 +190,12 @@ export function McpView() {
       <section aria-labelledby="mcp-config-title" className="py-14 sm:py-20 lg:py-24">
         <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <Reveal>
-              <h2
-                id="mcp-config-title"
-                className="max-w-[540px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
-              >
-                One endpoint for every coding agent
-              </h2>
-            </Reveal>
+            <h2
+              id="mcp-config-title"
+              className="max-w-[540px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
+            >
+              <BurnHeading text="One endpoint for every coding agent" />
+            </h2>
             <Reveal delay={0.05}>
               <p className="max-w-[400px] text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
                 Add the Remote MCP server once—every tool call enforces your environment

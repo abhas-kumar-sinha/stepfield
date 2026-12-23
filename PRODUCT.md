@@ -31,11 +31,11 @@ Unlike PaaS hosts that demand migrating your code and databases—or fragmented 
 
 ## Operating Context
 
-Developers evaluate Stepfield while managing live apps spread across GitHub, Vercel, Railway, Cloudflare, Supabase, Upstash, Sentry, PostHog, Better Stack, Stripe, Resend, AWS, DigitalOcean, and Inngest, alongside terminal/IDE coding agents (Claude Code, Codex, Cursor). They value low-latency technical clarity, inspectable configuration, real operational vocabulary, and zero lock-in.
+Developers evaluate Stepfield while managing live apps spread across Vercel, Render, Railway, Fly.io, Netlify, Cloudflare (strictly DNS management), GitHub (GitHub MCP tools), Supabase, Neon, Upstash, Inngest, Trigger.dev, Sentry, Better Stack, PostHog, Google Analytics, Vercel Analytics, and Resend, alongside terminal/IDE coding agents (Claude Code, Codex, Cursor). They value low-latency technical clarity, inspectable configuration, real operational vocabulary, and zero lock-in.
 
 ## Capabilities and Constraints
 
-- **Zero-migration connection**: Connects via OAuth, APIs, webhooks, SDKs, or lightweight agents across 14+ providers (GitHub, Vercel, Railway, Cloudflare, Supabase, Upstash, Sentry, PostHog, Better Stack, Stripe, Resend, AWS, DigitalOcean, Inngest).
+- **Zero-migration connection**: Connects via OAuth, APIs, webhooks, SDKs, or GitHub/Remote MCP across 18 providers (Vercel, Render, Railway, Fly.io, Netlify, Cloudflare DNS, GitHub MCP, Supabase, Neon, Upstash, Inngest, Trigger.dev, Sentry, Better Stack, PostHog, Google Analytics, Vercel Analytics, Resend). Cloudflare is strictly scoped to DNS management.
 - **Four core capabilities**:
   1. **Unified Production Health & Root-Cause Correlation**: Live deploys, logs, uptime, and errors in one control plane with cross-service root-cause tracing.
   2. **Launch & Deployment Control**: Repo detection, env/secrets sync, DNS/SSL checks, preview environments, readiness gates, and one-click rollbacks.
@@ -57,7 +57,7 @@ Developers evaluate Stepfield while managing live apps spread across GitHub, Ver
 ## Evidence on Hand
 
 - Brand identity sheet defining the negative-space staircase mark, construction grid, wordmark, color swatches, and *"Follow the release."* tagline.
-- Confirmed integration list (14 providers) and four core product capability definitions.
+- Confirmed integration list (18 providers + 3 Remote MCP coding agents) and four core product capability definitions.
 - **Absences not to fabricate**: No customer testimonials, no SOC 2 / uptime certification claims, no published pricing table, no live backend API in `apps/web`.
 
 ## Product Principles

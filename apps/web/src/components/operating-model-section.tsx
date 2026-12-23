@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Bell, Bot, Check } from "lucide-react";
 import { OrganicMist, type MistPalette } from "./organic-mist";
+import { BurnHeading } from "./burn-heading";
 import { Reveal } from "./reveal";
 
 interface StageStep {
@@ -97,18 +98,19 @@ export function OperatingModelSection() {
     >
       <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <Reveal>
-            <h2
-              id="operating-model-title"
-              className="text-[clamp(1.875rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
-            >
-              Your sentinel watches
-              <span className="text-accent">.</span>
-              <br />
-              You approve the fix
-              <span className="text-accent">.</span>
-            </h2>
-          </Reveal>
+          <h2
+            id="operating-model-title"
+            className="text-[clamp(1.875rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
+          >
+            <BurnHeading
+              segments={[
+                { text: "Your sentinel watches" },
+                { text: ".", className: "text-accent", attachPrev: true, breakAfter: "" },
+                { text: "You approve the fix" },
+                { text: ".", className: "text-accent", attachPrev: true },
+              ]}
+            />
+          </h2>
           <Reveal delay={0.05}>
             <Link
               href="/pricing"

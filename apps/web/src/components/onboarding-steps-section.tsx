@@ -12,6 +12,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { BrandMark, type BrandMarkId } from "./provider-marks";
+import { BurnHeading } from "./burn-heading";
 import { Reveal } from "./reveal";
 
 interface PolicyToggle {
@@ -129,14 +130,12 @@ export function OnboardingStepsSection() {
       <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
         {/* Consistent left-aligned section header matching Operating Model, Platform Hub, and Pipeline */}
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <Reveal>
-            <h2
-              id="rollout-title"
-              className="max-w-[540px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
-            >
-              Connected in minutes, zero migration
-            </h2>
-          </Reveal>
+          <h2
+            id="rollout-title"
+            className="max-w-[540px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
+          >
+            <BurnHeading text="Connected in minutes, zero migration" />
+          </h2>
           <Reveal delay={0.05}>
             <p className="max-w-[400px] text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
               Keep your apps and databases right where they run. Wire your coding agents
@@ -157,9 +156,9 @@ export function OnboardingStepsSection() {
                 Connect your existing providers
               </h3>
               <p className="mt-3.5 max-w-[420px] text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[16px]">
-                Authorize GitHub, Vercel, Railway, Supabase, Cloudflare, and Sentry over
-                OAuth or scoped tokens. Stepfield maps your live board automatically with
-                zero lock-in.
+                Authorize GitHub MCP, Vercel, Render, Railway, Supabase, and Cloudflare
+                DNS over OAuth or scoped tokens. Stepfield maps your live board
+                automatically with zero lock-in.
               </p>
 
               <ul className="mt-8 flex flex-col gap-3 text-[14px] leading-snug text-foreground/90 lg:mt-auto">
@@ -275,7 +274,7 @@ export function OnboardingStepsSection() {
                 {[
                   "One Remote MCP endpoint across terminal & IDE agents",
                   "Per-environment read, dry-run, and approval policies",
-                  "Zero raw AWS, Railway, or Postgres secrets in local .env",
+                  "Zero raw Vercel, Render, or Postgres secrets in local .env",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
                     <Check

@@ -34,6 +34,7 @@ import {
   Zap,
 } from "lucide-react";
 import { StepfieldMark } from "@stepfield/ui/logo";
+import { BurnHeading } from "./burn-heading";
 import { LightField } from "./light-field";
 import { useWaitlist } from "./waitlist-provider";
 
@@ -171,7 +172,7 @@ const BOARD_NODES: BoardNode[] = [
     statusLabel: "Pool 96%",
     attachment: "postgres-volume",
     sha: "pg_16_main",
-    region: "aws-us-east-1",
+    region: "us-east-1",
     sentinelNote:
       "Active pooler connections saturated 3m after core-api deploy. Zero slow queries; bottleneck is client pool ceiling.",
     logs: [
@@ -578,11 +579,16 @@ export function HeroSection() {
         <div className="relative mx-auto flex max-w-[960px] flex-col items-center px-5 pt-30 text-center sm:pt-36 lg:pt-39">
           <h1
             id="hero-title"
-            className="animate-appear text-[clamp(2.4rem,5vw,4rem)] leading-[1.04] font-medium tracking-[-0.038em] text-balance text-foreground [animation-delay:80ms]"
+            className="text-[clamp(2.4rem,5vw,4rem)] leading-[1.04] font-medium tracking-[-0.038em] text-balance text-foreground"
           >
-            Your AI-first operating layer{" "}
-            <br className="hidden sm:inline" />
-            for live production
+            <BurnHeading
+              trigger="load"
+              delayMs={80}
+              segments={[
+                { text: "Your AI-first operating layer", breakAfter: "hidden sm:inline" },
+                { text: "for live production" },
+              ]}
+            />
           </h1>
 
           <p className="mt-5 max-w-[600px] animate-appear text-[16px] leading-[1.55] text-pretty text-foreground/75 [animation-delay:160ms] sm:text-[18px] sm:leading-[1.55]">

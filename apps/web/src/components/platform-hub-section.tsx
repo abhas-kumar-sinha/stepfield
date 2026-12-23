@@ -27,6 +27,7 @@ import {
   Workflow,
   Zap,
 } from "lucide-react";
+import { BurnHeading } from "./burn-heading";
 import { OrganicMist, type MistPalette } from "./organic-mist";
 import { Reveal } from "./reveal";
 
@@ -129,7 +130,7 @@ const ALL_ITEMS: HubItem[] = [
     tag: "Cloud spend",
     title: "Spend & scaling intel",
     description:
-      "Track cloud run-rate across Vercel, Supabase, AWS, and Upstash alongside live traffic surges.",
+      "Track cloud run-rate across Vercel, Render, Supabase, and Upstash alongside live traffic surges.",
     palette: "copper-alloy",
     pillPrefix: "Metering across",
     pillSubject: "4 connected clouds",
@@ -777,7 +778,7 @@ function SpendIntelView({ reduced }: { reduced: boolean }) {
   const providers = [
     { name: "Vercel", val: "$620", pct: "84%", hot: true },
     { name: "Supabase", val: "$540", pct: "70%", hot: false },
-    { name: "AWS", val: "$460", pct: "56%", hot: false },
+    { name: "Render", val: "$460", pct: "56%", hot: false },
     { name: "Upstash", val: "$220", pct: "34%", hot: false },
   ];
 
@@ -1093,14 +1094,12 @@ export function PlatformHubSection() {
     >
       <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <Reveal>
-            <h2
-              id="hub-title"
-              className="max-w-[560px] text-[clamp(1.875rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
-            >
-              One AI production platform, and how its pieces connect
-            </h2>
-          </Reveal>
+          <h2
+            id="hub-title"
+            className="max-w-[560px] text-[clamp(1.875rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
+          >
+            <BurnHeading text="One AI production platform, and how its pieces connect" />
+          </h2>
           <Reveal delay={0.05}>
             <p className="max-w-[360px] text-[16px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
               Every capability shares the same live topology, sentinel stream, and MCP

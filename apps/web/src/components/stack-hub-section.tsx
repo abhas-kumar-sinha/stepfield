@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { PROVIDERS } from "@/lib/stack";
 import { BrandMark, type BrandMarkId } from "./provider-marks";
+import { BurnHeading } from "./burn-heading";
 import { OrganicMist } from "./organic-mist";
 import { Reveal } from "./reveal";
 
@@ -13,12 +14,12 @@ interface MarqueeItem {
 }
 
 const ROW_ONE: MarqueeItem[] = [
-  ...PROVIDERS.slice(0, 7).map((p) => ({ id: p.id, name: p.name })),
+  ...PROVIDERS.slice(0, 9).map((p) => ({ id: p.id, name: p.name })),
   { id: "claude", name: "Claude Code" },
 ];
 
 const ROW_TWO: MarqueeItem[] = [
-  ...PROVIDERS.slice(7, 14).map((p) => ({ id: p.id, name: p.name })),
+  ...PROVIDERS.slice(9, 18).map((p) => ({ id: p.id, name: p.name })),
   { id: "codex", name: "OpenAI Codex" },
   { id: "cursor", name: "Cursor" },
 ];
@@ -69,12 +70,15 @@ export function StackHubSection() {
                   id="stack-hub-title"
                   className="text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
                 >
-                  Works with the stack you already run
+                  <BurnHeading
+                    delayMs={100}
+                    text="Works with the stack you already run"
+                  />
                 </h2>
                 <p className="mt-4 max-w-[440px] text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[16px]">
-                  Connect your hosts, databases, error trackers, and billing over OAuth,
-                  webhooks, and APIs—while Claude Code, Codex, and Cursor operate over
-                  Remote MCP with read-only defaults and zero migration.
+                  Connect Vercel, Render, Railway, Fly.io, Netlify, Cloudflare DNS, GitHub
+                  MCP, databases, and background jobs—while Claude Code, Codex, and Cursor
+                  operate over Remote MCP with zero migration.
                 </p>
 
                 <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -90,7 +94,7 @@ export function StackHubSection() {
                     />
                   </Link>
                   <span className="rounded-full bg-black/50 px-2.5 py-0.5 font-mono text-xs text-foreground/90 backdrop-blur-sm">
-                    14+ providers · Remote MCP
+                    18+ integrations · Remote MCP
                   </span>
                 </div>
               </div>

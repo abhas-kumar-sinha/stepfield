@@ -8,6 +8,7 @@ import {
   Radio,
   ShieldCheck,
 } from "lucide-react";
+import { BurnHeading } from "./burn-heading";
 import { Reveal } from "./reveal";
 
 interface PipelineNode {
@@ -114,14 +115,12 @@ export function PipelineSection() {
     >
       <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <Reveal>
-            <h2
-              id="pipeline-title"
-              className="max-w-[580px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
-            >
-              Every incident starts, diagnoses, and closes the same way
-            </h2>
-          </Reveal>
+          <h2
+            id="pipeline-title"
+            className="max-w-[580px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
+          >
+            <BurnHeading text="Every incident starts, diagnoses, and closes the same way" />
+          </h2>
           <Reveal delay={0.05}>
             <p className="max-w-[400px] text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
               Every automated run states what triggered it, which agent inspected it, and

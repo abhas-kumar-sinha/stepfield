@@ -3,13 +3,14 @@
 import { useId, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Plus } from "lucide-react";
+import { BurnHeading } from "./burn-heading";
 import { Reveal } from "./reveal";
 import { useWaitlist } from "./waitlist-provider";
 
 const FAQS = [
   {
     q: "Do we have to migrate our hosting or databases to Stepfield?",
-    a: "No. Stepfield connects above your existing accounts via OAuth, scoped API tokens, webhooks, and SDKs. Your apps stay on Vercel, Railway, Cloudflare, Supabase, or AWS with zero lock-in.",
+    a: "No. Stepfield connects above your existing accounts via OAuth, scoped API tokens, webhooks, and GitHub MCP tools. Your apps stay on Vercel, Render, Railway, Fly.io, Netlify, Supabase, or Neon—with Cloudflare scoped strictly to DNS management.",
   },
   {
     q: "What does the always-on log sentinel agent actually do?",
@@ -43,14 +44,12 @@ export function FaqSection() {
     >
       <div className="mx-auto grid w-full max-w-[1200px] gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:px-10">
         <div>
-          <Reveal>
-            <h2
-              id="faq-title"
-              className="text-[clamp(1.875rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
-            >
-              Questions, answered
-            </h2>
-          </Reveal>
+          <h2
+            id="faq-title"
+            className="text-[clamp(1.875rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
+          >
+            <BurnHeading text="Questions, answered" />
+          </h2>
           <Reveal delay={0.05}>
             <p className="mt-4 max-w-[440px] text-[16px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
               Evaluating Stepfield for your production stack? Request early access and

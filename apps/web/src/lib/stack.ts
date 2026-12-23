@@ -1,42 +1,194 @@
 export type ProviderId =
-  | "github"
   | "vercel"
+  | "render"
   | "railway"
+  | "fly"
+  | "netlify"
   | "cloudflare"
+  | "github"
   | "supabase"
+  | "neon"
   | "upstash"
+  | "inngest"
+  | "trigger"
   | "sentry"
-  | "posthog"
   | "better-stack"
-  | "stripe"
-  | "resend"
-  | "aws"
-  | "digitalocean"
-  | "inngest";
+  | "posthog"
+  | "google-analytics"
+  | "vercel-analytics"
+  | "resend";
+
+export type ProviderCategory =
+  | "deployment"
+  | "dns-source"
+  | "data"
+  | "jobs"
+  | "observability";
 
 export interface Provider {
   id: ProviderId;
   name: string;
   role: string;
+  category: ProviderCategory;
+  method: string;
   signals: string;
 }
 
-/** The 14 confirmed zero-migration connectors (PRODUCT.md). */
+/** 18 zero-migration connectors across deployment, DNS, GitHub MCP, data, jobs, observability, and analytics. */
 export const PROVIDERS: Provider[] = [
-  { id: "github", name: "GitHub", role: "Source", signals: "Commits, pull requests, and workflow runs that start each release." },
-  { id: "vercel", name: "Vercel", role: "Hosting", signals: "Preview and production deployments, build output, and runtime logs." },
-  { id: "railway", name: "Railway", role: "Hosting", signals: "Service deploys, environments, and runtime health." },
-  { id: "cloudflare", name: "Cloudflare", role: "Edge", signals: "DNS, SSL, Workers, and edge routing state." },
-  { id: "supabase", name: "Supabase", role: "Database", signals: "Database health, auth, and storage usage." },
-  { id: "upstash", name: "Upstash", role: "Data", signals: "Redis and queue usage tied to each release." },
-  { id: "sentry", name: "Sentry", role: "Errors", signals: "Errors and regressions traced back to the release that caused them." },
-  { id: "posthog", name: "PostHog", role: "Analytics", signals: "Product traffic patterns before and after a release." },
-  { id: "better-stack", name: "Better Stack", role: "Uptime", signals: "Uptime checks, incidents, and log streams." },
-  { id: "stripe", name: "Stripe", role: "Payments", signals: "Payment failures and spend that move with a release." },
-  { id: "resend", name: "Resend", role: "Email", signals: "Delivery health for transactional email." },
-  { id: "aws", name: "AWS", role: "Cloud", signals: "Compute, storage, and cost across accounts." },
-  { id: "digitalocean", name: "DigitalOcean", role: "Cloud", signals: "Droplets, apps, and monthly spend." },
-  { id: "inngest", name: "Inngest", role: "Jobs", signals: "Background job runs and failures linked to releases." },
+  // Deployment
+  {
+    id: "vercel",
+    name: "Vercel",
+    role: "Deployment",
+    category: "deployment",
+    method: "OAuth + Webhook",
+    signals: "Preview and production deployments, build output, and runtime logs.",
+  },
+  {
+    id: "render",
+    name: "Render",
+    role: "Deployment",
+    category: "deployment",
+    method: "API Key + Webhook",
+    signals: "Web services, background workers, deploy status, and live log streams.",
+  },
+  {
+    id: "railway",
+    name: "Railway",
+    role: "Deployment",
+    category: "deployment",
+    method: "Scoped Token",
+    signals: "Service deploys, environments, volumes, and runtime health.",
+  },
+  {
+    id: "fly",
+    name: "Fly.io",
+    role: "Deployment",
+    category: "deployment",
+    method: "Scoped Token",
+    signals: "Machines, regional rollouts, restarts, and health check streams.",
+  },
+  {
+    id: "netlify",
+    name: "Netlify",
+    role: "Deployment",
+    category: "deployment",
+    method: "OAuth + Webhook",
+    signals: "Site deploys, branch previews, build hooks, and function logs.",
+  },
+
+  // DNS & Source (Cloudflare strictly DNS management; GitHub with MCP tools)
+  {
+    id: "cloudflare",
+    name: "Cloudflare",
+    role: "DNS only",
+    category: "dns-source",
+    method: "Scoped DNS Token",
+    signals: "Strictly DNS management: A, AAAA, and CNAME records, SSL verification, and domain routing.",
+  },
+  {
+    id: "github",
+    name: "GitHub",
+    role: "GitHub MCP",
+    category: "dns-source",
+    method: "GitHub MCP + OAuth",
+    signals: "Commits, PRs, Actions logs, issues, and rollback PRs powered by GitHub MCP tools.",
+  },
+
+  // Databases & Redis
+  {
+    id: "supabase",
+    name: "Supabase",
+    role: "Database",
+    category: "data",
+    method: "OAuth + API",
+    signals: "Postgres health, pooler saturation, auth, and storage usage.",
+  },
+  {
+    id: "neon",
+    name: "Neon",
+    role: "Database",
+    category: "data",
+    method: "API Key + Webhook",
+    signals: "Serverless Postgres branches, compute scaling, and connection latency.",
+  },
+  {
+    id: "upstash",
+    name: "Upstash",
+    role: "Redis & Data",
+    category: "data",
+    method: "Scoped Token",
+    signals: "Redis hit rate, throughput, latency, and queue state tied to each release.",
+  },
+
+  // Background Jobs
+  {
+    id: "inngest",
+    name: "Inngest",
+    role: "Jobs",
+    category: "jobs",
+    method: "Webhook + API",
+    signals: "Durable function runs, retries, step failures, and dead-letter queues.",
+  },
+  {
+    id: "trigger",
+    name: "Trigger.dev",
+    role: "Jobs",
+    category: "jobs",
+    method: "Scoped Token",
+    signals: "Background tasks, scheduled runs, retry backoffs, and execution traces.",
+  },
+
+  // Observability, Analytics & Email
+  {
+    id: "sentry",
+    name: "Sentry",
+    role: "Errors",
+    category: "observability",
+    method: "OAuth + Webhook",
+    signals: "Exceptions and regressions traced back to the exact release SHA.",
+  },
+  {
+    id: "better-stack",
+    name: "Better Stack",
+    role: "Uptime",
+    category: "observability",
+    method: "Webhook + API",
+    signals: "Uptime monitors, incident timelines, and structured log streams.",
+  },
+  {
+    id: "posthog",
+    name: "PostHog",
+    role: "Analytics",
+    category: "observability",
+    method: "Scoped API Key",
+    signals: "Product traffic patterns and event drops before and after every release.",
+  },
+  {
+    id: "google-analytics",
+    name: "Google Analytics",
+    role: "Analytics",
+    category: "observability",
+    method: "Read-only OAuth",
+    signals: "GA4 traffic shifts, landing-page drops, and conversion dips tied to deploys.",
+  },
+  {
+    id: "vercel-analytics",
+    name: "Vercel Analytics",
+    role: "Analytics",
+    category: "observability",
+    method: "OAuth + Webhook",
+    signals: "Real-user Core Web Vitals, page views, and route regressions per deployment.",
+  },
+  {
+    id: "resend",
+    name: "Resend",
+    role: "Email",
+    category: "observability",
+    method: "Webhook + API",
+    signals: "Transactional email delivery health, bounce spikes, and DNS status.",
+  },
 ];
 
 export const AGENTS = ["Claude Code", "Codex", "Cursor"] as const;

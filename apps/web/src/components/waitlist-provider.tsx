@@ -28,16 +28,18 @@ export function useWaitlist(): WaitlistContextValue {
 }
 
 const STACK_OPTIONS = [
-  "GitHub",
   "Vercel",
+  "Render",
   "Railway",
-  "Cloudflare",
+  "Fly.io",
+  "Cloudflare DNS",
+  "GitHub MCP",
   "Supabase",
+  "Neon",
+  "Inngest",
+  "Trigger.dev",
   "Sentry",
-  "Stripe",
-  "AWS",
   "Claude Code / MCP",
-  "Cursor",
 ];
 
 export function WaitlistProvider({ children }: { children: ReactNode }) {

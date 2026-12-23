@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Workflow,
 } from "lucide-react";
+import { BurnHeading } from "./burn-heading";
 import { ClosingCtaSection } from "./closing-cta-section";
 import { LightField } from "./light-field";
 import { OrganicMist, type MistPalette } from "./organic-mist";
@@ -59,7 +60,7 @@ const SURFACES: SurfaceBlock[] = [
     palette: "cobalt-steel",
     icon: Radio,
     highlights: [
-      "Tails 14+ provider streams continuously in strict read-only scope",
+      "Tails 18+ provider streams continuously in strict read-only scope",
       "Filters noisy transient errors and alerts with concrete root cause",
       "Attaches affected endpoints, commit SHA, and blast radius to every brief",
     ],
@@ -99,7 +100,7 @@ const SURFACES: SurfaceBlock[] = [
     highlights: [
       "Cross-checks env vars and secrets parity across Vercel & Railway",
       "One-click coordinated rollbacks back to pinned healthy snapshots",
-      "Forecasts monthly spend across Vercel, Supabase, AWS, and Upstash",
+      "Forecasts monthly spend across Vercel, Render, Supabase, and Upstash",
     ],
     readoutTitle: "Readiness & Spend · sample",
     readoutRows: [
@@ -114,7 +115,7 @@ const PRINCIPLES = [
   {
     num: "01",
     title: "Zero migration",
-    body: "Stepfield sits above your existing accounts. Keep Vercel, Railway, Supabase, Cloudflare, and AWS right where they run.",
+    body: "Stepfield sits above your existing accounts. Keep Vercel, Render, Railway, Fly.io, Supabase, Neon, and Cloudflare DNS right where they run.",
     icon: Server,
   },
   {
@@ -154,9 +155,13 @@ export function PlatformView() {
           <div className="relative mx-auto flex max-w-[820px] flex-col items-center px-5 pt-32 pb-20 text-center sm:pt-40 sm:pb-24 lg:pt-44 lg:pb-28">
             <h1
               id="platform-hero-title"
-              className="animate-appear text-[clamp(2.4rem,5vw,4rem)] leading-[1.04] font-medium tracking-[-0.038em] text-balance text-foreground [animation-delay:80ms]"
+              className="text-[clamp(2.4rem,5vw,4rem)] leading-[1.04] font-medium tracking-[-0.038em] text-balance text-foreground"
             >
-              One operating layer for live software production
+              <BurnHeading
+                trigger="load"
+                delayMs={80}
+                text="One operating layer for live software production"
+              />
             </h1>
 
             <p className="mt-5 max-w-[600px] animate-appear text-[16px] leading-[1.55] text-pretty text-foreground/75 [animation-delay:150ms] sm:text-[18px]">
@@ -193,14 +198,12 @@ export function PlatformView() {
       <section aria-labelledby="surfaces-title" className="py-14 sm:py-20 lg:py-24">
         <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <Reveal>
-              <h2
-                id="surfaces-title"
-                className="max-w-[540px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
-              >
-                How the Stepfield platform is organized
-              </h2>
-            </Reveal>
+            <h2
+              id="surfaces-title"
+              className="max-w-[540px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
+            >
+              <BurnHeading text="How the Stepfield platform is organized" />
+            </h2>
             <Reveal delay={0.05}>
               <p className="max-w-[400px] text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
                 Four connected surfaces sharing one live release graph and one permission
@@ -287,14 +290,12 @@ export function PlatformView() {
       <section aria-labelledby="principles-title" className="py-14 sm:py-20 lg:py-24">
         <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <Reveal>
-              <h2
-                id="principles-title"
-                className="max-w-[540px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
-              >
-                Built for human authority over automated production
-              </h2>
-            </Reveal>
+            <h2
+              id="principles-title"
+              className="max-w-[540px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
+            >
+              <BurnHeading text="Built for human authority over automated production" />
+            </h2>
             <Reveal delay={0.05}>
               <p className="max-w-[400px] text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
                 Every capability follows the same four operational guarantees from day one.
@@ -341,7 +342,7 @@ export function PlatformView() {
               href="/integrations"
               className="group inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline decoration-white/30 underline-offset-4 hover:decoration-white"
             >
-              Browse all 14+ integrations
+              Browse all 18+ integrations
               <ArrowRight
                 className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
                 aria-hidden="true"

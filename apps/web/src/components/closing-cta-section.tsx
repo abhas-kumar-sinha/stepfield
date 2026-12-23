@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { BurnHeading } from "./burn-heading";
 import { LightField } from "./light-field";
 import { Reveal } from "./reveal";
 import { useWaitlist } from "./waitlist-provider";
@@ -24,16 +25,17 @@ export function ClosingCtaSection() {
           />
 
           <div className="relative mx-auto flex max-w-[760px] flex-col items-center px-5 pt-20 pb-24 text-center sm:pt-24 sm:pb-32 lg:pt-28 lg:pb-40">
-            <Reveal>
-              <h2
-                id="cta-title"
-                className="text-[clamp(1.875rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance text-foreground"
-              >
-                Let AI watch production.
-                <br />
-                Keep final control.
-              </h2>
-            </Reveal>
+            <h2
+              id="cta-title"
+              className="text-[clamp(1.875rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance text-foreground"
+            >
+              <BurnHeading
+                segments={[
+                  { text: "Let AI watch production.", breakAfter: "" },
+                  { text: "Keep final control." },
+                ]}
+              />
+            </h2>
 
             <Reveal delay={0.06}>
               <p className="mt-5 max-w-[500px] text-[17px] leading-relaxed text-pretty text-foreground/75 sm:text-xl sm:leading-[1.5]">

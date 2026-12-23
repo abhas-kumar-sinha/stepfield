@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Check, Minus } from "lucide-react";
+import { BurnHeading } from "./burn-heading";
 import { CardGlow } from "./card-glow";
 import { ClosingCtaSection } from "./closing-cta-section";
 import { Reveal } from "./reveal";
@@ -19,7 +20,9 @@ interface PricingTier {
   description: string;
   price: Record<BillingCycle, string>;
   unit: Record<BillingCycle, [string, string]>;
+  tablePrice: Record<BillingCycle, [string, string]>;
   cta: string;
+  tableCta: string;
   features: string[];
 }
 
@@ -27,13 +30,19 @@ const TIERS: PricingTier[] = [
   {
     id: "starter",
     name: "Starter",
-    description: "For solo developers and indie apps connecting their first production stack.",
+    description:
+      "For solo developers and indie apps connecting their first production stack.",
     price: { monthly: "$0", yearly: "$0" },
     unit: {
       monthly: ["free during", "early access"],
       yearly: ["free during", "early access"],
     },
+    tablePrice: {
+      monthly: ["$0 / month", "Free early access"],
+      yearly: ["$0 / month", "Free early access"],
+    },
     cta: "Connect your stack",
+    tableCta: "Start free",
     features: [
       "1 workspace & live infra board",
       "Up to 5 connected providers",
@@ -48,15 +57,20 @@ const TIERS: PricingTier[] = [
     badge: "Most popular",
     description:
       "For technical founders and teams running always-on diagnosis and MCP rollbacks.",
-    price: { monthly: "$36", yearly: "$29" },
+    price: { monthly: "$19", yearly: "$15" },
     unit: {
       monthly: ["per workspace / mo,", "billed monthly"],
       yearly: ["per workspace / mo,", "billed yearly"],
     },
+    tablePrice: {
+      monthly: ["$19 / workspace / mo", "Billed monthly"],
+      yearly: ["$15 / workspace / mo", "Billed yearly"],
+    },
     cta: "Request Pro early access",
+    tableCta: "Request Pro",
     features: [
       "Unlimited services on the Live Infra Board",
-      "All 14+ hosting, DB, error & billing connectors",
+      "All 18+ deployment, DNS, MCP, data & job connectors",
       "Always-on sentinel root-cause diagnosis",
       "Human-approved MCP rollbacks & config patches",
       "Env/secrets parity, SSL checks & 90-day audit log",
@@ -67,12 +81,17 @@ const TIERS: PricingTier[] = [
     name: "Team",
     description:
       "For multi-app agencies and engineering orgs that need strict workspace isolation.",
-    price: { monthly: "$99", yearly: "$79" },
+    price: { monthly: "$59", yearly: "$47" },
     unit: {
       monthly: ["per team / mo,", "billed monthly"],
       yearly: ["per team / mo,", "billed yearly"],
     },
+    tablePrice: {
+      monthly: ["$59 / team / mo", "Billed monthly"],
+      yearly: ["$47 / team / mo", "Billed yearly"],
+    },
     cta: "Join Team waitlist",
+    tableCta: "Join Team",
     features: [
       "Everything in Pro",
       "Isolated client & environment workspaces",
@@ -93,25 +112,49 @@ interface CompareGroup {
 
 const COMPARE_GROUPS: CompareGroup[] = [
   {
-    title: "Live Infra Board & Stack",
+    title: "Plan limits",
     rows: [
       {
+        label: "Base plan",
+        values: {
+          starter: "No card required",
+          pro: "Starter +",
+          team: "Pro +",
+        },
+      },
+      {
+        label: "Workspaces",
+        values: {
+          starter: "1",
+          pro: "3",
+          team: "Unlimited isolated",
+        },
+      },
+      {
         label: "Connected providers",
-        values: { starter: "Up to 5", pro: "14+ core", team: "All + custom" },
+        values: {
+          starter: "Up to 5",
+          pro: "All 18+ core",
+          team: "All + custom",
+        },
       },
       {
-        label: "Multi-provider topology board",
-        values: { starter: true, pro: true, team: true },
-      },
-      {
-        label: "Isolated client workspaces",
-        values: { starter: false, pro: false, team: true },
+        label: "Services on Live Infra Board",
+        values: {
+          starter: "Up to 10",
+          pro: "Unlimited",
+          team: "Unlimited",
+        },
       },
     ],
   },
   {
-    title: "Always-On Sentinel Agent",
+    title: "Live Infra Board & Sentinel",
     rows: [
+      {
+        label: "Multi-provider topology board",
+        values: { starter: true, pro: true, team: true },
+      },
       {
         label: "24/7 log watching & anomaly alerts",
         values: { starter: true, pro: true, team: true },
@@ -131,7 +174,7 @@ const COMPARE_GROUPS: CompareGroup[] = [
     ],
   },
   {
-    title: "AI Agent Governance (MCP + API)",
+    title: "MCP & Governance",
     rows: [
       {
         label: "Read-only MCP (Claude Code, Codex, Cursor)",
@@ -146,16 +189,48 @@ const COMPARE_GROUPS: CompareGroup[] = [
         values: { starter: false, pro: true, team: true },
       },
       {
+        label: "Cloudflare DNS-only record & TLS checks",
+        values: { starter: true, pro: true, team: true },
+      },
+      {
         label: "Custom tool allowlists & multi-approvers",
         values: { starter: false, pro: false, team: true },
       },
+    ],
+  },
+  {
+    title: "Security & Support",
+    rows: [
       {
-        label: "Immutable human & agent audit stream",
+        label: "Server-side encrypted OAuth & API tokens",
+        values: { starter: true, pro: true, team: true },
+      },
+      {
+        label: "Env & secrets parity checks",
+        values: { starter: false, pro: true, team: true },
+      },
+      {
+        label: "Immutable human & agent audit log",
         values: { starter: "7 days", pro: "90 days", team: "1 year" },
+      },
+      {
+        label: "Support channel",
+        values: {
+          starter: "Email & notes",
+          pro: "Priority email",
+          team: "Shared channel",
+        },
       },
     ],
   },
 ];
+
+const EVERY_PLAN_GUARANTEES = [
+  "Zero hosting migration",
+  "Read-only by default",
+  "Cloudflare DNS-only scope",
+  "Human-gated production writes",
+] as const;
 
 const SPRING = { type: "spring" as const, stiffness: 460, damping: 38 };
 
@@ -163,17 +238,17 @@ function CellValue({ value }: { value: boolean | string }) {
   if (typeof value === "string") return <span>{value}</span>;
   if (value) {
     return (
-      <>
-        <Check className="size-4 text-accent" strokeWidth={1.6} aria-hidden="true" />
+      <span className="inline-flex items-center justify-center">
+        <Check className="size-4 text-accent" strokeWidth={1.85} aria-hidden="true" />
         <span className="sr-only">Included</span>
-      </>
+      </span>
     );
   }
   return (
-    <>
-      <Minus className="size-4 text-foreground/25" strokeWidth={1.6} aria-hidden="true" />
+    <span className="inline-flex items-center justify-center">
+      <Minus className="size-4 text-foreground/25" strokeWidth={1.8} aria-hidden="true" />
       <span className="sr-only">Not included</span>
-    </>
+    </span>
   );
 }
 
@@ -190,14 +265,16 @@ export function PricingView() {
       <section aria-labelledby="pricing-title" className="pb-24 sm:pb-32">
         <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
           <div className="mx-auto flex max-w-[720px] flex-col items-center text-center">
-            <Reveal>
-              <h1
-                id="pricing-title"
-                className="text-[clamp(2.2rem,4.2vw,3.35rem)] leading-[1.06] font-medium tracking-[-0.035em] text-balance"
-              >
-                Pricing that scales with your stack
-              </h1>
-            </Reveal>
+            <h1
+              id="pricing-title"
+              className="text-[clamp(2.2rem,4.2vw,3.35rem)] leading-[1.06] font-medium tracking-[-0.035em] text-balance"
+            >
+              <BurnHeading
+                trigger="load"
+                delayMs={80}
+                text="Pricing that scales with your stack"
+              />
+            </h1>
             <Reveal delay={0.06}>
               <p className="mt-5 max-w-[560px] text-[17px] leading-relaxed text-pretty text-muted-foreground sm:text-lg">
                 Start free during early access with zero hosting migration. Upgrade when
@@ -333,25 +410,25 @@ export function PricingView() {
             </p>
           </Reveal>
 
-          {/* Zebra-striped plan comparison matrix */}
-          <div className="mx-auto mt-20 max-w-[960px] sm:mt-24">
-            <Reveal className="flex flex-col items-center">
-              <h2 className="text-center text-[clamp(1.875rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em]">
-                Compare plans
-              </h2>
+          {/* Revolte-style semantic comparison table */}
+          <div className="mt-20 sm:mt-24">
+            <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <h2 className="text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-foreground">
+                  <BurnHeading text="Compare plans" />
+                </h2>
+                <p className="mt-3 max-w-[560px] text-[15px] leading-[1.6] text-muted-foreground sm:text-[17px]">
+                  Every feature across Starter, Pro, and Team. Toggle Monthly or Yearly
+                  above to update the column rates live.
+                </p>
+              </div>
 
               <div
                 role="group"
                 aria-label="Plan to inspect"
-                className="mt-6 inline-flex rounded-full border border-white/[0.08] bg-muted p-1 sm:hidden"
+                className="inline-flex rounded-full border border-white/[0.08] bg-muted p-1 sm:hidden"
               >
-                {(
-                  [
-                    { id: "starter" as const, label: "Starter" },
-                    { id: "pro" as const, label: "Pro" },
-                    { id: "team" as const, label: "Team" },
-                  ] as const
-                ).map((item) => {
+                {TIERS.map((item) => {
                   const active = mobileTier === item.id;
                   return (
                     <button
@@ -368,99 +445,162 @@ export function PricingView() {
                           className="absolute inset-0 rounded-full border border-white/[0.08] bg-card"
                         />
                       ) : null}
-                      <span className="relative">{item.label}</span>
+                      <span className="relative">{item.name}</span>
                     </button>
                   );
                 })}
               </div>
-            </Reveal>
+            </div>
 
-            <Reveal delay={0.06}>
-              <div
-                role="table"
-                aria-label="Stepfield plan comparison"
-                className="mt-8 text-[15px] leading-snug sm:mt-10"
-              >
-                <div role="rowgroup">
-                  <div
-                    role="row"
-                    className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] items-center gap-x-4 px-4 pb-1 sm:grid-cols-[minmax(0,1.7fr)_repeat(3,minmax(0,1fr))] sm:px-6"
-                  >
-                    <span role="columnheader">
-                      <span className="sr-only">Feature</span>
-                    </span>
-                    <span
-                      role="columnheader"
-                      className={`text-center font-medium ${
-                        mobileTier === "starter" ? "" : "max-sm:hidden"
-                      }`}
-                    >
-                      Starter
-                    </span>
-                    <span
-                      role="columnheader"
-                      className={`text-center font-medium ${
-                        mobileTier === "pro" ? "" : "max-sm:hidden"
-                      }`}
-                    >
-                      Pro
-                    </span>
-                    <span
-                      role="columnheader"
-                      className={`text-center font-medium ${
-                        mobileTier === "team" ? "" : "max-sm:hidden"
-                      }`}
-                    >
-                      Team
-                    </span>
-                  </div>
-                </div>
+            <Reveal delay={0.06} className="mt-8 sm:mt-12">
+              <div className="w-full overflow-x-auto">
+                <table className="w-full border-separate border-spacing-0 text-left text-sm leading-snug sm:text-[15px]">
+                  <caption className="sr-only">
+                    Stepfield plan comparison across Starter, Pro, and Team
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th
+                        scope="col"
+                        className="w-[54%] border-b border-white/[0.12] px-2 pt-2 pb-6 align-bottom font-medium text-muted-foreground sm:w-[34%] sm:px-4"
+                      >
+                        <span className="text-xs font-medium text-muted-foreground">
+                          Features
+                        </span>
+                      </th>
+                      {TIERS.map((tier) => {
+                        const isPro = Boolean(tier.featured);
+                        return (
+                          <th
+                            key={tier.id}
+                            scope="col"
+                            className={`border-b px-3 pt-5 pb-6 text-center align-bottom font-normal sm:w-[22%] sm:px-5 ${
+                              mobileTier === tier.id ? "" : "max-sm:hidden"
+                            } ${
+                              isPro
+                                ? "rounded-t-2xl border-x border-t border-b-white/[0.12] border-x-accent/25 border-t-accent/45 bg-accent/[0.06]"
+                                : "border-white/[0.12]"
+                            }`}
+                          >
+                            <span className="flex flex-col items-center">
+                              <span className="inline-flex items-center gap-2 text-[16px] font-medium tracking-[-0.015em] text-foreground">
+                                {tier.name}
+                                {tier.badge ? (
+                                  <span className="hidden rounded-full bg-accent/15 px-2 py-0.5 text-xs font-medium text-accent-ink lg:inline-flex">
+                                    Popular
+                                  </span>
+                                ) : null}
+                              </span>
+                              <span className="mt-1.5 block text-xs leading-snug text-muted-foreground tabular-nums">
+                                <span className="block">{tier.tablePrice[cycle][0]}</span>
+                                <span className="block text-muted-foreground/80">
+                                  {tier.tablePrice[cycle][1]}
+                                </span>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => open(`pricing-table-${tier.id}`)}
+                                className={`mt-4 inline-flex h-9 cursor-pointer items-center justify-center rounded-full px-4 text-xs font-medium whitespace-nowrap transition-[background-color,border-color,transform] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.97] ${
+                                  isPro
+                                    ? "bg-[#f7f3ec] text-[#0a0a09] hover:bg-white"
+                                    : "border border-white/[0.14] bg-white/[0.04] text-foreground hover:border-white/25 hover:bg-white/[0.09]"
+                                }`}
+                              >
+                                {tier.tableCta}
+                              </button>
+                            </span>
+                          </th>
+                        );
+                      })}
+                    </tr>
+                  </thead>
 
-                {COMPARE_GROUPS.map((group) => (
-                  <div key={group.title} role="rowgroup" className="mt-6">
-                    <div role="row">
-                      <span
-                        role="columnheader"
-                        className="block px-4 pb-2 text-sm text-muted-foreground sm:px-6"
-                      >
-                        {group.title}
-                      </span>
-                    </div>
-                    {group.rows.map((row) => (
-                      <div
-                        key={row.label}
-                        role="row"
-                        className="grid min-h-12 grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] items-center gap-x-4 rounded-xl px-4 py-3 even:bg-muted sm:grid-cols-[minmax(0,1.7fr)_repeat(3,minmax(0,1fr))] sm:px-6"
-                      >
-                        <span role="rowheader">{row.label}</span>
-                        <span
-                          role="cell"
-                          className={`flex justify-center text-center text-foreground ${
-                            mobileTier === "starter" ? "" : "max-sm:hidden"
-                          }`}
-                        >
-                          <CellValue value={row.values.starter} />
-                        </span>
-                        <span
-                          role="cell"
-                          className={`flex justify-center text-center text-foreground ${
-                            mobileTier === "pro" ? "" : "max-sm:hidden"
-                          }`}
-                        >
-                          <CellValue value={row.values.pro} />
-                        </span>
-                        <span
-                          role="cell"
-                          className={`flex justify-center text-center text-foreground ${
-                            mobileTier === "team" ? "" : "max-sm:hidden"
-                          }`}
-                        >
-                          <CellValue value={row.values.team} />
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                ))}
+                  {COMPARE_GROUPS.map((group, groupIdx) => {
+                    const isLastGroup = groupIdx === COMPARE_GROUPS.length - 1;
+                    return (
+                      <tbody key={group.title}>
+                        <tr>
+                          <th
+                            scope="colgroup"
+                            className={`px-2 pb-3 text-left text-xs font-medium text-foreground/90 sm:px-4 ${
+                              groupIdx === 0 ? "pt-7" : "pt-9"
+                            }`}
+                          >
+                            {group.title}
+                          </th>
+                          {TIERS.map((tier) => (
+                            <td
+                              key={tier.id}
+                              aria-hidden="true"
+                              className={`${
+                                mobileTier === tier.id ? "" : "max-sm:hidden"
+                              } ${
+                                tier.featured
+                                  ? "border-x border-x-accent/25 bg-accent/[0.06]"
+                                  : ""
+                              }`}
+                            />
+                          ))}
+                        </tr>
+                        {group.rows.map((row, rowIdx) => {
+                          const isVeryLastRow =
+                            isLastGroup && rowIdx === group.rows.length - 1;
+                          return (
+                            <tr
+                              key={row.label}
+                              className="transition-colors hover:bg-white/[0.02]"
+                            >
+                              <th
+                                scope="row"
+                                className="border-b border-white/[0.08] px-2 py-3.5 text-left font-normal text-foreground/85 sm:px-4"
+                              >
+                                {row.label}
+                              </th>
+                              {TIERS.map((tier) => {
+                                const isPro = Boolean(tier.featured);
+                                return (
+                                  <td
+                                    key={tier.id}
+                                    className={`border-b px-3 py-3.5 text-center sm:px-5 ${
+                                      mobileTier === tier.id ? "" : "max-sm:hidden"
+                                    } ${
+                                      isPro
+                                        ? `border-x border-x-accent/25 bg-accent/[0.06] font-medium text-foreground ${
+                                            isVeryLastRow
+                                              ? "rounded-b-2xl border-b-accent/30"
+                                              : "border-b-white/[0.08]"
+                                          }`
+                                        : "border-white/[0.08] text-muted-foreground"
+                                    }`}
+                                  >
+                                    <CellValue value={row.values[tier.id]} />
+                                  </td>
+                                );
+                              })}
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    );
+                  })}
+                </table>
+              </div>
+
+              {/* Honest guarantees strip — zero unverified certifications */}
+              <div className="mt-10 flex flex-col gap-3 border-t border-white/[0.09] pt-7 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm font-medium text-foreground">On every plan</p>
+                <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+                  {EVERY_PLAN_GUARANTEES.map((item) => (
+                    <li key={item} className="inline-flex items-center gap-2">
+                      <Check
+                        className="size-3.5 shrink-0 text-accent"
+                        strokeWidth={2}
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </Reveal>
           </div>

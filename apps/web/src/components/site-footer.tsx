@@ -30,6 +30,15 @@ const FOOTER_COLUMNS = [
       { label: "Connect your stack", href: "#waitlist" },
     ],
   },
+  {
+    title: "Resources",
+    links: [
+      { label: "Blog", href: "/blog" },
+      { label: "Contact", href: "/contact" },
+      { label: "Privacy Policy", href: "/privacy" },
+      { label: "Terms of Service", href: "/terms" },
+    ],
+  },
 ] as const;
 
 export function SiteFooter() {
@@ -55,7 +64,7 @@ export function SiteFooter() {
 
           <nav
             aria-label="Footer"
-            className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3"
+            className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4"
           >
             {FOOTER_COLUMNS.map((col) => (
               <div key={col.title}>
