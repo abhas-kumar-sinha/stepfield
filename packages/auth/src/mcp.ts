@@ -67,3 +67,16 @@ export function hasAllScopes(
   const granted = parseScopeClaim(scopeClaim);
   return requiredScopes.every((scope) => granted.has(scope));
 }
+
+/**
+ * Projects the consented organization `referenceId` onto issued `at+jwt`
+ * access tokens as the `org_id` claim used by `/mcp` tool scoping and
+ * per-organization / per-membership revocation checks.
+ */
+export function buildMcpCustomClaims(referenceId?: string | null): {
+  org_id?: string;
+} {
+  if (typeof referenceId !== "string") return {};
+  const trimmed = referenceId.trim();
+  return trimmed ? { org_id: trimmed } : {};
+}

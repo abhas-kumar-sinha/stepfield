@@ -12,11 +12,13 @@ import type { StepfieldDb } from "@stepfield/db/client";
 import * as authSchema from "@stepfield/db/schema/auth";
 import * as schema from "@stepfield/db/schema";
 import {
+  ensureDefaultAgentPolicy,
   ensurePersonalOrganization,
   recordAuditEvent,
   resolveInitialOrganizationId,
 } from "./hooks";
 import {
+  buildMcpCustomClaims,
   MCP_DEFAULT_READ_SCOPES,
   MCP_SCOPES,
   STEPFIELD_AUTH_ISSUER,
@@ -25,6 +27,7 @@ import {
 } from "./mcp";
 import { ac, platformAc, platformRoles, roles } from "./permissions";
 import {
+  bumpMemberRevocationEpoch,
   bumpOrgRevocationEpoch,
   bumpUserRevocationEpoch,
   createRedisSecondaryStorage,
@@ -254,6 +257,20 @@ export function createAuth(config: StepfieldAuthConfig) {
             });
           },
         },
+        update: {
+          after: async (user) => {
+            if ("banned" in user && user.banned === true) {
+              await bumpUserRevocationEpoch(redis, user.id);
+              await recordAuditEvent(db, {
+                actorUserId: user.id,
+                actorType: "system",
+                action: "user.banned",
+                resourceType: "user",
+                resourceId: user.id,
+              });
+            }
+          },
+        },
       },
       session: {
         create: {
@@ -314,6 +331,7 @@ export function createAuth(config: StepfieldAuthConfig) {
           : undefined,
         organizationHooks: {
           afterCreateOrganization: async ({ organization: org, user }) => {
+            await ensureDefaultAgentPolicy(db, org.id);
             await recordAuditEvent(db, {
               organizationId: org.id,
               actorUserId: user.id,
@@ -324,9 +342,20 @@ export function createAuth(config: StepfieldAuthConfig) {
               metadata: { name: org.name, slug: org.slug },
             });
           },
-          afterRemoveMember: async ({ organization: org, member: removedMember, user }) => {
+          afterDeleteOrganization: async ({ organization: org, user }) => {
             await bumpOrgRevocationEpoch(redis, org.id);
-            await bumpUserRevocationEpoch(redis, removedMember.userId);
+            await recordAuditEvent(db, {
+              organizationId: org.id,
+              actorUserId: user.id,
+              actorType: "user",
+              action: "organization.deleted",
+              resourceType: "organization",
+              resourceId: org.id,
+              metadata: { name: org.name, slug: org.slug },
+            });
+          },
+          afterRemoveMember: async ({ organization: org, member: removedMember, user }) => {
+            await bumpMemberRevocationEpoch(redis, org.id, removedMember.userId);
             await recordAuditEvent(db, {
               organizationId: org.id,
               actorUserId: user.id,
@@ -338,7 +367,7 @@ export function createAuth(config: StepfieldAuthConfig) {
             });
           },
           afterUpdateMemberRole: async ({ organization: org, member: updatedMember, user }) => {
-            await bumpOrgRevocationEpoch(redis, org.id);
+            await bumpMemberRevocationEpoch(redis, org.id, updatedMember.userId);
             await recordAuditEvent(db, {
               organizationId: org.id,
               actorUserId: user.id,
@@ -408,6 +437,26 @@ export function createAuth(config: StepfieldAuthConfig) {
         resource: mcpResource,
         scopes: [...MCP_SCOPES],
         refreshTokenReuseInterval: 0, // strict replay protection for public MCP clients
+        postLogin: {
+          page: `${consoleOrigin}/oauth/select-org`,
+          shouldRedirect: ({ session }) =>
+            typeof session.activeOrganizationId !== "string" ||
+            session.activeOrganizationId.trim().length === 0,
+          consentReferenceId: ({ session }) => {
+            const activeOrgId =
+              typeof session.activeOrganizationId === "string"
+                ? session.activeOrganizationId.trim()
+                : "";
+            if (!activeOrgId) {
+              throw new Error(
+                "An active organization must be selected before granting MCP access.",
+              );
+            }
+            return activeOrgId;
+          },
+        },
+        customAccessTokenClaims: ({ referenceId }) =>
+          buildMcpCustomClaims(referenceId),
         ...(enableDcrFallback
           ? {
               allowDynamicClientRegistration: true,

@@ -63,6 +63,43 @@ export function derivePersonalOrgName(user: PersonalOrgUser): string {
 }
 
 /**
+ * Idempotently ensures an organization has a default read-first AI agent
+ * governance policy. Reused for both personal signup workspaces and newly
+ * created team / agency organizations.
+ */
+export async function ensureDefaultAgentPolicy(
+  db: Pick<StepfieldDb, "select" | "insert">,
+  organizationId: string,
+): Promise<void> {
+  const existingPolicy = await db
+    .select({ id: agentPolicies.id })
+    .from(agentPolicies)
+    .where(
+      and(
+        eq(agentPolicies.organizationId, organizationId),
+        eq(agentPolicies.isDefault, true),
+      ),
+    )
+    .limit(1);
+
+  if (!existingPolicy[0]) {
+    await db.insert(agentPolicies).values({
+      id: randomUUID(),
+      organizationId,
+      name: "Default Read-First Policy",
+      isDefault: true,
+      allowReadTools: true,
+      requireApprovalForMutations: true,
+      allowedScopes: [...MCP_DEFAULT_READ_SCOPES],
+      rules: {
+        autoCreated: true,
+        humanApprovalRequiredFor: ["deployment:rollback", "deployment:execute", "env:update"],
+      },
+    });
+  }
+}
+
+/**
  * Idempotently creates a personal organization + owner membership + default
  * read-first AI agent policy inside a single PostgreSQL transaction.
  *
@@ -136,32 +173,7 @@ export async function ensurePersonalOrganization(
     }
 
     // Ensure default read-first agent policy exists
-    const existingPolicy = await tx
-      .select({ id: agentPolicies.id })
-      .from(agentPolicies)
-      .where(
-        and(
-          eq(agentPolicies.organizationId, created.id),
-          eq(agentPolicies.isDefault, true),
-        ),
-      )
-      .limit(1);
-
-    if (!existingPolicy[0]) {
-      await tx.insert(agentPolicies).values({
-        id: randomUUID(),
-        organizationId: created.id,
-        name: "Default Read-First Policy",
-        isDefault: true,
-        allowReadTools: true,
-        requireApprovalForMutations: true,
-        allowedScopes: [...MCP_DEFAULT_READ_SCOPES],
-        rules: {
-          autoCreated: true,
-          humanApprovalRequiredFor: ["deployment:rollback", "deployment:execute", "env:update"],
-        },
-      });
-    }
+    await ensureDefaultAgentPolicy(tx, created.id);
 
     return created.id;
   });

@@ -6,6 +6,7 @@ export const REDIS_PREFIX = {
   rateLimit: "rl:",
   revocationOrg: "rev:org:",
   revocationUser: "rev:user:",
+  revocationMember: "rev:member:",
   cache: "cache:",
 } as const;
 
@@ -114,6 +115,36 @@ export async function getUserRevocationEpoch(
   userId: string,
 ): Promise<number> {
   const raw = await redis.get(`${REDIS_PREFIX.revocationUser}${userId}`);
+  const parsed = raw ? Number(raw) : 0;
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+/**
+ * Per-membership revocation epoch so removing or downgrading one member in an
+ * organization invalidates ONLY that user's tokens for that org — without
+ * disconnecting teammates in the same org or revoking the user's other orgs.
+ */
+export async function bumpMemberRevocationEpoch(
+  redis: Redis,
+  organizationId: string,
+  userId: string,
+  nowEpochSeconds = Math.floor(Date.now() / 1000),
+): Promise<number> {
+  await redis.set(
+    `${REDIS_PREFIX.revocationMember}${organizationId}:${userId}`,
+    String(nowEpochSeconds),
+  );
+  return nowEpochSeconds;
+}
+
+export async function getMemberRevocationEpoch(
+  redis: Redis,
+  organizationId: string,
+  userId: string,
+): Promise<number> {
+  const raw = await redis.get(
+    `${REDIS_PREFIX.revocationMember}${organizationId}:${userId}`,
+  );
   const parsed = raw ? Number(raw) : 0;
   return Number.isFinite(parsed) ? parsed : 0;
 }
