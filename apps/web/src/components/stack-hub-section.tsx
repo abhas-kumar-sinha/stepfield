@@ -89,7 +89,7 @@ export function StackHubSection() {
                       aria-hidden="true"
                     />
                   </Link>
-                  <span className="font-mono text-xs text-muted-foreground">
+                  <span className="rounded-full bg-black/50 px-2.5 py-0.5 font-mono text-xs text-foreground/90 backdrop-blur-sm">
                     14+ providers · Remote MCP
                   </span>
                 </div>

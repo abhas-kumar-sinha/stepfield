@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "@stepfield/ui/tokens.css";
 
+/* Ensure :hover and group-hover work reliably on all desktop & 2-in-1 touch laptops */
+@custom-variant hover (&:hover);
+
 @theme inline {
   --font-sans: var(--font-schibsted), system-ui, -apple-system, sans-serif;
   --font-display: var(--font-schibsted), system-ui, -apple-system, sans-serif;
@@ -59,17 +62,19 @@ body {
   overflow-x: clip;
 }
 
-h1,
-h2,
-h3 {
-  text-wrap: balance;
-  overflow-wrap: break-word;
-}
+@layer base {
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
 
-p,
-dd,
-li {
-  text-wrap: pretty;
+  p,
+  dd,
+  li {
+    text-wrap: pretty;
+  }
 }
 
 ::selection {

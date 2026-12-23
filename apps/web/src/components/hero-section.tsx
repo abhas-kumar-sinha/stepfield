@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AnimatePresence,
   motion,
@@ -23,6 +23,7 @@ import {
   LayoutGrid,
   Maximize2,
   Minus,
+  MoveHorizontal,
   PanelLeft,
   Plus,
   Radio,
@@ -281,10 +282,246 @@ function NodeIcon({ id, color }: { id: NodeId; color: string }) {
   }
 }
 
+function BoardTopology({
+  selectedId,
+  selectedColor,
+  approvedNodes,
+  reducedMotion,
+  compact = false,
+  onSelect,
+}: {
+  selectedId: NodeId;
+  selectedColor: string;
+  approvedNodes: Record<string, boolean>;
+  reducedMotion: boolean;
+  compact?: boolean;
+  onSelect: (id: NodeId) => void;
+}) {
+  const glowId = compact ? "sf-relay-glow-mobile" : "sf-relay-glow-desktop";
+
+  return (
+    <>
+      {/* Smooth glowing relay lines with traveling signal pulses (shared 1:1 desktop & mobile) */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1000 440"
+        fill="none"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 size-full"
+      >
+        <defs>
+          <filter id={glowId} x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="2.4" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        {RELAY_EDGES.map((edge) => {
+          const isConnected =
+            edge.from === selectedId || edge.to === selectedId;
+          const strokeColor = isConnected
+            ? selectedColor
+            : "rgba(246, 245, 242, 0.32)";
+
+          return (
+            <g key={edge.id}>
+              <path
+                d={edge.d}
+                stroke={
+                  isConnected
+                    ? `${selectedColor}4D`
+                    : "rgba(255, 255, 255, 0.14)"
+                }
+                strokeWidth={isConnected ? 1.6 : 1.25}
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+                className="transition-colors duration-300"
+              />
+
+              <motion.path
+                key={`${edge.id}-${selectedId}-${compact ? "m" : "d"}`}
+                d={edge.d}
+                pathLength={100}
+                stroke={strokeColor}
+                strokeWidth={isConnected ? 2.3 : 1.4}
+                strokeLinecap="round"
+                strokeDasharray={isConnected ? "22 100" : "14 100"}
+                vectorEffect="non-scaling-stroke"
+                filter={isConnected ? `url(#${glowId})` : undefined}
+                initial={
+                  reducedMotion
+                    ? false
+                    : { strokeDashoffset: 22, opacity: isConnected ? 1 : 0.45 }
+                }
+                animate={
+                  reducedMotion
+                    ? { opacity: 0 }
+                    : {
+                        strokeDashoffset: -100,
+                        opacity: isConnected
+                          ? [0.25, 1, 0.95, 0.2]
+                          : [0.1, 0.55, 0.1],
+                      }
+                }
+                transition={
+                  reducedMotion
+                    ? { duration: 0 }
+                    : {
+                        duration: isConnected
+                          ? edge.duration * 0.78
+                          : edge.duration * 1.15,
+                        delay: isConnected ? 0 : edge.delay,
+                        repeat: Infinity,
+                        ease: "linear",
+                      }
+                }
+              />
+            </g>
+          );
+        })}
+
+        {RELAY_SOCKETS.map((pt, i) => {
+          const lit = pt.owner === selectedId;
+          return (
+            <circle
+              key={i}
+              cx={pt.x}
+              cy={pt.y}
+              r={lit ? 3.5 : 2.5}
+              fill={lit ? selectedColor : "rgba(246, 245, 242, 0.34)"}
+              className="transition-colors duration-300"
+            />
+          );
+        })}
+      </svg>
+
+      {/* Service cards — exact same spatial layout, sized compactly on mobile */}
+      {BOARD_NODES.map((node) => {
+        const active = node.id === selectedId;
+        const fixed = Boolean(approvedNodes[node.id]);
+        const nodeAccent = fixed ? "#00bb7f" : node.color;
+        const statusText = fixed ? "Mitigated" : node.statusLabel;
+
+        return (
+          <motion.button
+            key={node.id}
+            type="button"
+            onClick={() => onSelect(node.id)}
+            aria-pressed={active}
+            whileHover={reducedMotion || compact ? undefined : { y: -1.5 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            style={{
+              left: node.pos.x,
+              top: node.pos.y,
+              borderColor: active
+                ? `${nodeAccent}99`
+                : "rgba(255, 255, 255, 0.09)",
+              boxShadow: active
+                ? `inset 0 1px 0 rgba(255,255,255,0.18), 0 0 0 1px ${nodeAccent}33, 0 14px 30px -14px rgba(0,0,0,0.9), 0 0 24px -12px ${nodeAccent}44`
+                : "inset 0 1px 0 rgba(255,255,255,0.08), 0 10px 22px -14px rgba(0,0,0,0.8)",
+            }}
+            className={`group absolute flex w-[35%] cursor-pointer flex-col justify-between overflow-hidden border bg-gradient-to-b from-[#1a1c21]/95 via-[#14161a]/95 to-[#101114]/95 text-left backdrop-blur-md transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+              compact
+                ? "h-[52px] rounded-[12px] px-2.5 py-1.5"
+                : "h-[88px] rounded-[16px] px-3 py-2.5"
+            } ${
+              active ? "z-20" : "z-10 hover:from-[#1f2228]/95 hover:to-[#131519]/95"
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              style={{
+                background: active
+                  ? `linear-gradient(90deg, transparent, ${nodeAccent}AA, transparent)`
+                  : "linear-gradient(90deg, transparent, rgba(255,255,255,0.16), transparent)",
+              }}
+              className="pointer-events-none absolute inset-x-3 top-0 h-px"
+            />
+
+            {compact ? (
+              <div className="flex h-full items-center gap-2">
+                <span
+                  style={{
+                    backgroundColor: `${nodeAccent}1A`,
+                    borderColor: `${nodeAccent}3D`,
+                  }}
+                  className="flex size-6 shrink-0 items-center justify-center rounded-lg border"
+                >
+                  <NodeIcon id={node.id} color={nodeAccent} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-1">
+                    <p className="truncate text-xs leading-4 font-semibold tracking-[-0.01em] text-foreground">
+                      {node.name}
+                    </p>
+                    <span
+                      style={{ backgroundColor: nodeAccent }}
+                      className="size-1.5 shrink-0 rounded-full"
+                    />
+                  </div>
+                  <p className="truncate whitespace-nowrap text-xs leading-4 text-muted-foreground">
+                    {node.tier} · {node.provider}
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center gap-2.5">
+                  <span
+                    style={{
+                      backgroundColor: `${nodeAccent}1A`,
+                      borderColor: `${nodeAccent}3D`,
+                    }}
+                    className="flex size-8 shrink-0 items-center justify-center rounded-xl border"
+                  >
+                    <NodeIcon id={node.id} color={nodeAccent} />
+                  </span>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <p className="truncate text-[13px] leading-4 font-semibold tracking-[-0.01em] whitespace-nowrap text-foreground">
+                        {node.name}
+                      </p>
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/[0.06] px-2 py-0.5 text-xs font-medium text-foreground/85">
+                        <span
+                          style={{ backgroundColor: nodeAccent }}
+                          className="size-1.5 rounded-full"
+                        />
+                        {statusText}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 truncate font-mono text-xs leading-4 text-muted-foreground">
+                      {node.tier} · {node.provider}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 border-t border-white/[0.06] pt-1.5 font-mono text-xs text-muted-foreground">
+                  <span className="inline-flex min-w-0 items-center gap-1.5">
+                    <HardDrive className="size-3 shrink-0 opacity-75" strokeWidth={1.5} aria-hidden="true" />
+                    <span className="truncate">{node.attachment}</span>
+                  </span>
+                  <span className="shrink-0 text-foreground/60">{node.region}</span>
+                </div>
+              </>
+            )}
+          </motion.button>
+        );
+      })}
+    </>
+  );
+}
+
+const MOBILE_BOARD_W = 512;
+
 export function HeroSection() {
   const { open } = useWaitlist();
   const reducedMotion = Boolean(useReducedMotion());
   const heroRef = useRef<HTMLElement>(null);
+  const mobileViewportRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
@@ -295,6 +532,21 @@ export function HeroSection() {
   const [approvedNodes, setApprovedNodes] = useState<Record<string, boolean>>({});
   const [zoom, setZoom] = useState(1);
   const [activeNav, setActiveNav] = useState<string>("board");
+  const [hasDragged, setHasDragged] = useState(false);
+  const [mobileDragMinX, setMobileDragMinX] = useState(-140);
+
+  useEffect(() => {
+    const el = mobileViewportRef.current;
+    if (!el) return;
+    const measure = () => {
+      const vw = el.clientWidth;
+      setMobileDragMinX(Math.min(0, vw - MOBILE_BOARD_W));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const SIDEBAR_ITEMS = [
     { id: "board", label: "Live infra board", icon: LayoutGrid, badge: false },
@@ -362,7 +614,7 @@ export function HeroSection() {
               <div
                 role="group"
                 aria-label="Interactive sample Stepfield full-stack production board"
-                className="grid overflow-hidden rounded-[18px] border border-white/[0.07] bg-[#0d0d0e] text-left text-[13px] leading-5 text-foreground sm:h-[520px] sm:grid-cols-[52px_minmax(0,1fr)] lg:h-[540px] lg:grid-cols-[52px_minmax(0,1fr)_310px]"
+                className="grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[18px] border border-white/[0.07] bg-[#0d0d0e] text-left text-[13px] leading-5 text-foreground sm:h-[520px] sm:grid-cols-[52px_minmax(0,1fr)] lg:h-[540px] lg:grid-cols-[52px_minmax(0,1fr)_310px]"
               >
               {/* Collapsed Left Console Rail Sidebar */}
               <aside
@@ -449,9 +701,56 @@ export function HeroSection() {
               </aside>
 
               {/* Center Dotted Production Topology Canvas */}
-              <div className="sf-board-dots relative flex flex-col overflow-hidden border-b border-white/[0.08] lg:h-full lg:border-r lg:border-b-0">
-                {/* Top bar inside board */}
-                <div className="relative z-20 flex items-center justify-between gap-2 px-4 pt-3">
+              <div className="sf-board-dots relative flex min-w-0 flex-col overflow-hidden border-b border-white/[0.08] lg:h-full lg:border-r lg:border-b-0">
+                {/* Minimal Mobile Console Navbar (< sm) */}
+                <div className="relative z-20 flex h-10 items-center justify-between gap-2 border-b border-white/[0.08] bg-[#101012] px-2.5 sm:hidden">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-md border border-white/[0.1] bg-white/[0.05] text-foreground">
+                      <StepfieldMark size={13} />
+                    </span>
+                    <span className="relative flex size-1.5 shrink-0">
+                      <span className="animate-pulse-ring absolute inline-flex size-full rounded-full bg-accent" />
+                      <span className="relative inline-flex size-1.5 rounded-full bg-accent" />
+                    </span>
+                    <span className="truncate text-xs font-medium text-foreground">
+                      acme-prod
+                    </span>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-1">
+                    {SIDEBAR_ITEMS.slice(0, 3).map((item) => {
+                      const Icon = item.icon;
+                      const active = activeNav === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-label={item.label}
+                          aria-pressed={active}
+                          onClick={() => setActiveNav(item.id)}
+                          className={`flex size-7 cursor-pointer items-center justify-center rounded-md transition-colors ${
+                            active
+                              ? "bg-white/[0.12] text-white"
+                              : "text-muted-foreground hover:text-foreground"
+                          }`}
+                        >
+                          <Icon className="size-3.5" strokeWidth={1.65} aria-hidden="true" />
+                        </button>
+                      );
+                    })}
+                    <button
+                      type="button"
+                      onClick={() => open("board-add")}
+                      aria-label="Connect provider"
+                      className="ml-0.5 flex size-7 cursor-pointer items-center justify-center rounded-md border border-white/[0.12] bg-card text-foreground"
+                    >
+                      <Plus className="size-3.5" strokeWidth={1.65} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Desktop Top Bar Inside Board (sm+) */}
+                <div className="relative z-20 hidden items-center justify-between gap-2 px-4 pt-3 sm:flex">
                   <div className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-muted/95 px-2.5 py-1">
                     <span className="relative flex size-2">
                       <span className="animate-pulse-ring absolute inline-flex size-full rounded-full bg-accent" />
@@ -460,7 +759,7 @@ export function HeroSection() {
                     <span className="text-xs font-medium text-foreground">
                       Always-on Sentinel
                     </span>
-                    <span className="hidden font-mono text-xs text-muted-foreground sm:inline">
+                    <span className="font-mono text-xs text-muted-foreground">
                       · acme-prod (sample)
                     </span>
                   </div>
@@ -480,223 +779,49 @@ export function HeroSection() {
                   className="relative hidden flex-1 origin-center transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:block sm:min-h-[415px] lg:min-h-0"
                   style={{ transform: `scale(${zoom})` }}
                 >
-                  {/* Smooth glowing relay lines with traveling signal pulses (no clunky arrows) */}
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 1000 440"
-                    fill="none"
-                    preserveAspectRatio="none"
-                    className="pointer-events-none absolute inset-0 size-full"
-                  >
-                    <defs>
-                      <filter id="sf-relay-glow" x="-30%" y="-30%" width="160%" height="160%">
-                        <feGaussianBlur stdDeviation="2.4" result="blur" />
-                        <feMerge>
-                          <feMergeNode in="blur" />
-                          <feMergeNode in="SourceGraphic" />
-                        </feMerge>
-                      </filter>
-                    </defs>
-
-                    {RELAY_EDGES.map((edge) => {
-                      const isConnected =
-                        edge.from === selectedId || edge.to === selectedId;
-                      const strokeColor = isConnected
-                        ? selected.color
-                        : "rgba(246, 245, 242, 0.32)";
-
-                      return (
-                        <g key={edge.id}>
-                          {/* Crisp hairline base track */}
-                          <path
-                            d={edge.d}
-                            stroke={
-                              isConnected
-                                ? `${selected.color}4D`
-                                : "rgba(255, 255, 255, 0.12)"
-                            }
-                            strokeWidth={isConnected ? 1.6 : 1.25}
-                            strokeLinecap="round"
-                            vectorEffect="non-scaling-stroke"
-                            className="transition-colors duration-300"
-                          />
-
-                          {/* Luminous traveling relay pulse (ReactBits AgentRelay feel) */}
-                          <motion.path
-                            key={`${edge.id}-${selectedId}`}
-                            d={edge.d}
-                            pathLength={100}
-                            stroke={strokeColor}
-                            strokeWidth={isConnected ? 2.4 : 1.5}
-                            strokeLinecap="round"
-                            strokeDasharray={isConnected ? "22 100" : "14 100"}
-                            vectorEffect="non-scaling-stroke"
-                            filter={isConnected ? "url(#sf-relay-glow)" : undefined}
-                            initial={
-                              reducedMotion
-                                ? false
-                                : { strokeDashoffset: 22, opacity: isConnected ? 1 : 0.45 }
-                            }
-                            animate={
-                              reducedMotion
-                                ? { opacity: 0 }
-                                : {
-                                    strokeDashoffset: -100,
-                                    opacity: isConnected
-                                      ? [0.25, 1, 0.95, 0.2]
-                                      : [0.1, 0.55, 0.1],
-                                  }
-                            }
-                            transition={
-                              reducedMotion
-                                ? { duration: 0 }
-                                : {
-                                    duration: isConnected
-                                      ? edge.duration * 0.78
-                                      : edge.duration * 1.15,
-                                    delay: isConnected ? 0 : edge.delay,
-                                    repeat: Infinity,
-                                    ease: "linear",
-                                  }
-                            }
-                          />
-                        </g>
-                      );
-                    })}
-
-                    {/* Precision port sockets along card edges */}
-                    {RELAY_SOCKETS.map((pt, i) => {
-                      const lit = pt.owner === selectedId;
-                      return (
-                        <circle
-                          key={i}
-                          cx={pt.x}
-                          cy={pt.y}
-                          r={lit ? 3.5 : 2.5}
-                          fill={lit ? selected.color : "rgba(246, 245, 242, 0.3)"}
-                          className="transition-colors duration-300"
-                        />
-                      );
-                    })}
-                  </svg>
-
-                  {/* Smooth finished AgentRelay-inspired service cards */}
-                  {BOARD_NODES.map((node) => {
-                    const active = node.id === selectedId;
-                    const fixed = Boolean(approvedNodes[node.id]);
-                    const nodeAccent = fixed ? "#00bb7f" : node.color;
-                    const statusText = fixed ? "Mitigated" : node.statusLabel;
-
-                    return (
-                      <motion.button
-                        key={node.id}
-                        type="button"
-                        onClick={() => setSelectedId(node.id)}
-                        aria-pressed={active}
-                        whileHover={reducedMotion ? undefined : { y: -1.5 }}
-                        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                        style={{
-                          left: node.pos.x,
-                          top: node.pos.y,
-                          borderColor: active
-                            ? `${nodeAccent}99`
-                            : "rgba(255, 255, 255, 0.09)",
-                          boxShadow: active
-                            ? `inset 0 1px 0 rgba(255,255,255,0.18), 0 0 0 1px ${nodeAccent}33, 0 16px 36px -14px rgba(0,0,0,0.9), 0 0 28px -12px ${nodeAccent}44`
-                            : "inset 0 1px 0 rgba(255,255,255,0.08), 0 10px 24px -14px rgba(0,0,0,0.8)",
-                        }}
-                        className={`group absolute flex h-[88px] w-[35%] cursor-pointer flex-col justify-between overflow-hidden rounded-[16px] border bg-gradient-to-b from-[#1a1c21]/95 via-[#14161a]/95 to-[#101114]/95 px-3 py-2.5 text-left backdrop-blur-md transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
-                          active ? "z-20" : "z-10 hover:from-[#1f2228]/95 hover:to-[#131519]/95"
-                        }`}
-                      >
-                        {/* Subtle top-edge accent shimmer when active */}
-                        <span
-                          aria-hidden="true"
-                          style={{
-                            background: active
-                              ? `linear-gradient(90deg, transparent, ${nodeAccent}AA, transparent)`
-                              : "linear-gradient(90deg, transparent, rgba(255,255,255,0.16), transparent)",
-                          }}
-                          className="pointer-events-none absolute inset-x-4 top-0 h-px"
-                        />
-
-                        <div className="flex items-center gap-2.5">
-                          <span
-                            style={{
-                              backgroundColor: `${nodeAccent}1A`,
-                              borderColor: `${nodeAccent}3D`,
-                            }}
-                            className="flex size-8 shrink-0 items-center justify-center rounded-xl border"
-                          >
-                            <NodeIcon id={node.id} color={nodeAccent} />
-                          </span>
-
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center justify-between gap-1.5">
-                              <p className="truncate text-[13px] leading-4 font-semibold tracking-[-0.01em] whitespace-nowrap text-foreground">
-                                {node.name}
-                              </p>
-                              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/[0.06] px-2 py-0.5 text-xs font-medium text-foreground/85">
-                                <span
-                                  style={{ backgroundColor: nodeAccent }}
-                                  className="size-1.5 rounded-full"
-                                />
-                                {statusText}
-                              </span>
-                            </div>
-                            <p className="mt-0.5 truncate font-mono text-xs leading-4 text-muted-foreground">
-                              {node.tier} · {node.provider}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center justify-between gap-2 border-t border-white/[0.06] pt-1.5 font-mono text-xs text-muted-foreground">
-                          <span className="inline-flex min-w-0 items-center gap-1.5">
-                            <HardDrive className="size-3 shrink-0 opacity-75" strokeWidth={1.5} aria-hidden="true" />
-                            <span className="truncate">{node.attachment}</span>
-                          </span>
-                          <span className="shrink-0 text-foreground/60">{node.region}</span>
-                        </div>
-                      </motion.button>
-                    );
-                  })}
+                  <BoardTopology
+                    selectedId={selectedId}
+                    selectedColor={selected.color}
+                    approvedNodes={approvedNodes}
+                    reducedMotion={reducedMotion}
+                    onSelect={setSelectedId}
+                  />
                 </div>
 
-                {/* Compact Mobile Node Selector Grid */}
-                <div className="grid grid-cols-2 gap-2 p-3.5 sm:hidden">
-                  {BOARD_NODES.map((node) => {
-                    const active = node.id === selectedId;
-                    const fixed = Boolean(approvedNodes[node.id]);
-                    const nodeAccent = fixed ? "#00bb7f" : node.color;
-                    return (
-                      <button
-                        key={node.id}
-                        type="button"
-                        onClick={() => setSelectedId(node.id)}
-                        aria-pressed={active}
-                        style={{
-                          borderColor: active ? `${nodeAccent}99` : undefined,
-                        }}
-                        className={`flex min-h-14 cursor-pointer flex-col justify-between rounded-xl border p-2.5 text-left transition-colors ${
-                          active
-                            ? "bg-card"
-                            : "border-border bg-muted"
-                        }`}
-                      >
-                        <div className="flex items-center gap-1.5">
-                          <NodeIcon id={node.id} color={nodeAccent} />
-                          <span className="truncate text-xs font-medium">{node.name}</span>
-                        </div>
-                        <div className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-                          <span
-                            style={{ backgroundColor: nodeAccent }}
-                            className="size-1.5 rounded-full"
-                          />
-                          <span className="truncate">{node.tier}</span>
-                        </div>
-                      </button>
-                    );
-                  })}
+                {/* Compact Draggable Mobile Spatial Topology (exact same board as desktop) */}
+                <div
+                  ref={mobileViewportRef}
+                  className="relative h-[264px] w-full touch-pan-y overflow-hidden sm:hidden"
+                >
+                  <motion.div
+                    drag="x"
+                    dragConstraints={{ left: mobileDragMinX, right: 0 }}
+                    dragElastic={0.1}
+                    dragMomentum={false}
+                    onDragStart={() => setHasDragged(true)}
+                    style={{ width: `${MOBILE_BOARD_W}px` }}
+                    className="relative h-[264px] shrink-0 cursor-grab active:cursor-grabbing"
+                  >
+                    <BoardTopology
+                      selectedId={selectedId}
+                      selectedColor={selected.color}
+                      approvedNodes={approvedNodes}
+                      reducedMotion={reducedMotion}
+                      compact
+                      onSelect={setSelectedId}
+                    />
+                  </motion.div>
+
+                  {/* Subtle drag affordance pill — fades once user pans the board */}
+                  <div
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute right-2.5 bottom-2.5 z-30 inline-flex items-center gap-1 rounded-full border border-white/[0.14] bg-[#101114]/92 px-2.5 py-1 text-xs font-medium text-foreground/85 backdrop-blur-sm transition-opacity duration-300 ${
+                      hasDragged ? "opacity-0" : "opacity-100"
+                    }`}
+                  >
+                    <MoveHorizontal className="size-3 text-accent" strokeWidth={1.75} />
+                    <span>Drag</span>
+                  </div>
                 </div>
 
                 {/* Bottom-right compact viewport controls (sits cleanly in open pocket below Inngest curve) */}
@@ -742,7 +867,7 @@ export function HeroSection() {
               </div>
 
               {/* Right Always-On Sentinel Log & MCP Inspector (FIXED HEIGHT — never resizes on selection!) */}
-              <div className="flex h-[390px] flex-col bg-muted p-4 lg:h-full">
+              <div className="flex h-[390px] min-w-0 flex-col bg-muted p-4 lg:h-full">
                 <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border pb-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-foreground">

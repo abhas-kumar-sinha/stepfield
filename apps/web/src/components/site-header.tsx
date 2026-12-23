@@ -9,53 +9,58 @@ import {
   ArrowRight,
   Bot,
   ChevronDown,
-  LayoutGrid,
   Radio,
   ShieldCheck,
+  Workflow,
 } from "lucide-react";
 import { StepfieldMark } from "@stepfield/ui/logo";
+import { PlatformNavCard } from "./platform-nav-card";
 import { BrandMark, type BrandMarkId } from "./provider-marks";
 import { useWaitlist } from "./waitlist-provider";
 
 const PLATFORM_MENU_ITEMS = [
   {
-    href: "/platform",
-    label: "Platform overview",
-    desc: "Live infra board, always-on sentinel, and release graph.",
-    icon: LayoutGrid,
+    href: "/#platform",
+    label: "Always-on sentinel",
+    desc: "24/7 logs and root-cause alerts.",
+    icon: Radio,
   },
   {
     href: "/mcp",
     label: "Remote MCP control",
-    desc: "Scoped production tools for Claude Code, Codex, and Cursor.",
+    desc: "Tools for Claude Code, Codex, and Cursor.",
     icon: Bot,
   },
   {
     href: "/#how-it-works",
     label: "Incident pipeline",
-    desc: "How every alert traces, dry-runs, and closes on approval.",
-    icon: Radio,
+    desc: "Trace, dry-run, and human sign-off.",
+    icon: Workflow,
   },
   {
     href: "/#rollout",
     label: "Rollout & guardrails",
-    desc: "Zero-migration OAuth setup and prod-strict policies.",
+    desc: "Zero-migration OAuth and policies.",
     icon: ShieldCheck,
   },
 ] as const;
 
-const FEATURED_INTEGRATIONS: { id: BrandMarkId; name: string }[] = [
-  { id: "github", name: "GitHub" },
-  { id: "vercel", name: "Vercel" },
-  { id: "railway", name: "Railway" },
-  { id: "supabase", name: "Supabase" },
-  { id: "upstash", name: "Upstash" },
-  { id: "sentry", name: "Sentry" },
+const FEATURED_INTEGRATIONS: {
+  id: BrandMarkId;
+  name: string;
+  tint: string;
+}[] = [
+  { id: "github", name: "GitHub", tint: "#f6f5f2" },
+  { id: "vercel", name: "Vercel", tint: "#f6f5f2" },
+  { id: "railway", name: "Railway", tint: "#d8dce3" },
+  { id: "supabase", name: "Supabase", tint: "#3ecf8e" },
+  { id: "cloudflare", name: "Cloudflare", tint: "#f38020" },
+  { id: "aws", name: "AWS", tint: "#ff9900" },
 ];
 
 const DIRECT_LINKS = [
-  { href: "/integrations", label: "Integrations" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/#faq", label: "FAQ" },
 ] as const;
 
 export function SiteHeader() {
@@ -67,7 +72,7 @@ export function SiteHeader() {
   const [mobilePlatformOpen, setMobilePlatformOpen] = useState(true);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const closeTimerRef = useRef<number | null>(null);
-  const headerShellRef = useRef<HTMLDivElement>(null);
+  const navRootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const checkScroll = () => {
@@ -90,17 +95,44 @@ export function SiteHeader() {
     };
     const onPointerDown = (e: MouseEvent) => {
       if (
-        headerShellRef.current &&
-        !headerShellRef.current.contains(e.target as Node)
+        navRootRef.current &&
+        !navRootRef.current.contains(e.target as Node)
       ) {
         setDropdownOpen(false);
       }
     };
+    const onResize = () => {
+      if (window.innerWidth >= 768) {
+        setMenuOpen(false);
+      } else {
+        setDropdownOpen(false);
+      }
+    };
+
     window.addEventListener("keydown", onKey);
     window.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("resize", onResize);
     return () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("resize", onResize);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
     };
   }, []);
 
@@ -118,214 +150,235 @@ export function SiteHeader() {
     }
     closeTimerRef.current = window.setTimeout(() => {
       setDropdownOpen(false);
-    }, 150);
+    }, 160);
   };
 
-  const isPlatformRoute = pathname === "/platform" || pathname === "/mcp";
+  const closeAll = () => {
+    setDropdownOpen(false);
+    setMenuOpen(false);
+  };
+
+  const isPlatformRoute =
+    pathname === "/platform" ||
+    pathname === "/mcp" ||
+    pathname === "/integrations";
 
   return (
     <header
-      className={`pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        docked ? "px-0 pt-0" : "px-3 pt-4 sm:pt-5 lg:pt-6"
+      className={`pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center transition-[padding] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        menuOpen
+          ? "px-0 pt-0 md:px-3 md:pt-4 lg:pt-6"
+          : docked
+            ? "px-0 pt-0"
+            : "px-3 pt-4 sm:pt-5 lg:pt-6"
+      } ${
+        menuOpen && docked ? "md:px-0 md:pt-0" : ""
       }`}
     >
-      {/* Top-edge full-width hairline strip visible only when docked so concave fillets merge seamlessly */}
+      {/* Top-edge hairline strip when docked so concave fillets merge seamlessly */}
       <div
         aria-hidden="true"
         className={`pointer-events-none fixed inset-x-0 top-0 h-[1px] bg-nav transition-opacity duration-300 ${
-          docked ? "opacity-100" : "opacity-0"
+          docked && !menuOpen ? "opacity-100" : "opacity-0"
         }`}
       />
 
       <div
-        ref={headerShellRef}
-        className="pointer-events-auto relative flex w-full max-w-[440px] flex-col items-center md:w-auto md:max-w-none"
+        ref={navRootRef}
+        className={`pointer-events-auto relative flex w-full justify-center transition-[max-width] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] md:w-auto md:max-w-none ${
+          menuOpen ? "max-w-none" : "max-w-[440px]"
+        }`}
       >
-        <div className="relative flex w-full justify-center md:w-auto">
-          {/* Left inverted concave corner fillet (visible when docked to top) */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 22 22"
-            className={`pointer-events-none absolute top-0 -left-[21px] hidden size-[22px] text-nav transition-opacity duration-300 md:block ${
-              docked ? "opacity-100" : "opacity-0"
-            }`}
-          >
-            <path d="M0 0H22V22C22 9.85 12.15 0 0 0Z" fill="currentColor" />
-          </svg>
+        {/* Left inverted concave corner fillet (visible when docked on md+) */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 22 22"
+          className={`pointer-events-none absolute top-0 -left-[21px] hidden size-[22px] text-nav transition-opacity duration-300 md:block ${
+            docked ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <path d="M0 0H22V22C22 9.85 12.15 0 0 0Z" fill="currentColor" />
+        </svg>
 
-          {/* Right inverted concave corner fillet (visible when docked to top) */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 22 22"
-            className={`pointer-events-none absolute top-0 -right-[21px] hidden size-[22px] text-nav transition-opacity duration-300 md:block ${
-              docked ? "opacity-100" : "opacity-0"
-            }`}
-          >
-            <path d="M22 0H0V22C0 9.85 9.85 0 22 0Z" fill="currentColor" />
-          </svg>
+        {/* Right inverted concave corner fillet (visible when docked on md+) */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 22 22"
+          className={`pointer-events-none absolute top-0 -right-[21px] hidden size-[22px] text-nav transition-opacity duration-300 md:block ${
+            docked ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <path d="M22 0H0V22C0 9.85 9.85 0 22 0Z" fill="currentColor" />
+        </svg>
 
-          <div
-            data-docked={docked}
-            className={`w-full bg-nav text-white transition-[border-radius,box-shadow,border-color,padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:w-auto ${
-              docked
-                ? "rounded-t-none rounded-b-[24px] border-x border-b border-white/[0.08] shadow-[0_20px_50px_-14px_rgb(0_0_0/0.85)]"
-                : "rounded-[26px] border border-white/[0.09] shadow-[0_12px_34px_-12px_rgb(0_0_0/0.7)]"
+        {/* Single persistent pill shell that expands smoothly to fullscreen on mobile */}
+        <div
+          data-docked={docked}
+          data-mobile-open={menuOpen}
+          className={`flex w-full flex-col overflow-hidden text-white transition-[height,border-radius,background-color,box-shadow,border-color] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] md:w-auto md:overflow-visible ${
+            menuOpen
+              ? "h-[100dvh] rounded-none border-0 bg-[#121213] shadow-none md:h-auto md:bg-nav"
+              : docked
+                ? "h-[58px] rounded-t-none rounded-b-[24px] border-x border-b border-white/[0.08] bg-nav shadow-[0_20px_50px_-14px_rgb(0_0_0/0.85)]"
+                : "h-[52px] rounded-[26px] border border-white/[0.09] bg-nav shadow-[0_12px_34px_-12px_rgb(0_0_0/0.7)]"
+          } ${
+            docked
+              ? "md:rounded-t-none md:rounded-b-[24px] md:border-x md:border-b md:border-white/[0.08] md:shadow-[0_20px_50px_-14px_rgb(0_0_0/0.85)]"
+              : "md:rounded-[26px] md:border md:border-white/[0.09] md:shadow-[0_12px_34px_-12px_rgb(0_0_0/0.7)]"
+          }`}
+        >
+          {/* Persistent top bar row — exact same pill header stays on top while pill expands */}
+          <nav
+            aria-label="Primary"
+            className={`flex shrink-0 items-center pr-1.5 pl-4 transition-[height] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] sm:pl-5 ${
+              menuOpen
+                ? "h-[60px] pr-3 pl-5"
+                : docked
+                  ? "h-[58px]"
+                  : "h-[52px]"
             }`}
           >
-            <nav
-              aria-label="Primary"
-              className={`flex items-center pr-1.5 pl-4 transition-[height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:pl-5 ${
-                docked ? "h-[58px]" : "h-[52px]"
-              }`}
+            <Link
+              href="/"
+              onClick={closeAll}
+              aria-label="Stepfield home"
+              className="inline-flex shrink-0 items-center gap-2.5 rounded-full text-[16px] leading-none font-semibold tracking-[-0.025em] text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:text-[17px]"
             >
-              <Link
-                href="/"
-                onClick={() => {
-                  setMenuOpen(false);
-                  setDropdownOpen(false);
-                }}
-                aria-label="Stepfield home"
-                className="inline-flex shrink-0 items-center gap-2.5 rounded-full text-[16px] leading-none font-semibold tracking-[-0.025em] text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:text-[17px]"
+              <StepfieldMark size={20} className="text-white" />
+              Stepfield
+            </Link>
+
+            <ul className="ml-7 hidden h-9 items-center gap-1 md:flex lg:ml-10">
+              <li
+                onMouseEnter={openDropdown}
+                onMouseLeave={scheduleCloseDropdown}
               >
-                <StepfieldMark size={20} className="text-white" />
-                Stepfield
-              </Link>
-
-              <ul className="ml-6 hidden h-9 items-center gap-0.5 md:flex lg:ml-9">
-                <li
-                  onMouseEnter={openDropdown}
-                  onMouseLeave={scheduleCloseDropdown}
+                <button
+                  type="button"
+                  aria-expanded={dropdownOpen}
+                  aria-controls="stepfield-platform-menu"
+                  onClick={() => setDropdownOpen((v) => !v)}
+                  className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-4 text-sm leading-none font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    dropdownOpen || isPlatformRoute
+                      ? "bg-white/[0.14] text-white"
+                      : "text-white/75 hover:bg-white/[0.12] hover:text-white"
+                  }`}
                 >
-                  <button
-                    type="button"
-                    aria-expanded={dropdownOpen}
-                    aria-controls="stepfield-platform-menu"
-                    onClick={() => setDropdownOpen((v) => !v)}
-                    className={`inline-flex h-9 cursor-pointer items-center gap-1 rounded-full px-3.5 text-sm leading-none whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                      dropdownOpen || isPlatformRoute
-                        ? "bg-white/[0.1] font-medium text-white"
-                        : "text-white/72 hover:bg-white/[0.08] hover:text-white"
+                  <span>Platform</span>
+                  <ChevronDown
+                    className={`size-3.5 transition-transform duration-200 ${
+                      dropdownOpen ? "rotate-180" : ""
                     }`}
-                  >
-                    <span>Platform</span>
-                    <ChevronDown
-                      className={`size-3.5 transition-transform duration-200 ${
-                        dropdownOpen ? "rotate-180" : ""
-                      }`}
-                      strokeWidth={1.7}
-                      aria-hidden="true"
-                    />
-                  </button>
-                </li>
-
-                {DIRECT_LINKS.map((item) => {
-                  const isActive = pathname === item.href;
-                  return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        onClick={() => setDropdownOpen(false)}
-                        aria-current={isActive ? "page" : undefined}
-                        className={`flex h-9 items-center rounded-full px-3.5 text-sm leading-none whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                          isActive
-                            ? "bg-white/[0.1] font-medium text-white"
-                            : "text-white/72 hover:bg-white/[0.08] hover:text-white"
-                        }`}
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-
-              <div className="ml-auto flex shrink-0 items-center gap-1.5 md:ml-7 lg:ml-9">
-                <Link
-                  href="/#faq"
-                  onClick={() => setDropdownOpen(false)}
-                  className="hidden h-9 items-center rounded-full px-3 text-sm leading-none text-white/70 transition-colors duration-200 hover:bg-white/[0.08] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:flex"
-                >
-                  FAQ
-                </Link>
-
-                {/* Split pill CTA with Stepfield Signal Orange arrow tab */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDropdownOpen(false);
-                    setMenuOpen(false);
-                    open("navbar");
-                  }}
-                  className="group inline-flex h-10 shrink-0 cursor-pointer items-stretch overflow-hidden rounded-full bg-accent text-sm leading-none font-medium whitespace-nowrap transition-transform duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.97]"
-                >
-                  <span className="flex items-center rounded-r-full bg-[#f7f3ec] pr-4 pl-4 text-[#0a0a09] transition-colors duration-200 group-hover:bg-white">
-                    <span className="hidden min-[380px]:inline">Connect stack</span>
-                    <span className="min-[380px]:hidden">Access</span>
-                  </span>
-                  <span className="flex items-center justify-center pr-3 pl-2 text-[#0a0a09]">
-                    <ArrowDownRight
-                      className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  aria-expanded={menuOpen}
-                  aria-controls="mobile-nav-drawer"
-                  aria-label={menuOpen ? "Close menu" : "Open menu"}
-                  onClick={() => setMenuOpen((prev) => !prev)}
-                  className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-white/[0.08] text-white transition-colors duration-200 hover:bg-white/[0.14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden"
-                >
-                  <svg
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
+                    strokeWidth={1.7}
                     aria-hidden="true"
-                    className="size-5"
-                  >
-                    <path
-                      d="M4 7.5h12"
-                      className={`origin-center transition-transform duration-300 [transform-box:fill-box] ${
-                        menuOpen ? "translate-y-[2.5px] rotate-45" : ""
-                      }`}
-                    />
-                    <path
-                      d="M4 12.5h12"
-                      className={`origin-center transition-transform duration-300 [transform-box:fill-box] ${
-                        menuOpen ? "-translate-y-[2.5px] -rotate-45" : ""
-                      }`}
-                    />
-                  </svg>
+                  />
                 </button>
-              </div>
-            </nav>
+              </li>
 
-            {/* Mobile Responsive Drawer with Expandable Platform Sub-Menu */}
-            <AnimatePresence initial={false}>
-              {menuOpen ? (
-                <motion.div
-                  id="mobile-nav-drawer"
-                  initial={reducedMotion ? false : { height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={reducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                  className="overflow-hidden border-t border-white/[0.08] md:hidden"
+              {DIRECT_LINKS.map((item) => {
+                const isActive =
+                  item.href === "/pricing" && pathname === "/pricing";
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onClick={closeAll}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`flex h-9 items-center rounded-full px-4 text-sm leading-none font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                        isActive
+                          ? "bg-white/[0.14] text-white"
+                          : "text-white/75 hover:bg-white/[0.12] hover:text-white"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="ml-auto flex shrink-0 items-center gap-1.5 md:ml-8 lg:ml-10">
+              {/* Split pill CTA — hidden on mobile while menu is expanded so it moves to the bottom */}
+              <button
+                type="button"
+                onClick={() => {
+                  closeAll();
+                  open("navbar");
+                }}
+                className={`group h-10 shrink-0 cursor-pointer items-stretch overflow-hidden rounded-full bg-accent text-sm leading-none font-medium whitespace-nowrap transition-transform duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.97] ${
+                  menuOpen ? "hidden md:inline-flex" : "inline-flex"
+                }`}
+              >
+                <span className="flex items-center rounded-r-full bg-[#f7f3ec] pr-4 pl-4 text-[#0a0a09] transition-colors duration-200 group-hover:bg-white">
+                  <span className="hidden min-[380px]:inline">Connect stack</span>
+                  <span className="min-[380px]:hidden">Access</span>
+                </span>
+                <span className="flex items-center justify-center pr-3 pl-2 text-[#0a0a09]">
+                  <ArrowDownRight
+                    className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                </span>
+              </button>
+
+              {/* Same button morphs smoothly from hamburger ≡ to close × as pill expands */}
+              <button
+                type="button"
+                aria-expanded={menuOpen}
+                aria-controls="mobile-nav-drawer"
+                aria-label={menuOpen ? "Close menu" : "Open menu"}
+                onClick={() => setMenuOpen((prev) => !prev)}
+                className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-white/[0.08] text-white transition-colors duration-200 hover:bg-white/[0.16] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden"
+              >
+                <svg
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                  className="size-5"
                 >
-                  <div className="flex flex-col gap-1 p-3">
+                  <path
+                    d="M4 7.5h12"
+                    className={`origin-center transition-transform duration-300 [transform-box:fill-box] ${
+                      menuOpen ? "translate-y-[2.5px] rotate-45" : ""
+                    }`}
+                  />
+                  <path
+                    d="M4 12.5h12"
+                    className={`origin-center transition-transform duration-300 [transform-box:fill-box] ${
+                      menuOpen ? "-translate-y-[2.5px] -rotate-45" : ""
+                    }`}
+                  />
+                </svg>
+              </button>
+            </div>
+          </nav>
+
+          {/* Expanded Mobile Nav Body (inside the same morphing pill) */}
+          <AnimatePresence initial={false}>
+            {menuOpen ? (
+              <motion.div
+                id="mobile-nav-drawer"
+                initial={reducedMotion ? false : { opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="flex min-h-0 flex-1 flex-col overflow-y-auto border-t border-white/[0.08] px-5 pt-2 pb-6 md:hidden"
+              >
+                <ul className="flex flex-col">
+                  <li className="border-b border-white/[0.09]">
                     <button
                       type="button"
                       aria-expanded={mobilePlatformOpen}
                       onClick={() => setMobilePlatformOpen((v) => !v)}
-                      className="flex h-10 w-full cursor-pointer items-center justify-between rounded-xl px-3 text-sm font-medium text-white/90 transition-colors hover:bg-white/[0.07]"
+                      className="flex min-h-[60px] w-full cursor-pointer items-center justify-between py-4 text-left text-[20px] font-medium tracking-[-0.02em] text-white transition-colors hover:text-white/90"
                     >
                       <span>Platform</span>
                       <ChevronDown
-                        className={`size-4 text-white/60 transition-transform duration-200 ${
+                        className={`size-5 text-white/60 transition-transform duration-200 ${
                           mobilePlatformOpen ? "rotate-180" : ""
                         }`}
                         aria-hidden="true"
@@ -335,11 +388,20 @@ export function SiteHeader() {
                     <AnimatePresence initial={false}>
                       {mobilePlatformOpen ? (
                         <motion.ul
-                          initial={reducedMotion ? false : { height: 0, opacity: 0 }}
+                          initial={
+                            reducedMotion ? false : { height: 0, opacity: 0 }
+                          }
                           animate={{ height: "auto", opacity: 1 }}
-                          exit={reducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                          className="overflow-hidden pl-2"
+                          exit={
+                            reducedMotion
+                              ? { opacity: 0 }
+                              : { height: 0, opacity: 0 }
+                          }
+                          transition={{
+                            duration: 0.22,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          className="overflow-hidden pb-3"
                         >
                           {PLATFORM_MENU_ITEMS.map((item) => {
                             const Icon = item.icon;
@@ -347,17 +409,21 @@ export function SiteHeader() {
                               <li key={item.href}>
                                 <Link
                                   href={item.href}
-                                  onClick={() => setMenuOpen(false)}
-                                  className="flex items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-white/[0.07]"
+                                  onClick={closeAll}
+                                  className="flex items-center gap-3.5 rounded-xl px-2 py-3 text-left transition-colors hover:bg-[#24262d] active:bg-[#2a2d35]"
                                 >
-                                  <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.05] text-white/85">
-                                    <Icon className="size-3.5" strokeWidth={1.65} aria-hidden="true" />
+                                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.05] text-white/90">
+                                    <Icon
+                                      className="size-4.5"
+                                      strokeWidth={1.65}
+                                      aria-hidden="true"
+                                    />
                                   </span>
                                   <span className="min-w-0">
-                                    <span className="block text-sm font-medium text-white">
+                                    <span className="block text-[16px] leading-snug font-medium text-white">
                                       {item.label}
                                     </span>
-                                    <span className="mt-0.5 block text-xs leading-snug text-white/55">
+                                    <span className="mt-0.5 block text-[13px] leading-snug text-white/60">
                                       {item.desc}
                                     </span>
                                   </span>
@@ -368,111 +434,207 @@ export function SiteHeader() {
                         </motion.ul>
                       ) : null}
                     </AnimatePresence>
+                  </li>
 
-                    <div className="my-1 h-px bg-white/[0.07]" />
+                  <li className="border-b border-white/[0.09]">
+                    <Link
+                      href="/integrations"
+                      onClick={closeAll}
+                      className="flex min-h-[60px] items-center justify-between py-4 text-[20px] font-medium tracking-[-0.02em] text-white/90 transition-colors hover:text-white active:text-white"
+                    >
+                      <span>Integrations</span>
+                      <span className="flex items-center gap-2.5">
+                        <span className="flex items-center -space-x-1.5">
+                          {FEATURED_INTEGRATIONS.slice(0, 3).map((item) => (
+                            <span
+                              key={item.id}
+                              style={{ color: item.tint }}
+                              className="flex size-7 items-center justify-center rounded-full border border-white/[0.14] bg-[#1a1b1f]"
+                            >
+                              <BrandMark id={item.id} className="size-3.5" />
+                            </span>
+                          ))}
+                        </span>
+                        <ArrowRight
+                          className="size-4.5 text-white/45"
+                          strokeWidth={1.7}
+                          aria-hidden="true"
+                        />
+                      </span>
+                    </Link>
+                  </li>
 
-                    {[...DIRECT_LINKS, { href: "/#faq", label: "FAQ" }].map((item) => (
+                  {DIRECT_LINKS.map((item) => (
+                    <li
+                      key={item.href}
+                      className="border-b border-white/[0.09]"
+                    >
                       <Link
-                        key={item.href}
                         href={item.href}
-                        onClick={() => setMenuOpen(false)}
-                        className="flex h-10 items-center rounded-xl px-3 text-sm font-medium text-white/80 transition-colors hover:bg-white/[0.07] hover:text-white"
+                        onClick={closeAll}
+                        className="flex min-h-[60px] items-center justify-between py-4 text-[20px] font-medium tracking-[-0.02em] text-white/90 transition-colors hover:text-white active:text-white"
                       >
-                        {item.label}
+                        <span>{item.label}</span>
+                        <ArrowRight
+                          className="size-4.5 text-white/45"
+                          strokeWidth={1.7}
+                          aria-hidden="true"
+                        />
                       </Link>
-                    ))}
-                  </div>
-                </motion.div>
-              ) : null}
-            </AnimatePresence>
-          </div>
+                    </li>
+                  ))}
+                </ul>
+
+                {/* Pinned bottom Platform Overview card + Connect stack CTA at the very bottom */}
+                <div className="mt-auto flex flex-col gap-3 pt-5">
+                  <PlatformNavCard compact onNavigate={closeAll} />
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeAll();
+                      open("mobile-nav");
+                    }}
+                    className="group inline-flex h-12 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#f6f5f2] text-[15px] font-medium text-[#0a0a09] transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98]"
+                  >
+                    <span>Connect stack</span>
+                    <ArrowRight
+                      className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                      strokeWidth={1.8}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </div>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
         </div>
 
-        {/* Desktop Revolte-inspired Floating Platform Dropdown Panel */}
+        {/* Desktop 3-Column Mega Menu — absolutely anchored so pill & fillets never shift */}
         <AnimatePresence>
           {dropdownOpen ? (
             <motion.div
               id="stepfield-platform-menu"
               onMouseEnter={openDropdown}
               onMouseLeave={scheduleCloseDropdown}
-              initial={reducedMotion ? false : { opacity: 0, y: -6, scale: 0.985 }}
+              initial={
+                reducedMotion ? false : { opacity: 0, y: -8, scale: 0.985 }
+              }
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.985 }}
+              exit={
+                reducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: -6, scale: 0.985 }
+              }
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-2.5 hidden w-[640px] overflow-hidden rounded-[22px] border border-white/[0.11] bg-[#16171a]/96 p-4 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_32px_80px_-18px_rgba(0,0,0,0.92)] backdrop-blur-2xl md:block"
+              className="absolute top-full left-1/2 hidden w-[min(736px,calc(100vw-32px))] -translate-x-1/2 pt-2.5 md:block lg:w-[min(980px,calc(100vw-32px))]"
             >
-              <div className="grid grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] gap-4">
-                {/* Left Platform Destinations */}
-                <div>
-                  <p className="px-2.5 pb-2 text-xs font-medium text-muted-foreground">
-                    Platform
-                  </p>
-                  <ul className="space-y-1">
-                    {PLATFORM_MENU_ITEMS.map((item) => {
-                      const Icon = item.icon;
-                      const active = pathname === item.href;
-                      return (
-                        <li key={item.href}>
-                          <Link
-                            href={item.href}
-                            onClick={() => setDropdownOpen(false)}
-                            className={`group flex items-start gap-3 rounded-xl px-2.5 py-2.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
-                              active
-                                ? "bg-white/[0.08]"
-                                : "hover:bg-white/[0.06]"
-                            }`}
-                          >
-                            <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.04] text-foreground/85 transition-colors group-hover:border-white/20 group-hover:text-white">
-                              <Icon className="size-4" strokeWidth={1.6} aria-hidden="true" />
-                            </span>
-                            <span className="min-w-0">
-                              <span className="block text-[13px] leading-snug font-medium text-foreground">
-                                {item.label}
+              <div className="rounded-[22px] border border-white/[0.12] bg-[#111214] p-4 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_32px_84px_-18px_rgba(0,0,0,0.94)] lg:p-4.5">
+                <div className="grid gap-4 md:grid-cols-[minmax(0,1.08fr)_1px_minmax(0,0.95fr)] lg:grid-cols-[minmax(0,1fr)_1px_minmax(0,0.9fr)_360px] lg:gap-5">
+                  {/* Column 1: Tighter Platform surfaces */}
+                  <div className="flex flex-col">
+                    <p className="px-2 pb-1.5 text-xs font-medium text-muted-foreground">
+                      Platform
+                    </p>
+                    <ul className="flex flex-col gap-0.5">
+                      {PLATFORM_MENU_ITEMS.map((item) => {
+                        const Icon = item.icon;
+                        const active = pathname === item.href;
+                        return (
+                          <li key={item.href}>
+                            <Link
+                              href={item.href}
+                              onClick={closeAll}
+                              className={`group/item flex cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2 transition-[background-color,border-color,box-shadow] duration-150 hover:border-white/[0.16] hover:bg-[#24262d] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] focus-visible:border-white/[0.18] focus-visible:bg-[#24262d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                                active
+                                  ? "border-white/[0.12] bg-[#1c1e23]"
+                                  : "border-transparent"
+                              }`}
+                            >
+                              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.04] text-foreground/80 transition-[border-color,background-color,color] duration-150 group-hover/item:border-[#ff7d42]/50 group-hover/item:bg-[#2c1b12] group-hover/item:text-[#ffa273]">
+                                <Icon
+                                  className="size-3.5"
+                                  strokeWidth={1.65}
+                                  aria-hidden="true"
+                                />
                               </span>
-                              <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
-                                {item.desc}
+                              <span className="min-w-0 flex-1">
+                                <span className="block text-[13px] leading-snug font-medium text-foreground transition-colors duration-150 group-hover/item:text-white">
+                                  {item.label}
+                                </span>
+                                <span className="block text-xs leading-snug text-muted-foreground transition-colors duration-150 group-hover/item:text-[#c9c7c0]">
+                                  {item.desc}
+                                </span>
                               </span>
-                            </span>
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
+                              <ArrowRight
+                                className="size-3.5 shrink-0 -translate-x-1 text-white/80 opacity-0 transition-[opacity,transform] duration-150 group-hover/item:translate-x-0 group-hover/item:opacity-100"
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                              />
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
 
-                {/* Right Connected Stack Quick Access */}
-                <div className="flex flex-col justify-between rounded-2xl border border-white/[0.07] bg-[#101114] p-3.5">
-                  <div>
-                    <p className="px-1.5 pb-2.5 text-xs font-medium text-muted-foreground">
+                  {/* Subtle vertical hairline divider */}
+                  <div
+                    aria-hidden="true"
+                    className="hidden h-full w-px bg-white/[0.08] md:block"
+                  />
+
+                  {/* Column 2: Compact airy Integrations list */}
+                  <div className="flex flex-col">
+                    <p className="px-2 pb-1.5 text-xs font-medium text-muted-foreground">
                       Integrations
                     </p>
-                    <div className="grid grid-cols-2 gap-1.5">
+
+                    <ul className="grid grid-cols-2 gap-x-1.5 gap-y-0.5">
                       {FEATURED_INTEGRATIONS.map((item) => (
-                        <Link
-                          key={item.id}
-                          href="/integrations"
-                          onClick={() => setDropdownOpen(false)}
-                          className="flex items-center gap-2 rounded-lg border border-white/[0.06] bg-[#16171b] px-2.5 py-2 text-xs font-medium text-foreground/85 transition-colors hover:border-white/20 hover:text-white"
-                        >
-                          <BrandMark id={item.id} className="size-3.5 shrink-0" />
-                          <span className="truncate">{item.name}</span>
-                        </Link>
+                        <li key={item.id}>
+                          <Link
+                            href="/integrations"
+                            onClick={closeAll}
+                            className="group/int flex cursor-pointer items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-[13px] font-medium whitespace-nowrap text-foreground/85 transition-[background-color,border-color,color,box-shadow] duration-150 hover:border-white/[0.16] hover:bg-[#24262d] hover:text-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] focus-visible:border-white/[0.18] focus-visible:bg-[#24262d] focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                          >
+                            <span
+                              style={{ color: item.tint }}
+                              className="flex size-4 shrink-0 items-center justify-center transition-transform duration-150 group-hover/int:scale-110"
+                            >
+                              <BrandMark id={item.id} className="size-4" />
+                            </span>
+                            <span>{item.name}</span>
+                          </Link>
+                        </li>
                       ))}
+                    </ul>
+
+                    <div className="mt-auto border-t border-white/[0.08] pt-2.5">
+                      <Link
+                        href="/integrations"
+                        onClick={closeAll}
+                        className="group/all inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-transparent px-2.5 py-1.5 text-[13px] font-medium text-foreground/90 transition-[background-color,border-color,color] duration-150 hover:border-white/[0.16] hover:bg-[#24262d] hover:text-white focus-visible:border-white/[0.18] focus-visible:bg-[#24262d] focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      >
+                        <span>All integrations</span>
+                        <ArrowRight
+                          className="size-3.5 transition-transform duration-200 group-hover/all:translate-x-1"
+                          strokeWidth={1.7}
+                          aria-hidden="true"
+                        />
+                      </Link>
                     </div>
                   </div>
 
-                  <Link
-                    href="/integrations"
-                    onClick={() => setDropdownOpen(false)}
-                    className="group mt-3.5 flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.04] px-3 py-2 text-xs font-medium text-foreground transition-colors hover:border-white/20 hover:bg-white/[0.08]"
-                  >
-                    <span>All 14+ integrations</span>
-                    <ArrowRight
-                      className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
-                      strokeWidth={1.7}
-                      aria-hidden="true"
-                    />
-                  </Link>
+                  {/* Column 3 (lg+): Wider Featured Platform Overview card */}
+                  <div className="hidden lg:block">
+                    <PlatformNavCard onNavigate={closeAll} />
+                  </div>
+                </div>
+
+                {/* Tablet (md only): compact Platform Overview card below the two columns */}
+                <div className="mt-4 lg:hidden">
+                  <PlatformNavCard compact onNavigate={closeAll} />
                 </div>
               </div>
             </motion.div>
