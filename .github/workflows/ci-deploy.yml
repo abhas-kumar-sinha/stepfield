@@ -1,0 +1,276 @@
+name: CI & Smart Deploy
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "LICENSE"
+      - ".github/dependabot.yml"
+      - ".vscode/**"
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "LICENSE"
+      - ".github/dependabot.yml"
+      - ".vscode/**"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Which services to rebuild and deploy"
+        required: true
+        type: choice
+        default: auto
+        options:
+          - auto
+          - all
+          - web
+          - api
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stepfield-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    name: Detect affected packages
+    runs-on: ubuntu-latest
+    outputs:
+      web: ${{ steps.filter.outputs.web }}
+      api: ${{ steps.filter.outputs.api }}
+      db_migrations: ${{ steps.filter.outputs.db_migrations }}
+      any_code: ${{ steps.filter.outputs.any_code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: filter
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Manual override on workflow_dispatch
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.target }}" != "auto" ]; then
+            target="${{ inputs.target }}"
+            web=false; api=false
+            if [ "$target" = "all" ] || [ "$target" = "web" ]; then web=true; fi
+            if [ "$target" = "all" ] || [ "$target" = "api" ]; then api=true; fi
+            echo "web=${web}" >> "$GITHUB_OUTPUT"
+            echo "api=${api}" >> "$GITHUB_OUTPUT"
+            echo "db_migrations=false" >> "$GITHUB_OUTPUT"
+            echo "any_code=true" >> "$GITHUB_OUTPUT"
+            echo "Manual target: web=${web}, api=${api}"
+            exit 0
+          fi
+
+          # Determine diff base cleanly (works for PRs, pushes, initial commits, and repo transfers)
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="origin/${{ github.base_ref }}"
+          elif [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${{ github.event.before }}^{commit}" 2>/dev/null; then
+            base="${{ github.event.before }}"
+          else
+            base=""
+          fi
+
+          if [ -z "$base" ]; then
+            echo "No valid diff base; marking all services affected."
+            echo "web=true" >> "$GITHUB_OUTPUT"
+            echo "api=true" >> "$GITHUB_OUTPUT"
+            echo "db_migrations=false" >> "$GITHUB_OUTPUT"
+            echo "any_code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          changed="$(git diff --name-only "$base" "$GITHUB_SHA")"
+          echo "Changed files:"
+          echo "$changed"
+
+          web=false
+          api=false
+          db_migrations=false
+          any_code=false
+
+          if echo "$changed" | grep -qE '^(apps/web/|packages/ui/|dockerfiles/Dockerfile\.web|docker-compose\.yml|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.pnpmfile\.cjs|turbo\.json)'; then
+            web=true
+          fi
+
+          if echo "$changed" | grep -qE '^(apps/api/|packages/auth/|packages/db/|dockerfiles/Dockerfile\.api|docker-compose\.yml|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.pnpmfile\.cjs|turbo\.json)'; then
+            api=true
+          fi
+
+          if echo "$changed" | grep -qE '^packages/db/drizzle/.*\.sql$'; then
+            db_migrations=true
+          fi
+
+          if [ "$web" = "true" ] || [ "$api" = "true" ] || echo "$changed" | grep -qE '^(apps/|packages/)'; then
+            any_code=true
+          fi
+
+          echo "web=${web}" >> "$GITHUB_OUTPUT"
+          echo "api=${api}" >> "$GITHUB_OUTPUT"
+          echo "db_migrations=${db_migrations}" >> "$GITHUB_OUTPUT"
+          echo "any_code=${any_code}" >> "$GITHUB_OUTPUT"
+          echo "Detected: web=${web}, api=${api}, db_migrations=${db_migrations}, any_code=${any_code}"
+
+  verify:
+    name: Typecheck, lint & affected build
+    needs: changes
+    if: needs.changes.outputs.any_code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        # Reads exact version from root package.json "packageManager"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck affected packages
+        env:
+          WEB_CHANGED: ${{ needs.changes.outputs.web }}
+          API_CHANGED: ${{ needs.changes.outputs.api }}
+        run: |
+          if [ "$WEB_CHANGED" = "true" ] && [ "$API_CHANGED" = "true" ]; then
+            pnpm typecheck
+          elif [ "$WEB_CHANGED" = "true" ]; then
+            pnpm turbo run typecheck --filter=web...
+          elif [ "$API_CHANGED" = "true" ]; then
+            pnpm turbo run typecheck --filter=@stepfield/api...
+          else
+            pnpm typecheck
+          fi
+
+      - name: Lint web
+        if: needs.changes.outputs.web == 'true'
+        run: pnpm --filter web lint
+
+      - name: Build web
+        if: needs.changes.outputs.web == 'true'
+        run: pnpm --filter web build
+
+  deploy:
+    name: Deploy changed services to server
+    needs: [changes, verify]
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+      && (needs.changes.outputs.web == 'true' || needs.changes.outputs.api == 'true')
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Warn if SQL migrations changed
+        if: needs.changes.outputs.db_migrations == 'true'
+        run: |
+          echo "::warning::New SQL migrations detected under packages/db/drizzle/. Review and apply manually on the database after deploy."
+
+      - name: Prepare SSH key
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DEPLOY_HOST:-}" ] || [ -z "${DEPLOY_USER:-}" ] || [ -z "${DEPLOY_SSH_KEY:-}" ]; then
+            echo "::error::Missing DEPLOY_HOST, DEPLOY_USER, or DEPLOY_SSH_KEY repository secrets."
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "${DEPLOY_PORT:-22}" -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Sync repo bundle & rebuild only changed services
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          DEPLOY_WEB: ${{ needs.changes.outputs.web }}
+          DEPLOY_API: ${{ needs.changes.outputs.api }}
+        run: |
+          set -euo pipefail
+          PORT="${DEPLOY_PORT:-22}"
+          TARGET_DIR="${DEPLOY_PATH:-/srv/stepfield/repo}"
+          SSH_CMD=(ssh -i ~/.ssh/deploy_key -p "$PORT" -o BatchMode=yes "${DEPLOY_USER}@${DEPLOY_HOST}")
+
+          # Stream clean source archive directly from runner (zero GitHub token needed on the VM,
+          # so transferring this repo to any other GitHub org/account requires zero VM changes).
+          tar \
+            --exclude='./.git' \
+            --exclude='./.github' \
+            --exclude='./node_modules' \
+            --exclude='./.next' \
+            --exclude='./.turbo' \
+            --exclude='./.env' \
+            --exclude='./.env.local' \
+            --exclude='./backup.key' \
+            --exclude='./.agents' \
+            --exclude='./.codex' \
+            --exclude='./.impeccable' \
+            --exclude='./.taste-skill' \
+            -czf /tmp/stepfield-deploy.tar.gz .
+
+          "${SSH_CMD[@]}" "mkdir -p '${TARGET_DIR}' && rm -rf '${TARGET_DIR:?}'/* && tar -xzf - -C '${TARGET_DIR}'" < /tmp/stepfield-deploy.tar.gz
+          rm -f /tmp/stepfield-deploy.tar.gz
+
+          SERVICES=""
+          if [ "$DEPLOY_WEB" = "true" ]; then SERVICES="${SERVICES} stepfield-web"; fi
+          if [ "$DEPLOY_API" = "true" ]; then SERVICES="${SERVICES} stepfield-api"; fi
+
+          echo "Rebuilding & restarting:${SERVICES}"
+          "${SSH_CMD[@]}" bash -s -- "$TARGET_DIR" "$DEPLOY_WEB" "$DEPLOY_API" <<'REMOTE'
+          set -euo pipefail
+          TARGET_DIR="$1"
+          DEPLOY_WEB="$2"
+          DEPLOY_API="$3"
+
+          SERVICES=""
+          if [ "$DEPLOY_WEB" = "true" ]; then SERVICES="${SERVICES} stepfield-web"; fi
+          if [ "$DEPLOY_API" = "true" ]; then SERVICES="${SERVICES} stepfield-api"; fi
+
+          docker compose -f "${TARGET_DIR}/docker-compose.yml" up -d --build ${SERVICES}
+
+          # Verify health before finishing
+          if [ "$DEPLOY_WEB" = "true" ]; then
+            for i in $(seq 1 20); do
+              if wget -qO- http://127.0.0.1:3200/ >/dev/null 2>&1; then
+                echo "stepfield-web healthy."
+                break
+              fi
+              sleep 2
+              if [ "$i" -eq 20 ]; then echo "ERROR: stepfield-web healthcheck failed" >&2; exit 1; fi
+            done
+          fi
+
+          if [ "$DEPLOY_API" = "true" ]; then
+            for i in $(seq 1 20); do
+              if wget -qO- http://127.0.0.1:4200/health >/dev/null 2>&1; then
+                echo "stepfield-api healthy."
+                break
+              fi
+              sleep 2
+              if [ "$i" -eq 20 ]; then echo "ERROR: stepfield-api healthcheck failed" >&2; exit 1; fi
+            done
+          fi
+
+          # Remove dangling build images older than 7 days (keeps recent layers for quick rollback)
+          docker image prune -f --filter "until=168h" >/dev/null || true
+          REMOTE
+
+      - name: Cleanup SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

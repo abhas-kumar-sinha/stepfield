@@ -1,0 +1,69 @@
+export const STEPFIELD_AUTH_ISSUER = "https://auth.stepfield.dev";
+export const STEPFIELD_API_ORIGIN = "https://api.stepfield.dev";
+export const STEPFIELD_CONSOLE_ORIGIN = "https://console.stepfield.dev";
+export const STEPFIELD_MCP_RESOURCE = `${STEPFIELD_API_ORIGIN}/mcp`;
+
+/**
+ * OAuth 2.1 / MCP scopes issued by `auth.stepfield.dev` for Remote MCP clients
+ * (Claude Code, Codex, Cursor).
+ *
+ * Notice mutating scopes are strictly `*:propose`: agents submit proposals to
+ * Stepfield's human-in-the-loop approval queue and never mutate production directly.
+ */
+export const MCP_SCOPES = [
+  "openid",
+  "profile",
+  "email",
+  "offline_access",
+  "releases:read",
+  "logs:read",
+  "spend:read",
+  "approvals:read",
+  "deployments:propose",
+  "env:propose",
+] as const;
+
+export type StepfieldMcpScope = (typeof MCP_SCOPES)[number];
+
+/**
+ * Least-privilege default scopes granted to dynamically registered clients
+ * when optional DCR fallback is enabled.
+ */
+export const MCP_DEFAULT_READ_SCOPES: readonly StepfieldMcpScope[] = [
+  "openid",
+  "profile",
+  "offline_access",
+  "releases:read",
+  "logs:read",
+] as const;
+
+export const MCP_SCOPE_DESCRIPTIONS: Record<StepfieldMcpScope, string> = {
+  openid: "Verify your Stepfield identity",
+  profile: "Read your display name and avatar",
+  email: "Read your email address",
+  offline_access: "Refresh access without signing in again",
+  "releases:read": "Inspect deployments, commits, and release status",
+  "logs:read": "Read runtime logs, errors, and root-cause traces",
+  "spend:read": "View cross-provider spend and scaling forecasts",
+  "approvals:read": "Inspect pending and completed approval requests",
+  "deployments:propose": "Propose rollbacks or deploys for human approval",
+  "env:propose": "Propose environment config changes for human approval",
+};
+
+export function parseScopeClaim(scopeClaim: unknown): Set<string> {
+  if (Array.isArray(scopeClaim)) {
+    return new Set(scopeClaim.map(String));
+  }
+  if (typeof scopeClaim === "string") {
+    return new Set(scopeClaim.split(/\s+/).filter(Boolean));
+  }
+  return new Set();
+}
+
+export function hasAllScopes(
+  scopeClaim: unknown,
+  requiredScopes: readonly string[],
+): boolean {
+  const granted = parseScopeClaim(scopeClaim);
+  return requiredScopes.every((scope) => granted.has(scope));
+}

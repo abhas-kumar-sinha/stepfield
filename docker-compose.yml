@@ -1,0 +1,44 @@
+name: stepfield
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "3"
+
+services:
+  stepfield-api:
+    build:
+      context: .
+      dockerfile: dockerfiles/Dockerfile.api
+    image: stepfield/stepfield-api:local
+    container_name: stepfield-api
+    restart: unless-stopped
+    logging: *default-logging
+    network_mode: host
+    env_file:
+      - ${SECRETS_DIR:-../secrets}/api.env
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4200/health >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  stepfield-web:
+    build:
+      context: .
+      dockerfile: dockerfiles/Dockerfile.web
+    image: stepfield/stepfield-web:local
+    container_name: stepfield-web
+    restart: unless-stopped
+    logging: *default-logging
+    network_mode: host
+    env_file:
+      - ${SECRETS_DIR:-../secrets}/web.env
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3200/ >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 15s

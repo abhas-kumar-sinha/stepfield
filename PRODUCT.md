@@ -11,7 +11,9 @@ web
 `pnpm` + Turborepo v2 monorepo on Node 22+ with latest TypeScript.
 - `apps/web` (`stepfield.dev`): Next.js App Router, TypeScript, Tailwind CSS, `motion`, `lucide-react`. Static/RSC-first marketing surface with zero auth, database, or backend routes.
 - `packages/ui` (`@stepfield/ui`): Internal JIT package exporting `./tokens.css` and `./logo`.
-- Future product workspace slots (not built yet): `apps/app` (TanStack Start + Clerk), `apps/api` (Hono + Clerk JWT + Inngest + Remote MCP), `packages/db` (Drizzle ORM + Neon PostgreSQL).
+- `packages/db` (`@stepfield/db`): Internal JIT package with Drizzle ORM (`pg`), PostgreSQL schemas `auth`, `public`, and `audit`.
+- `packages/auth` (`@stepfield/auth`): Internal JIT package wrapping Better Auth (`1.7.31`) for multi-tenant organizations, RBAC, org-scoped API keys, passkeys, 2FA, platform admin, and Remote MCP OAuth 2.1 (`@better-auth/mcp` + `@better-auth/cimd`).
+- Future product workspace slots (not built yet): `apps/app` (`console.stepfield.dev` — TanStack Start + `@stepfield/auth/client`), `apps/api` (`api.stepfield.dev` + `auth.stepfield.dev` host alias — Hono + `@stepfield/auth/server` + Inngest + Remote MCP).
 
 ## Users
 
