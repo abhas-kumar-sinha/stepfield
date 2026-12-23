@@ -11,18 +11,18 @@ interface RevealProps {
 }
 
 export function Reveal({ children, className, delay = 0, y = 18 }: RevealProps) {
-  const reducedMotion = useReducedMotion();
-
-  if (reducedMotion) {
-    return <div className={className}>{children}</div>;
-  }
+  const reducedMotion = Boolean(useReducedMotion());
 
   return (
     <motion.div
-      initial={{ opacity: 0, y }}
+      initial={reducedMotion ? false : { opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={
+        reducedMotion
+          ? { duration: 0 }
+          : { duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }
+      }
       className={className}
     >
       {children}

@@ -1,26 +1,33 @@
 # Design System — Stepfield (`DESIGN.md`)
 
-## Visual World & Palette
+## Visual World & Palette (Dark-Only)
 
-Light-first architectural surface paired with deep obsidian contrast blocks (`#111110`), warm bone cards (`#F5F3EE`), and living Stepfield Signal Orange (`#FF541F`) atmospheric WebGL2 horizon fields. Supports seamless dark polarity (`.dark`) rooted in `#0A0A09` obsidian and `#361411` deep rust.
+Dark-mode-only obsidian operating layer derived from Arclight's high-contrast `.dark` palette (`#0a0a09` ground, `#151514` muted surface, `#1d1d1b` elevated cards, `#272725` hairlines, `#f6f5f2` warm bone ink, `#a4a29c` muted ink, `#ff7d42` signal ember).
 
-- **Tokens (`packages/ui/src/tokens.css`)**:
-  - **Light polarity (default)**: `--background: #FFFFFF`, `--foreground: #0C0C0D`, `--muted: #F5F3EE`, `--muted-foreground: #5C5954`, `--card: #FFFFFF`, `--border: #E8E5DE`, `--surface: #111110`, `--surface-foreground: #F7F3EC`, `--nav: #111110`.
-  - **Dark polarity (`.dark`)**: `--background: #0A0A09`, `--foreground: #F7F3EC`, `--muted: #151413`, `--muted-foreground: #A39E96`, `--card: #1C1B19`, `--border: #282624`, `--surface: #1C1B19`, `--nav: #1F1E1C`.
-  - **Brand Signal & Ember**: `--accent: #FF541F`, `--accent-soft: #FDECE3`, `--accent-ink: #B8380D`, `--rust: #361411`.
-  - **Atmospheric Horizon Field (`LightField`)**: `--field-base: #F4F1EB`, `--field-warm: #FFE0BD`, `--field-mid: #FFB482`, `--field-deep: #FF7B52`, `--field-spark: #FF7E47`, `--field-spark-lit: #FFFFFF`, `--grid-line: rgba(255, 255, 255, 0.36)`.
-  - **Obsidian Card Glow (`CardGlow`)**: `--glow-core: #FFF2E3`, `--glow-warm: #FFB169`, `--glow-mid: #FF541F`, `--glow-deep: #361411`.
+- **Global Tokens (`packages/ui/src/tokens.css`)**:
+  - **Obsidian polarity**: `--background: #0a0a09`, `--foreground: #f6f5f2`, `--muted: #151514`, `--muted-foreground: #a4a29c`, `--card: #1d1d1b`, `--border: #272725`, `--surface: #1f1f1d`, `--nav: #232321`.
+  - **Brand Signal & Rust**: `--accent: #ff7d42`, `--accent-hover: #ff9460`, `--accent-foreground: #111110`, `--accent-soft: #2a1a10`, `--accent-ink: #ffa273`, `--rust: #451c10`.
+  - **Hero & Closing CTA Horizon (`LightField`)**: `--field-base: #121110`, `--field-warm: #451c10`, `--field-mid: #ad421a`, `--field-deep: #e37230`, `--field-spark: #b55d2d`, `--field-spark-lit: #f2ad78`, `--grid-line: #ffffff0b`.
+  - **Pro Pricing Card Glow (`CardGlow`)**: `--glow-core: #fff2e3`, `--glow-warm: #ffb169`, `--glow-mid: #f1601f`, `--glow-deep: #96301a`.
+  - **Lower Interactive Metallic Stages (`OrganicMist`)**: Brushed anodized alloy palettes (`titanium`, `cobalt-steel`, `steel-teal`, `champagne-bronze`, `pewter-sage`, `copper-alloy`, `obsidian`) rendered in WebGL2 with specular relief normals, diagonal sheen bands, halftone option, and film grain.
 
-## Identity & Typography
+## Layout, Spacing & Typography Contract
 
-- **Logo (`packages/ui/src/logo.tsx`)**: Monochrome negative-space stepped staircase square mark paired with tight geometric `Stepfield` wordmark (`currentColor`).
-- **Typography**:
-  - **Display & UI (`--font-sans`)**: `Schibsted Grotesk` (`400`, `500`, `600`, `700`) with balanced headings and `-0.04em` display tracking (`clamp(2.5rem, 5.6vw, 4.5rem)` hero H1; `clamp(2rem, 4vw, 3.25rem)` section H2).
-  - **Code & Telemetry (`--font-mono`)**: `JetBrains Mono` (`400`, `500`, `tabular-nums`) for commit SHAs, timestamps, command shortcuts, and MCP payloads.
+- **Standard Container**: `mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10` across all page sections (hero outer card uses `max-w-[1800px] px-2 sm:px-3`).
+- **Vertical Rhythm**:
+  - Opening thesis (`StatementSection`): `py-24 sm:py-32 lg:py-36`.
+  - Standalone sections (`OperatingModelSection`, `PipelineSection`, `FaqSection`): `py-14 sm:py-20 lg:py-24`.
+  - Coupled platform showcase (`PlatformHubSection` + `StackHubSection`): `pt-14 pb-5 sm:pt-20 sm:pb-6 lg:pt-24 lg:pb-8` followed immediately by `pt-0 pb-16 sm:pb-24 lg:pb-28`.
+  - Closing CTA: `pt-8 pb-14 sm:pt-12 sm:pb-20`.
+- **Typography (`Schibsted Grotesk` + `JetBrains Mono`)**:
+  - Hero `<h1>`: `clamp(2.4rem, 5vw, 4rem)`, `leading-[1.04]`, `tracking-[-0.038em]`, `font-medium`.
+  - Section `<h2>`: `clamp(1.75rem, 3.4vw, 2.75rem)`, `leading-[1.08]`, `tracking-[-0.03em]`, `font-medium`.
+  - Lead body copy: `15px–17px`, `leading-[1.6]`, `text-muted-foreground`.
+  - Minimum UI text size: `12px` (`text-xs`, `tabular-nums` for telemetry/counters).
 
-## Signature Surfaces & Motion
+## Signature Surfaces & Responsive Patterns
 
-- **Floating Obsidian Pill Navigation**: Centered fixed dark pill (`rounded-[26px] bg-nav`) with sliding active/hover highlight indicator and white pill CTA.
-- **Luminous Horizon Field + 28px Grid**: Full-bleed rounded Hero and Closing CTA canvases backed by a WebGL2 fBM horizon shader with pointer-reactive grid cell shimmer and a masked `28px × 28px` fine square grid.
-- **Rising Ember Rim Glow**: Featured dark governance card illuminated from below by a WebGL2 SDF rounded-box rim + rising flame shader (`--glow-core` → `--glow-warm` → `--glow-mid` → `--glow-deep`).
-- **Motion & Accessibility**: Exponential ease-out (`cubic-bezier(0.22, 1, 0.36, 1)`), Motion springs (`stiffness: 480, damping: 40`), full `prefers-reduced-motion: reduce` support, WCAG 2.1 AA contrast, and zero fabricated metrics, customer quotes, stock photos, eyebrows, or uppercase mono labels.
+- **Scroll-Morphing Top-Docked Notch Navbar**: Floating pill over hero (`Platform`, `MCP`, `Pricing`, `FAQ`, split CTA); docks smoothly to `top: 0` with concave outer SVG corner fillets once `window.scrollY > 12`.
+- **Bottom-Bleeding Parallax Hero Console**: Clipped flush to the rounded hero card bottom edge (`h-[320px] sm:h-[385px] lg:h-[430px]`) with `useScroll` + `useTransform([0, 1], [0, -110])` parallax over a `540px` console containing a `52px` collapsed left rail, dotted `AgentRelay`-style full-stack topology (`Frontend → Backend → Redis / Inngest → Database`), and fixed-height Always-On Sentinel Inspector.
+- **Fixed-Height Proportionally Scaled Interactive Stages**: `PlatformHubSection` locks stage height (`h-[430px] sm:h-[580px] lg:h-[690px]`) and scales its `448px × 516px` studio window via `ResizeObserver` so switching across all 6 distinct modals never shifts layout height. On `< lg`, capability copy renders bare (no card frame) above a 6-segment horizontal story progress bar.
+- **Sleek 2-Row Opposite-Direction Logo Marquee**: Thin dark frosted monochrome logo tiles (`56×72px` / `62×82px`) with smooth edge masks and an Awwwards-style blur + centered frosted pill CTA (`View all integrations ↗`) revealed on hover.

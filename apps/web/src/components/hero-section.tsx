@@ -1,291 +1,321 @@
 "use client";
 
-import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useRef, useState } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "motion/react";
 import {
   Activity,
-  AlertTriangle,
   ArrowRight,
+  Bell,
   Bot,
   Check,
-  CheckCircle2,
-  ChevronsUpDown,
-  Clock,
-  Cpu,
+  Coins,
   Database,
-  FileCode2,
   GitBranch,
-  GitCommitHorizontal,
   Globe,
+  HardDrive,
   Layers,
-  ListChecks,
-  PanelRight,
-  Search,
-  Send,
+  LayoutGrid,
+  Maximize2,
+  Minus,
+  PanelLeft,
+  Plus,
+  Radio,
+  Server,
   ShieldCheck,
   Terminal,
+  Workflow,
+  Zap,
 } from "lucide-react";
 import { StepfieldMark } from "@stepfield/ui/logo";
 import { LightField } from "./light-field";
 import { useWaitlist } from "./waitlist-provider";
 
-type ServiceKey = "checkout-api" | "billing-worker" | "edge-gateway" | "mcp-approvals";
+type NodeId =
+  | "web-app"
+  | "core-api"
+  | "redis-cache"
+  | "postgres-db"
+  | "inngest-worker";
 
-interface TimelineEntry {
-  id: string;
-  actor: string;
-  source: string;
-  time: string;
-  body: string;
-  kind: "deploy" | "alert" | "agent";
-  attachment?: { title: string; meta: string };
-  pills?: { label: string; highlight?: boolean }[];
-}
-
-interface ServiceView {
-  id: ServiceKey;
+interface BoardNode {
+  id: NodeId;
+  tier: string;
   name: string;
-  subtitle: string;
-  release: string;
-  unread?: boolean;
-  summary: string;
-  gates: { title: string; detail: string }[];
-  stack: { name: string; status: "ok" | "warn" }[];
-  entries: TimelineEntry[];
+  provider: string;
+  color: string;
+  status: "online" | "alert" | "warn";
+  statusLabel: string;
+  attachment: string;
+  sha: string;
+  region: string;
+  sentinelNote: string;
+  logs: { time: string; level: "info" | "warn" | "err"; msg: string }[];
+  mcpAction: string | null;
+  pos: { x: string; y: string };
 }
 
-const SERVICE_VIEWS: Record<ServiceKey, ServiceView> = {
-  "checkout-api": {
-    id: "checkout-api",
-    name: "checkout-api",
-    subtitle: "rel_2026_041 · main@9c4a12f",
-    release: "rel_2026_041",
-    summary: "Correlated deploy, database pooler metrics, and Stripe webhook errors across Vercel, Supabase, and Sentry.",
-    gates: [
-      { title: "SSL & DNS checks", detail: "Cloudflare · 14/14 passing" },
-      { title: "Env & secrets parity", detail: "Vercel ↔ Railway · synced" },
-    ],
-    stack: [
-      { name: "Vercel", status: "ok" },
-      { name: "Supabase", status: "warn" },
-      { name: "Sentry", status: "warn" },
-      { name: "Stripe", status: "ok" },
-    ],
-    entries: [
-      {
-        id: "e1",
-        actor: "Vercel Deploy",
-        source: "dpl_9c4a12f",
-        time: "14:18",
-        kind: "deploy",
-        body: "Promoted production build across edge regions from GitHub main. All pre-deploy readiness checks passed.",
-        attachment: {
-          title: "PR #418 · Retry idempotency key on Stripe webhooks",
-          meta: "GitHub · merged 14:15 UTC",
-        },
-      },
-      {
-        id: "e2",
-        actor: "Sentry + Supabase",
-        source: "Root cause linked",
-        time: "14:21",
-        kind: "alert",
-        body: "18 webhook 502 timeouts correlated to rel_2026_041. Connection pooler saturated at 40/40 active slots.",
-        pills: [
-          { label: "Root cause: rel_2026_041", highlight: true },
-          { label: "p95 +420ms" },
-        ],
-      },
-      {
-        id: "e3",
-        actor: "Claude Code via MCP",
-        source: "Approval requested",
-        time: "14:22",
-        kind: "agent",
-        body: "Proposed raising db-primary pool ceiling to 64 and rolling checkout-api back to dpl_8b2f09a pending review.",
-      },
-    ],
-  },
-  "billing-worker": {
-    id: "billing-worker",
-    name: "billing-worker",
-    subtitle: "rel_2026_039 · main@4e2c8a1",
-    release: "rel_2026_039",
-    unread: true,
-    summary: "Background invoice sync and transactional receipt jobs across Railway, Inngest, Stripe, and Resend.",
-    gates: [
-      { title: "Queue depth ceiling", detail: "Inngest · 12 active runs" },
-      { title: "DKIM & bounce rate", detail: "Resend · 99.8% delivered" },
-    ],
-    stack: [
-      { name: "Railway", status: "ok" },
-      { name: "Inngest", status: "ok" },
-      { name: "Resend", status: "ok" },
-      { name: "Stripe", status: "ok" },
-    ],
-    entries: [
-      {
-        id: "b1",
-        actor: "Railway Release",
-        source: "srv_billing_039",
-        time: "13:04",
-        kind: "deploy",
-        body: "Rolled out worker container with batch webhook flush enabled. Zero dropped jobs during drain.",
-        attachment: {
-          title: "inngest/invoice-reconcile.ts",
-          meta: "Commit 4e2c8a1 · +48 −19 lines",
-        },
-      },
-      {
-        id: "b2",
-        actor: "Spend Forecast",
-        source: "Upstash + Railway",
-        time: "13:30",
-        kind: "alert",
-        body: "Queue read throughput increased 24% after batching; monthly run-rate stays within forecasted ceiling.",
-        pills: [
-          { label: "Within budget", highlight: true },
-          { label: "$412 / mo est." },
-        ],
-      },
-      {
-        id: "b3",
-        actor: "Codex via MCP",
-        source: "Read-only inspection",
-        time: "13:45",
-        kind: "agent",
-        body: "Verified retry backoff configuration against Stripe rate limits. No production mutation requested.",
-      },
-    ],
-  },
-  "edge-gateway": {
-    id: "edge-gateway",
-    name: "edge-gateway",
-    subtitle: "rel_2026_040 · edge@7f910b2",
-    release: "rel_2026_040",
-    summary: "DNS routing, TLS certificates, rate limiting, and Redis session lookups on Cloudflare and Upstash.",
-    gates: [
-      { title: "TLS certificate expiry", detail: "Cloudflare · 84 days left" },
-      { title: "Global synthetic checks", detail: "Better Stack · 6/6 regions" },
-    ],
-    stack: [
-      { name: "Cloudflare", status: "ok" },
-      { name: "Upstash", status: "ok" },
-      { name: "Better Stack", status: "ok" },
-      { name: "PostHog", status: "ok" },
-    ],
-    entries: [
-      {
-        id: "g1",
-        actor: "Cloudflare Worker",
-        source: "edge_7f910b2",
-        time: "11:12",
-        kind: "deploy",
-        body: "Deployed updated cache headers for public documentation routes. Origin hit rate dropped 41%.",
-        attachment: {
-          title: "wrangler.toml · edge cache rules",
-          meta: "Verified across 3 zones",
-        },
-      },
-      {
-        id: "g2",
-        actor: "Better Stack",
-        source: "Synthetic probe",
-        time: "11:15",
-        kind: "alert",
-        body: "Global edge latency dropped to 34ms median across US-East, EU-Central, and AP-South.",
-        pills: [
-          { label: "All probes green", highlight: true },
-          { label: "34ms median" },
-        ],
-      },
-    ],
-  },
-  "mcp-approvals": {
-    id: "mcp-approvals",
-    name: "mcp-approvals",
-    subtitle: "2 pending · human sign-off required",
-    release: "policy_prod_v3",
-    unread: true,
-    summary: "Scoped MCP tool requests from Claude Code, Codex, and Cursor awaiting human approval before execution.",
-    gates: [
-      { title: "Prod write gate", detail: "Human sign-off enforced" },
-      { title: "Audit stream", detail: "Immutable · signed entries" },
-    ],
-    stack: [
-      { name: "Claude Code", status: "warn" },
-      { name: "Cursor", status: "ok" },
-      { name: "Codex", status: "ok" },
-      { name: "GitHub", status: "ok" },
-    ],
-    entries: [
-      {
-        id: "m1",
-        actor: "Claude Code",
-        source: "mcp: deploy.rollback",
-        time: "14:22",
-        kind: "agent",
-        body: "Requested rollback of checkout-api from dpl_9c4a12f to dpl_8b2f09a with env diff attached.",
-        attachment: {
-          title: "Diff: POOL_MAX 40 → 64 · checkout-api",
-          meta: "Scope: production · requires 1 approver",
-        },
-      },
-      {
-        id: "m2",
-        actor: "Cursor",
-        source: "mcp: env.verify",
-        time: "14:09",
-        kind: "deploy",
-        body: "Inspected STRIPE_WEBHOOK_SECRET parity across preview and production. Read-only policy allowed automatically.",
-        pills: [
-          { label: "Auto-allowed (read)", highlight: true },
-          { label: "Audited" },
-        ],
-      },
-    ],
-  },
-};
+interface RelayEdge {
+  id: string;
+  from: NodeId;
+  to: NodeId;
+  d: string;
+  duration: number;
+  delay: number;
+}
 
-const SERVICE_LIST: ServiceKey[] = [
-  "checkout-api",
-  "billing-worker",
-  "edge-gateway",
-  "mcp-approvals",
+/**
+ * Spatial production topology:
+ * Row 1: Frontend (upper-left) <-> Backend (upper-right, same level)
+ * Row 2: Redis (below Frontend via 2 relay lines) <-> Inngest (below Backend)
+ * Row 3: Database (below Redis, connected from both Redis bottom & Inngest)
+ */
+const BOARD_NODES: BoardNode[] = [
+  {
+    id: "web-app",
+    tier: "Frontend",
+    name: "web-app",
+    provider: "Vercel",
+    color: "#d8e1ec",
+    status: "online",
+    statusLabel: "Online",
+    attachment: "main@9c4a12f",
+    sha: "dpl_9c4a12f",
+    region: "14 edge POPs",
+    sentinelNote:
+      "Frontend build healthy. Downstream latency rose +380ms on POST /api/checkout after PR #418 deployed core-api.",
+    logs: [
+      { time: "14:18:04", level: "info", msg: "Build dpl_9c4a12f promoted" },
+      { time: "14:21:12", level: "warn", msg: "/api/checkout upstream 502" },
+      { time: "14:21:40", level: "info", msg: "Edge cache hit ratio 94.2%" },
+    ],
+    mcpAction: null,
+    pos: { x: "5%", y: "6%" },
+  },
+  {
+    id: "core-api",
+    tier: "Backend",
+    name: "core-api",
+    provider: "Railway",
+    color: "#ff7d42",
+    status: "alert",
+    statusLabel: "502 Spike",
+    attachment: "PR #418 · pool_max=40",
+    sha: "srv_api_418",
+    region: "us-east-1",
+    sentinelNote:
+      "Sentinel correlated 18 webhook 502s to PR #418 lowering pool_max from 64 to 40. MCP rollback diff ready for approval.",
+    logs: [
+      { time: "14:18:19", level: "info", msg: "Boot · pool_max=40 loaded" },
+      { time: "14:21:03", level: "err", msg: "pg-pool timeout (40/40 busy)" },
+      { time: "14:21:09", level: "err", msg: "POST /webhooks/stripe 502" },
+    ],
+    mcpAction: "Approve rollback + pool_max → 64",
+    pos: { x: "59%", y: "6%" },
+  },
+  {
+    id: "redis-cache",
+    tier: "Redis",
+    name: "redis-cache",
+    provider: "Upstash",
+    color: "#f5b942",
+    status: "online",
+    statusLabel: "Online",
+    attachment: "redis-volume",
+    sha: "up_rd_882",
+    region: "global-primary",
+    sentinelNote:
+      "Key hit rate 99.1%, p95 latency 1.2ms. Idempotency locks holding steady while core-api retries back off.",
+    logs: [
+      { time: "14:19:00", level: "info", msg: "TTL sweep · 0 evictions" },
+      { time: "14:21:15", level: "info", msg: "1,420 ops/s · mem 34%" },
+      { time: "14:21:42", level: "info", msg: "Replication lag 0.4ms" },
+    ],
+    mcpAction: null,
+    pos: { x: "5%", y: "40%" },
+  },
+  {
+    id: "inngest-worker",
+    tier: "BG Worker",
+    name: "inngest-worker",
+    provider: "Inngest",
+    color: "#46bfa6",
+    status: "online",
+    statusLabel: "Retrying",
+    attachment: "3 queued jobs",
+    sha: "fn_worker_v9",
+    region: "us-east durable",
+    sentinelNote:
+      "Durable retry queue buffered 3 failed Stripe webhook jobs so zero customer invoices were dropped during the 502 spike.",
+    logs: [
+      { time: "14:21:10", level: "warn", msg: "invoice.paid retry #2 (+30s)" },
+      { time: "14:21:48", level: "info", msg: "Worker concurrency steady" },
+      { time: "14:22:01", level: "info", msg: "Dead-letter queue empty" },
+    ],
+    mcpAction: null,
+    pos: { x: "59%", y: "40%" },
+  },
+  {
+    id: "postgres-db",
+    tier: "Database",
+    name: "postgres-db",
+    provider: "Supabase",
+    color: "#7aa6e8",
+    status: "warn",
+    statusLabel: "Pool 96%",
+    attachment: "postgres-volume",
+    sha: "pg_16_main",
+    region: "aws-us-east-1",
+    sentinelNote:
+      "Active pooler connections saturated 3m after core-api deploy. Zero slow queries; bottleneck is client pool ceiling.",
+    logs: [
+      { time: "14:20:44", level: "warn", msg: "pgbouncer at 38/40 slots" },
+      { time: "14:21:02", level: "warn", msg: "14 waiting API clients" },
+      { time: "14:21:20", level: "info", msg: "Disk IOPS nominal (22%)" },
+    ],
+    mcpAction: "Approve pooler bump (64 slots)",
+    pos: { x: "5%", y: "74%" },
+  },
 ];
 
-function EntryBadge({ kind }: { kind: TimelineEntry["kind"] }) {
-  if (kind === "deploy") {
-    return (
-      <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-foreground/70 ring-1 ring-foreground/[0.08]">
-        <GitCommitHorizontal className="size-4" strokeWidth={1.5} aria-hidden="true" />
-      </span>
-    );
+const RELAY_EDGES: RelayEdge[] = [
+  // Frontend -> Backend (same-level top horizontal relay — frontend ONLY talks to backend)
+  {
+    id: "fe-be",
+    from: "web-app",
+    to: "core-api",
+    d: "M 400 66 L 590 66",
+    duration: 2.2,
+    delay: 0,
+  },
+  // Backend -> Redis (2 parallel smooth curved relay tracks through the center corridor)
+  {
+    id: "be-redis-1",
+    from: "core-api",
+    to: "redis-cache",
+    d: "M 642 106 C 642 146, 212 134, 212 176",
+    duration: 2.35,
+    delay: 0.15,
+  },
+  {
+    id: "be-redis-2",
+    from: "redis-cache",
+    to: "core-api",
+    d: "M 258 176 C 258 144, 678 156, 678 106",
+    duration: 2.55,
+    delay: 0.75,
+  },
+  // Redis bottom -> Database top
+  {
+    id: "redis-db",
+    from: "redis-cache",
+    to: "postgres-db",
+    d: "M 235 256 L 235 326",
+    duration: 1.85,
+    delay: 0.3,
+  },
+  // Backend bottom -> Inngest top
+  {
+    id: "be-inngest",
+    from: "core-api",
+    to: "inngest-worker",
+    d: "M 800 106 L 800 176",
+    duration: 1.9,
+    delay: 0.25,
+  },
+  // Inngest left -> Redis right
+  {
+    id: "inngest-redis",
+    from: "inngest-worker",
+    to: "redis-cache",
+    d: "M 590 216 L 400 216",
+    duration: 2.35,
+    delay: 0.55,
+  },
+  // Inngest bottom -> Database right (smooth sweeping cubic Bezier curve)
+  {
+    id: "inngest-db",
+    from: "inngest-worker",
+    to: "postgres-db",
+    d: "M 755 256 C 755 365, 625 365, 400 365",
+    duration: 2.75,
+    delay: 0.4,
+  },
+];
+
+const RELAY_SOCKETS = [
+  { x: 400, y: 66, owner: "web-app" as NodeId },
+  { x: 590, y: 66, owner: "core-api" as NodeId },
+  { x: 642, y: 106, owner: "core-api" as NodeId },
+  { x: 678, y: 106, owner: "core-api" as NodeId },
+  { x: 212, y: 176, owner: "redis-cache" as NodeId },
+  { x: 258, y: 176, owner: "redis-cache" as NodeId },
+  { x: 235, y: 256, owner: "redis-cache" as NodeId },
+  { x: 235, y: 326, owner: "postgres-db" as NodeId },
+  { x: 800, y: 106, owner: "core-api" as NodeId },
+  { x: 800, y: 176, owner: "inngest-worker" as NodeId },
+  { x: 590, y: 216, owner: "inngest-worker" as NodeId },
+  { x: 400, y: 216, owner: "redis-cache" as NodeId },
+  { x: 755, y: 256, owner: "inngest-worker" as NodeId },
+  { x: 400, y: 365, owner: "postgres-db" as NodeId },
+];
+
+function NodeIcon({ id, color }: { id: NodeId; color: string }) {
+  const style = { color };
+  switch (id) {
+    case "web-app":
+      return <Globe className="size-3.5" style={style} strokeWidth={1.7} aria-hidden="true" />;
+    case "core-api":
+      return <Server className="size-3.5" style={style} strokeWidth={1.7} aria-hidden="true" />;
+    case "redis-cache":
+      return <Zap className="size-3.5" style={style} strokeWidth={1.7} aria-hidden="true" />;
+    case "postgres-db":
+      return <Database className="size-3.5" style={style} strokeWidth={1.7} aria-hidden="true" />;
+    case "inngest-worker":
+      return <Workflow className="size-3.5" style={style} strokeWidth={1.7} aria-hidden="true" />;
   }
-  if (kind === "alert") {
-    return (
-      <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent ring-1 ring-accent/20">
-        <AlertTriangle className="size-4" strokeWidth={1.5} aria-hidden="true" />
-      </span>
-    );
-  }
-  return (
-    <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
-      <Bot className="size-4" strokeWidth={1.5} aria-hidden="true" />
-    </span>
-  );
 }
 
 export function HeroSection() {
   const { open } = useWaitlist();
-  const reducedMotion = useReducedMotion();
-  const [activeService, setActiveService] = useState<ServiceKey>("checkout-api");
-  const [approved, setApproved] = useState(false);
+  const reducedMotion = Boolean(useReducedMotion());
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const parallaxY = useTransform(scrollYProgress, [0, 1], [0, -110]);
 
-  const view = SERVICE_VIEWS[activeService];
+  const [selectedId, setSelectedId] = useState<NodeId>("core-api");
+  const [approvedNodes, setApprovedNodes] = useState<Record<string, boolean>>({});
+  const [zoom, setZoom] = useState(1);
+  const [activeNav, setActiveNav] = useState<string>("board");
+
+  const SIDEBAR_ITEMS = [
+    { id: "board", label: "Live infra board", icon: LayoutGrid, badge: false },
+    { id: "sentinel", label: "Always-on sentinel", icon: Radio, badge: true },
+    { id: "graph", label: "Release graph", icon: GitBranch, badge: false },
+    { id: "mcp", label: "Remote MCP", icon: Bot, badge: false },
+    { id: "spend", label: "Cloud spend", icon: Coins, badge: false },
+  ];
+
+  const selected =
+    BOARD_NODES.find((node) => node.id === selectedId) ?? BOARD_NODES[1];
+  const isApproved = Boolean(approvedNodes[selected.id]);
 
   return (
-    <section id="top" aria-labelledby="hero-title" className="px-2 pt-2 sm:px-3 sm:pt-3">
+    <section
+      ref={heroRef}
+      id="hero-section"
+      aria-labelledby="hero-title"
+      className="px-2 pt-2 sm:px-3 sm:pt-3"
+    >
+      {/* Exact Arclight hero outer frame & LightField horizon */}
       <div className="relative isolate mx-auto max-w-[1800px] overflow-hidden rounded-[28px] sm:rounded-[36px] lg:rounded-[40px]">
         <LightField
           className="[--field-ceiling:490px] sm:[--field-ceiling:590px] lg:[--field-ceiling:640px]"
@@ -293,29 +323,27 @@ export function HeroSection() {
           seed={0}
         />
 
-        <div className="relative mx-auto flex max-w-[960px] flex-col items-center px-5 pt-32 text-center sm:pt-38 lg:pt-42">
+        <div className="relative mx-auto flex max-w-[960px] flex-col items-center px-5 pt-30 text-center sm:pt-36 lg:pt-39">
           <h1
             id="hero-title"
-            className="animate-appear text-[clamp(2.5rem,5.6vw,4.5rem)] leading-[1.02] font-medium tracking-[-0.04em] text-balance [animation-delay:80ms]"
+            className="animate-appear text-[clamp(2.4rem,5vw,4rem)] leading-[1.04] font-medium tracking-[-0.038em] text-balance text-foreground [animation-delay:80ms]"
           >
-            Follow every release{" "}
+            Your AI-first operating layer{" "}
             <br className="hidden sm:inline" />
-            across your stack{" "}
-            <br className="hidden sm:inline" />
-            from one place
+            for live production
           </h1>
 
-          <p className="mt-6 max-w-[620px] animate-appear text-[17px] leading-[1.55] text-pretty text-foreground/70 [animation-delay:160ms] sm:text-xl sm:leading-[1.5]">
-            Stepfield connects to your existing hosting, databases, and observability
-            tools—correlating deploys, errors, spend, and AI agent changes with zero
-            migration.
+          <p className="mt-5 max-w-[600px] animate-appear text-[16px] leading-[1.55] text-pretty text-foreground/75 [animation-delay:160ms] sm:text-[18px] sm:leading-[1.55]">
+            Stepfield maps your entire multi-provider stack on one live board—watched
+            24/7 by an always-on log sentinel and governed over MCP for Claude Code,
+            Codex, and Cursor.
           </p>
 
           <div className="mt-8 animate-appear [animation-delay:240ms]">
             <button
               type="button"
               onClick={() => open("hero")}
-              className="group inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-black/[0.06] bg-white px-6 text-[15px] leading-none font-medium whitespace-nowrap text-[#0c0c0d] shadow-tile transition-[background-color,transform] duration-200 hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] dark:shadow-none"
+              className="group inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-black/[0.06] bg-white px-6 text-[15px] leading-none font-medium whitespace-nowrap text-[#0c0c0d] transition-[background-color,transform] duration-200 hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]"
             >
               Connect your stack
               <ArrowRight
@@ -327,347 +355,506 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* Cropped frosted-glass control plane preview matching Arclight's signature window */}
-        <div className="relative mx-auto mt-12 h-[330px] max-w-[1136px] animate-appear px-3 [--appear-y:48px] [animation-delay:340ms] sm:mt-14 sm:h-[395px] sm:px-6 lg:h-[435px]">
-          <div className="rounded-[26px] border border-white/60 bg-white/35 p-2 shadow-window backdrop-blur-md sm:rounded-[30px] sm:p-3 dark:border-white/[0.08] dark:bg-white/[0.05] dark:shadow-none">
-            <div className="overflow-hidden rounded-[18px] border border-foreground/[0.06] bg-muted">
+        {/* Exact Arclight bottom-bleeding clipped frame with smooth scroll-driven parallax */}
+        <div className="relative mx-auto mt-12 h-[320px] max-w-[1136px] animate-appear px-3 [--appear-y:48px] [animation-delay:340ms] sm:mt-14 sm:h-[385px] sm:px-6 lg:h-[430px]">
+          <motion.div style={reducedMotion ? undefined : { y: parallaxY }}>
+            <div className="rounded-[26px] border border-white/[0.08] bg-white/[0.05] p-2 backdrop-blur-md sm:rounded-[30px] sm:p-3">
               <div
                 role="group"
-                aria-label="Interactive sample Stepfield release control plane"
-                className="grid h-[560px] text-left text-[13px] leading-5 text-foreground md:grid-cols-[224px_minmax(0,1fr)] xl:grid-cols-[224px_minmax(0,1fr)_264px]"
+                aria-label="Interactive sample Stepfield full-stack production board"
+                className="grid overflow-hidden rounded-[18px] border border-white/[0.07] bg-[#0d0d0e] text-left text-[13px] leading-5 text-foreground sm:h-[520px] sm:grid-cols-[52px_minmax(0,1fr)] lg:h-[540px] lg:grid-cols-[52px_minmax(0,1fr)_310px]"
               >
-                {/* Left Sidebar */}
-                <div className="hidden flex-col px-2.5 pt-3 md:flex">
-                  <div className="flex items-center gap-2 pr-0.5 pl-1.5">
-                    <span className="flex size-7 items-center justify-center rounded-lg bg-foreground text-background">
-                      <StepfieldMark size={14} />
-                    </span>
-                    <span className="text-sm font-medium">acme-prod</span>
-                    <ChevronsUpDown
-                      className="size-3.5 text-foreground/35"
-                      strokeWidth={1.5}
-                      aria-hidden="true"
-                    />
-                    <span className="ml-auto rounded-md bg-foreground/[0.06] px-1.5 py-0.5 font-mono text-[11px] text-foreground/75">
-                      Sample
-                    </span>
-                  </div>
+              {/* Collapsed Left Console Rail Sidebar */}
+              <aside
+                aria-label="Workspace navigation rail"
+                className="hidden flex-col items-center justify-between border-r border-white/[0.08] bg-[#101012] py-3 sm:flex"
+              >
+                <div className="flex flex-col items-center gap-2.5">
+                  <span
+                    title="Stepfield · acme-prod"
+                    className="flex size-8 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.05] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
+                  >
+                    <StepfieldMark size={16} />
+                  </span>
 
-                  <div className="mt-3 flex h-8 items-center gap-2 rounded-lg bg-foreground/[0.05] px-2.5 text-muted-foreground">
-                    <Search className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-                    <span className="truncate">Search releases</span>
-                    <span className="ml-auto font-mono text-[11px] tracking-tight">⌘K</span>
-                  </div>
+                  <span
+                    aria-hidden="true"
+                    className="my-0.5 h-px w-5 bg-white/[0.08]"
+                  />
 
-                  <ul className="mt-3">
-                    <li className="flex h-8 items-center gap-2.5 px-2.5 text-foreground/80">
-                      <Layers className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-                      Release graph
-                      <span className="ml-auto font-mono text-xs text-muted-foreground tabular-nums">
-                        4
-                      </span>
-                    </li>
-                    <li className="flex h-8 items-center gap-2.5 px-2.5 text-foreground/80">
-                      <Activity className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-                      Incidents
-                      <span className="ml-auto font-mono text-xs text-muted-foreground tabular-nums">
-                        1
-                      </span>
-                    </li>
-                    <li className="flex h-8 items-center gap-2.5 px-2.5 text-foreground/80">
-                      <ShieldCheck className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-                      Agent queue
-                      <span className="ml-auto font-mono text-xs text-muted-foreground tabular-nums">
-                        {approved ? "1" : "2"}
-                      </span>
-                    </li>
-                  </ul>
-
-                  <p className="mt-4 flex h-7 items-center justify-between px-2.5 text-xs text-muted-foreground">
-                    Services
-                    <GitBranch className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-                  </p>
-
-                  <ul className="flex flex-col gap-0.5">
-                    {SERVICE_LIST.map((key) => {
-                      const item = SERVICE_VIEWS[key];
-                      const active = activeService === key;
+                  <div className="flex flex-col items-center gap-1.5">
+                    {SIDEBAR_ITEMS.map((item) => {
+                      const Icon = item.icon;
+                      const active = activeNav === item.id;
                       return (
-                        <li key={key}>
-                          <button
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => setActiveService(key)}
-                            className={`flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring ${
-                              active
-                                ? "bg-card font-medium text-foreground shadow-[0_1px_2px_rgb(12_12_13/0.06)] dark:bg-white/[0.08] dark:shadow-none"
-                                : "text-foreground/65 hover:bg-foreground/[0.05]"
-                            }`}
-                          >
-                            <Terminal
-                              className={`size-3.5 ${
-                                active ? "text-foreground/70" : "text-foreground/40"
-                              }`}
-                              strokeWidth={1.5}
+                        <button
+                          key={item.id}
+                          type="button"
+                          title={item.label}
+                          aria-label={item.label}
+                          aria-pressed={active}
+                          onClick={() => setActiveNav(item.id)}
+                          className={`relative flex size-8 cursor-pointer items-center justify-center rounded-lg transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+                            active
+                              ? "bg-white/[0.1] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+                              : "text-muted-foreground hover:bg-white/[0.05] hover:text-foreground"
+                          }`}
+                        >
+                          {active ? (
+                            <span
                               aria-hidden="true"
+                              className="absolute top-1.5 bottom-1.5 -left-[10px] w-[2px] rounded-r-full bg-accent"
                             />
-                            <span className="truncate">{item.name}</span>
-                            {item.unread && !active ? (
-                              <span className="mr-0.5 ml-auto size-1.5 rounded-full bg-accent" />
-                            ) : null}
-                          </button>
-                        </li>
+                          ) : null}
+                          <Icon className="size-4" strokeWidth={1.65} aria-hidden="true" />
+                          {item.badge ? (
+                            <span
+                              aria-hidden="true"
+                              className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-accent"
+                            />
+                          ) : null}
+                        </button>
                       );
                     })}
-                  </ul>
-
-                  <p className="mt-4 flex h-7 items-center justify-between px-2.5 text-xs text-muted-foreground">
-                    Connected stack
-                    <Globe className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-                  </p>
-                  <ul>
-                    {view.stack.slice(0, 3).map((provider) => (
-                      <li
-                        key={provider.name}
-                        className="flex h-8 items-center gap-2.5 px-2.5 text-foreground/80"
-                      >
-                        <span className="flex size-5 items-center justify-center rounded-md bg-card text-[11px] font-semibold text-foreground/80 ring-1 ring-foreground/[0.08]">
-                          {provider.name.slice(0, 1)}
-                        </span>
-                        <span className="truncate">{provider.name}</span>
-                        <span
-                          className={`mr-0.5 ml-auto size-1.5 rounded-full ${
-                            provider.status === "ok" ? "bg-status-ok" : "bg-accent"
-                          }`}
-                        />
-                      </li>
-                    ))}
-                  </ul>
+                  </div>
                 </div>
 
-                {/* Center Panel */}
-                <div className="m-2 flex min-w-0 flex-col rounded-[14px] border border-foreground/[0.06] bg-card md:ml-0 xl:mr-0">
-                  <div className="flex h-15 shrink-0 items-center gap-3 px-4">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-muted text-foreground/60">
-                      <Terminal className="size-4" strokeWidth={1.5} aria-hidden="true" />
+                <div className="flex flex-col items-center gap-2">
+                  <button
+                    type="button"
+                    title="Alerts"
+                    aria-label="Workspace alerts"
+                    onClick={() => setSelectedId("core-api")}
+                    className="relative flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-white/[0.05] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    <Bell className="size-3.5" strokeWidth={1.65} aria-hidden="true" />
+                    <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-accent" />
+                  </button>
+
+                  <span
+                    title="Sidebar collapsed"
+                    aria-hidden="true"
+                    className="flex size-8 items-center justify-center rounded-lg text-muted-foreground/75"
+                  >
+                    <PanelLeft className="size-3.5" strokeWidth={1.6} />
+                  </span>
+
+                  <span
+                    title="acme-prod workspace"
+                    className="mt-0.5 flex size-7 items-center justify-center rounded-full border border-white/[0.12] bg-gradient-to-b from-[#27292f] to-[#1a1c20] font-mono text-xs font-semibold text-foreground/90"
+                  >
+                    AC
+                  </span>
+                </div>
+              </aside>
+
+              {/* Center Dotted Production Topology Canvas */}
+              <div className="sf-board-dots relative flex flex-col overflow-hidden border-b border-white/[0.08] lg:h-full lg:border-r lg:border-b-0">
+                {/* Top bar inside board */}
+                <div className="relative z-20 flex items-center justify-between gap-2 px-4 pt-3">
+                  <div className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-muted/95 px-2.5 py-1">
+                    <span className="relative flex size-2">
+                      <span className="animate-pulse-ring absolute inline-flex size-full rounded-full bg-accent" />
+                      <span className="relative inline-flex size-2 rounded-full bg-accent" />
                     </span>
-                    <div className="min-w-0 leading-4">
-                      <p className="truncate text-sm leading-5 font-medium">{view.name}</p>
-                      <p className="truncate font-mono text-xs text-muted-foreground">
-                        {view.subtitle}
-                      </p>
-                    </div>
-                    <div className="ml-auto flex shrink-0 items-center gap-2">
-                      <div className="hidden items-center gap-1 sm:flex">
-                        {view.stack.slice(0, 3).map((p) => (
-                          <span
-                            key={p.name}
-                            className="inline-flex h-6 items-center gap-1.5 rounded-full bg-muted px-2.5 text-xs text-foreground/70"
-                          >
-                            <span
-                              className={`size-1.5 rounded-full ${
-                                p.status === "ok" ? "bg-status-ok" : "bg-accent"
-                              }`}
-                            />
-                            {p.name}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
+                    <span className="text-xs font-medium text-foreground">
+                      Always-on Sentinel
+                    </span>
+                    <span className="hidden font-mono text-xs text-muted-foreground sm:inline">
+                      · acme-prod (sample)
+                    </span>
                   </div>
 
-                  {/* Mobile service tabs */}
-                  <div className="flex gap-2 overflow-x-auto px-4 pb-3 md:hidden">
-                    {SERVICE_LIST.map((key) => (
-                      <button
-                        key={key}
+                  <button
+                    type="button"
+                    onClick={() => open("board-add")}
+                    className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg border border-white/[0.1] bg-card/95 px-2.5 text-xs font-medium text-foreground/90 transition-colors hover:border-white/25 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    <Plus className="size-3.5" strokeWidth={1.6} aria-hidden="true" />
+                    Connect
+                  </button>
+                </div>
+
+                {/* Desktop AgentRelay-style Spatial Topology */}
+                <div
+                  className="relative hidden flex-1 origin-center transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:block sm:min-h-[415px] lg:min-h-0"
+                  style={{ transform: `scale(${zoom})` }}
+                >
+                  {/* Smooth glowing relay lines with traveling signal pulses (no clunky arrows) */}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 1000 440"
+                    fill="none"
+                    preserveAspectRatio="none"
+                    className="pointer-events-none absolute inset-0 size-full"
+                  >
+                    <defs>
+                      <filter id="sf-relay-glow" x="-30%" y="-30%" width="160%" height="160%">
+                        <feGaussianBlur stdDeviation="2.4" result="blur" />
+                        <feMerge>
+                          <feMergeNode in="blur" />
+                          <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                      </filter>
+                    </defs>
+
+                    {RELAY_EDGES.map((edge) => {
+                      const isConnected =
+                        edge.from === selectedId || edge.to === selectedId;
+                      const strokeColor = isConnected
+                        ? selected.color
+                        : "rgba(246, 245, 242, 0.32)";
+
+                      return (
+                        <g key={edge.id}>
+                          {/* Crisp hairline base track */}
+                          <path
+                            d={edge.d}
+                            stroke={
+                              isConnected
+                                ? `${selected.color}4D`
+                                : "rgba(255, 255, 255, 0.12)"
+                            }
+                            strokeWidth={isConnected ? 1.6 : 1.25}
+                            strokeLinecap="round"
+                            vectorEffect="non-scaling-stroke"
+                            className="transition-colors duration-300"
+                          />
+
+                          {/* Luminous traveling relay pulse (ReactBits AgentRelay feel) */}
+                          <motion.path
+                            key={`${edge.id}-${selectedId}`}
+                            d={edge.d}
+                            pathLength={100}
+                            stroke={strokeColor}
+                            strokeWidth={isConnected ? 2.4 : 1.5}
+                            strokeLinecap="round"
+                            strokeDasharray={isConnected ? "22 100" : "14 100"}
+                            vectorEffect="non-scaling-stroke"
+                            filter={isConnected ? "url(#sf-relay-glow)" : undefined}
+                            initial={
+                              reducedMotion
+                                ? false
+                                : { strokeDashoffset: 22, opacity: isConnected ? 1 : 0.45 }
+                            }
+                            animate={
+                              reducedMotion
+                                ? { opacity: 0 }
+                                : {
+                                    strokeDashoffset: -100,
+                                    opacity: isConnected
+                                      ? [0.25, 1, 0.95, 0.2]
+                                      : [0.1, 0.55, 0.1],
+                                  }
+                            }
+                            transition={
+                              reducedMotion
+                                ? { duration: 0 }
+                                : {
+                                    duration: isConnected
+                                      ? edge.duration * 0.78
+                                      : edge.duration * 1.15,
+                                    delay: isConnected ? 0 : edge.delay,
+                                    repeat: Infinity,
+                                    ease: "linear",
+                                  }
+                            }
+                          />
+                        </g>
+                      );
+                    })}
+
+                    {/* Precision port sockets along card edges */}
+                    {RELAY_SOCKETS.map((pt, i) => {
+                      const lit = pt.owner === selectedId;
+                      return (
+                        <circle
+                          key={i}
+                          cx={pt.x}
+                          cy={pt.y}
+                          r={lit ? 3.5 : 2.5}
+                          fill={lit ? selected.color : "rgba(246, 245, 242, 0.3)"}
+                          className="transition-colors duration-300"
+                        />
+                      );
+                    })}
+                  </svg>
+
+                  {/* Smooth finished AgentRelay-inspired service cards */}
+                  {BOARD_NODES.map((node) => {
+                    const active = node.id === selectedId;
+                    const fixed = Boolean(approvedNodes[node.id]);
+                    const nodeAccent = fixed ? "#00bb7f" : node.color;
+                    const statusText = fixed ? "Mitigated" : node.statusLabel;
+
+                    return (
+                      <motion.button
+                        key={node.id}
                         type="button"
-                        onClick={() => setActiveService(key)}
-                        className={`min-h-9 shrink-0 cursor-pointer rounded-full px-3.5 text-xs font-medium whitespace-nowrap ${
-                          activeService === key
-                            ? "bg-foreground text-background"
-                            : "bg-muted text-foreground/80"
+                        onClick={() => setSelectedId(node.id)}
+                        aria-pressed={active}
+                        whileHover={reducedMotion ? undefined : { y: -1.5 }}
+                        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                        style={{
+                          left: node.pos.x,
+                          top: node.pos.y,
+                          borderColor: active
+                            ? `${nodeAccent}99`
+                            : "rgba(255, 255, 255, 0.09)",
+                          boxShadow: active
+                            ? `inset 0 1px 0 rgba(255,255,255,0.18), 0 0 0 1px ${nodeAccent}33, 0 16px 36px -14px rgba(0,0,0,0.9), 0 0 28px -12px ${nodeAccent}44`
+                            : "inset 0 1px 0 rgba(255,255,255,0.08), 0 10px 24px -14px rgba(0,0,0,0.8)",
+                        }}
+                        className={`group absolute flex h-[88px] w-[35%] cursor-pointer flex-col justify-between overflow-hidden rounded-[16px] border bg-gradient-to-b from-[#1a1c21]/95 via-[#14161a]/95 to-[#101114]/95 px-3 py-2.5 text-left backdrop-blur-md transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+                          active ? "z-20" : "z-10 hover:from-[#1f2228]/95 hover:to-[#131519]/95"
                         }`}
                       >
-                        {key}
-                      </button>
-                    ))}
-                  </div>
+                        {/* Subtle top-edge accent shimmer when active */}
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            background: active
+                              ? `linear-gradient(90deg, transparent, ${nodeAccent}AA, transparent)`
+                              : "linear-gradient(90deg, transparent, rgba(255,255,255,0.16), transparent)",
+                          }}
+                          className="pointer-events-none absolute inset-x-4 top-0 h-px"
+                        />
 
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={activeService}
-                      initial={reducedMotion ? false : { opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
-                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                      className="flex flex-col gap-4 px-4 pt-1"
-                    >
-                      {view.entries.map((entry) => (
-                        <div key={entry.id} className="flex gap-3">
-                          <EntryBadge kind={entry.kind} />
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            style={{
+                              backgroundColor: `${nodeAccent}1A`,
+                              borderColor: `${nodeAccent}3D`,
+                            }}
+                            className="flex size-8 shrink-0 items-center justify-center rounded-xl border"
+                          >
+                            <NodeIcon id={node.id} color={nodeAccent} />
+                          </span>
+
                           <div className="min-w-0 flex-1">
-                            <p className="flex flex-wrap items-baseline gap-2">
-                              <span className="font-medium">{entry.actor}</span>
-                              <span className="font-mono text-[11px] text-muted-foreground">
-                                {entry.source}
+                            <div className="flex items-center justify-between gap-1.5">
+                              <p className="truncate text-[13px] leading-4 font-semibold tracking-[-0.01em] whitespace-nowrap text-foreground">
+                                {node.name}
+                              </p>
+                              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/[0.06] px-2 py-0.5 text-xs font-medium text-foreground/85">
+                                <span
+                                  style={{ backgroundColor: nodeAccent }}
+                                  className="size-1.5 rounded-full"
+                                />
+                                {statusText}
                               </span>
-                              <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                                {entry.time}
-                              </span>
+                            </div>
+                            <p className="mt-0.5 truncate font-mono text-xs leading-4 text-muted-foreground">
+                              {node.tier} · {node.provider}
                             </p>
-                            <p className="mt-0.5 text-pretty text-foreground/80">
-                              {entry.body}
-                            </p>
-
-                            {entry.attachment ? (
-                              <div className="mt-2 inline-flex max-w-full items-center gap-2.5 rounded-xl bg-muted py-1.5 pr-4 pl-1.5">
-                                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-card text-accent">
-                                  <FileCode2
-                                    className="size-4"
-                                    strokeWidth={1.5}
-                                    aria-hidden="true"
-                                  />
-                                </span>
-                                <span className="min-w-0 leading-4">
-                                  <span className="block truncate font-medium">
-                                    {entry.attachment.title}
-                                  </span>
-                                  <span className="block truncate text-xs text-muted-foreground">
-                                    {entry.attachment.meta}
-                                  </span>
-                                </span>
-                              </div>
-                            ) : null}
-
-                            {entry.pills ? (
-                              <div className="mt-2 flex flex-wrap gap-1.5">
-                                {entry.pills.map((pill) => (
-                                  <span
-                                    key={pill.label}
-                                    className={`inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs tabular-nums ${
-                                      pill.highlight
-                                        ? "bg-accent-soft font-medium text-accent-ink"
-                                        : "bg-muted text-foreground/65"
-                                    }`}
-                                  >
-                                    {pill.label}
-                                  </span>
-                                ))}
-                              </div>
-                            ) : null}
-
-                            {entry.kind === "agent" &&
-                            (activeService === "checkout-api" ||
-                              activeService === "mcp-approvals") ? (
-                              <div className="mt-2 flex items-center gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => setApproved((prev) => !prev)}
-                                  className={`inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
-                                    approved
-                                      ? "bg-status-ok/15 text-status-ok"
-                                      : "bg-foreground text-background hover:bg-foreground/85"
-                                  }`}
-                                >
-                                  {approved ? (
-                                    <>
-                                      <Check className="size-3" strokeWidth={2} aria-hidden="true" />
-                                      Approved &amp; logged
-                                    </>
-                                  ) : (
-                                    "Approve rollback"
-                                  )}
-                                </button>
-                                <span className="text-xs text-muted-foreground">
-                                  Interactive sample
-                                </span>
-                              </div>
-                            ) : null}
                           </div>
                         </div>
-                      ))}
-                    </motion.div>
-                  </AnimatePresence>
 
-                  <div className="mx-3 mt-auto mb-3 flex h-11 shrink-0 items-center gap-3 rounded-xl bg-muted pr-1.5 pl-3.5 text-muted-foreground">
-                    <span className="truncate">
-                      Inspect {view.name} or filter {view.release}…
+                        <div className="flex items-center justify-between gap-2 border-t border-white/[0.06] pt-1.5 font-mono text-xs text-muted-foreground">
+                          <span className="inline-flex min-w-0 items-center gap-1.5">
+                            <HardDrive className="size-3 shrink-0 opacity-75" strokeWidth={1.5} aria-hidden="true" />
+                            <span className="truncate">{node.attachment}</span>
+                          </span>
+                          <span className="shrink-0 text-foreground/60">{node.region}</span>
+                        </div>
+                      </motion.button>
+                    );
+                  })}
+                </div>
+
+                {/* Compact Mobile Node Selector Grid */}
+                <div className="grid grid-cols-2 gap-2 p-3.5 sm:hidden">
+                  {BOARD_NODES.map((node) => {
+                    const active = node.id === selectedId;
+                    const fixed = Boolean(approvedNodes[node.id]);
+                    const nodeAccent = fixed ? "#00bb7f" : node.color;
+                    return (
+                      <button
+                        key={node.id}
+                        type="button"
+                        onClick={() => setSelectedId(node.id)}
+                        aria-pressed={active}
+                        style={{
+                          borderColor: active ? `${nodeAccent}99` : undefined,
+                        }}
+                        className={`flex min-h-14 cursor-pointer flex-col justify-between rounded-xl border p-2.5 text-left transition-colors ${
+                          active
+                            ? "bg-card"
+                            : "border-border bg-muted"
+                        }`}
+                      >
+                        <div className="flex items-center gap-1.5">
+                          <NodeIcon id={node.id} color={nodeAccent} />
+                          <span className="truncate text-xs font-medium">{node.name}</span>
+                        </div>
+                        <div className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <span
+                            style={{ backgroundColor: nodeAccent }}
+                            className="size-1.5 rounded-full"
+                          />
+                          <span className="truncate">{node.tier}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Bottom-right compact viewport controls (sits cleanly in open pocket below Inngest curve) */}
+                <div
+                  aria-label="Board viewport controls"
+                  className="absolute right-3 bottom-3 z-20 hidden items-center gap-1.5 sm:flex"
+                >
+                  <div className="flex overflow-hidden rounded-lg border border-border bg-muted/95">
+                    <button
+                      type="button"
+                      onClick={() => setZoom((z) => Math.min(1.1, +(z + 0.05).toFixed(2)))}
+                      aria-label="Zoom in board"
+                      className="flex size-7 cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:bg-white/[0.07] hover:text-foreground"
+                    >
+                      <Plus className="size-3.5" strokeWidth={1.6} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setZoom((z) => Math.max(0.9, +(z - 0.05).toFixed(2)))}
+                      aria-label="Zoom out board"
+                      className="flex size-7 cursor-pointer items-center justify-center border-l border-border text-muted-foreground transition-colors hover:bg-white/[0.07] hover:text-foreground"
+                    >
+                      <Minus className="size-3.5" strokeWidth={1.6} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setZoom(1)}
+                      aria-label="Reset board zoom"
+                      className="flex size-7 cursor-pointer items-center justify-center border-l border-border text-muted-foreground transition-colors hover:bg-white/[0.07] hover:text-foreground"
+                    >
+                      <Maximize2 className="size-3" strokeWidth={1.6} aria-hidden="true" />
+                    </button>
+                  </div>
+                  <div className="flex overflow-hidden rounded-lg border border-border bg-muted/95">
+                    <span className="flex size-7 items-center justify-center text-muted-foreground">
+                      <LayoutGrid className="size-3.5" strokeWidth={1.6} aria-hidden="true" />
                     </span>
-                    <span className="ml-auto flex size-8 shrink-0 items-center justify-center rounded-lg bg-foreground text-background">
-                      <Send className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+                    <span className="flex size-7 items-center justify-center border-l border-border text-muted-foreground">
+                      <Layers className="size-3.5" strokeWidth={1.6} aria-hidden="true" />
                     </span>
                   </div>
                 </div>
+              </div>
 
-                {/* Right Details Panel */}
-                <div className="m-2 hidden flex-col rounded-[14px] border border-foreground/[0.06] bg-card p-4 xl:flex">
-                  <p className="flex h-7 items-center justify-between text-sm font-medium">
-                    Release details
-                    <PanelRight
-                      className="size-4 text-muted-foreground"
-                      strokeWidth={1.5}
-                      aria-hidden="true"
-                    />
-                  </p>
-
-                  <p className="mt-4 text-xs text-muted-foreground">Correlated scope</p>
-                  <p className="mt-1.5 text-pretty text-foreground/80">{view.summary}</p>
-
-                  <p className="mt-5 text-xs text-muted-foreground">Readiness gates</p>
-                  <ul className="mt-2 flex flex-col gap-1.5">
-                    {view.gates.map((gate) => (
-                      <li
-                        key={gate.title}
-                        className="flex items-center gap-2.5 rounded-xl bg-muted p-1.5"
-                      >
-                        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-card text-foreground/70">
-                          <ListChecks
-                            className="size-4"
-                            strokeWidth={1.5}
-                            aria-hidden="true"
-                          />
-                        </span>
-                        <span className="min-w-0 leading-4">
-                          <span className="block truncate font-medium">{gate.title}</span>
-                          <span className="block truncate text-xs text-muted-foreground">
-                            {gate.detail}
-                          </span>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <p className="mt-5 flex justify-between text-xs text-muted-foreground">
-                    Governed agents
-                    <span className="font-mono tabular-nums">3</span>
-                  </p>
-                  <ul className="mt-2.5 flex flex-col gap-2.5">
-                    {[
-                      { name: "Claude Code", scope: "Propose", icon: Cpu, active: true },
-                      { name: "Codex", scope: "Read-only", icon: Database, active: true },
-                      { name: "Cursor", scope: "Read-only", icon: CheckCircle2, active: true },
-                    ].map((agent) => (
-                      <li key={agent.name} className="flex items-center gap-2.5">
-                        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-foreground/70 ring-1 ring-foreground/[0.08]">
-                          <agent.icon
-                            className="size-3.5"
-                            strokeWidth={1.5}
-                            aria-hidden="true"
-                          />
-                        </span>
-                        <span className="truncate font-medium">{agent.name}</span>
-                        <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                          {agent.scope}
-                          <Clock className="hidden size-3" aria-hidden="true" />
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+              {/* Right Always-On Sentinel Log & MCP Inspector (FIXED HEIGHT — never resizes on selection!) */}
+              <div className="flex h-[390px] flex-col bg-muted p-4 lg:h-full">
+                <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border pb-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-foreground">
+                      {selected.name}
+                    </p>
+                    <p className="truncate font-mono text-xs text-muted-foreground">
+                      {selected.tier} · {selected.provider} · {selected.sha}
+                    </p>
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-card px-2.5 py-0.5 font-mono text-xs text-foreground">
+                    <Activity className="size-3 text-accent" strokeWidth={1.7} aria-hidden="true" />
+                    Live
+                  </span>
                 </div>
+
+                <AnimatePresence initial={false} mode="wait">
+                  <motion.div
+                    key={selected.id}
+                    initial={reducedMotion ? false : { opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                    className="mt-3.5 flex min-h-0 flex-1 flex-col gap-3"
+                  >
+                    {/* Sentinel Notification */}
+                    <div className="shrink-0 rounded-xl border border-accent/30 bg-accent-soft p-3">
+                      <div className="flex items-center gap-1.5 text-xs font-medium text-accent-ink">
+                        <Bell className="size-3.5 text-accent" strokeWidth={1.7} aria-hidden="true" />
+                        Sentinel AI notification
+                      </div>
+                      <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-foreground/90">
+                        {selected.sentinelNote}
+                      </p>
+                    </div>
+
+                    {/* Fixed 3-row Watched Log Stream */}
+                    <div className="shrink-0">
+                      <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                        <Terminal className="size-3.5" strokeWidth={1.6} aria-hidden="true" />
+                        Watched log stream
+                      </p>
+                      <ul className="mt-1.5 flex flex-col gap-1 rounded-xl border border-border bg-background p-2.5 font-mono text-xs leading-5">
+                        {selected.logs.map((entry) => (
+                          <li key={entry.time + entry.msg} className="flex gap-2 truncate">
+                            <span className="shrink-0 text-muted-foreground tabular-nums">
+                              {entry.time}
+                            </span>
+                            <span
+                              className={`truncate ${
+                                entry.level === "err"
+                                  ? "text-accent-ink"
+                                  : entry.level === "warn"
+                                    ? "text-status-warn"
+                                    : "text-foreground/85"
+                              }`}
+                            >
+                              {entry.msg}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    {/* Fixed-height bottom MCP Action Footer */}
+                    <div className="mt-2 shrink-0 border-t border-border pt-3.5">
+                      <div className="flex items-center justify-between text-xs text-muted-foreground">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Bot className="size-3.5 text-foreground/85" strokeWidth={1.6} aria-hidden="true" />
+                          Claude Code · MCP
+                        </span>
+                        <span className="inline-flex items-center gap-1 font-mono text-xs text-foreground/80">
+                          <ShieldCheck className="size-3 text-accent" strokeWidth={1.7} aria-hidden="true" />
+                          Human-gated
+                        </span>
+                      </div>
+
+                      {selected.mcpAction ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setApprovedNodes((prev) => ({
+                              ...prev,
+                              [selected.id]: !prev[selected.id],
+                            }))
+                          }
+                          className={`mt-2.5 flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+                            isApproved
+                              ? "bg-status-ok/20 text-status-ok"
+                              : "bg-foreground text-background hover:bg-white"
+                          }`}
+                        >
+                          {isApproved ? (
+                            <>
+                              <Check className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                              Approved &amp; audited
+                            </>
+                          ) : (
+                            selected.mcpAction
+                          )}
+                        </button>
+                      ) : (
+                        <div className="mt-2.5 flex h-9 items-center justify-center rounded-full border border-border bg-card px-3 text-xs text-muted-foreground">
+                          Healthy · Sentinel watching read-only
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
               </div>
             </div>
-          </div>
+            </div>
+          </motion.div>
         </div>
       </div>
     </section>

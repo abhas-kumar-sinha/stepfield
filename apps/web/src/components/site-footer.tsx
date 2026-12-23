@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { StepfieldLogo } from "@stepfield/ui/logo";
 import { useWaitlist } from "./waitlist-provider";
 
@@ -7,36 +8,25 @@ const FOOTER_COLUMNS = [
   {
     title: "Platform",
     links: [
-      { label: "Capabilities", href: "#capabilities" },
-      { label: "How it works", href: "#how-it-works" },
-      { label: "Integrations", href: "#integrations" },
-      { label: "Architecture", href: "#architecture" },
-      { label: "Control modes", href: "#governance" },
+      { label: "Platform overview", href: "/platform" },
+      { label: "Remote MCP", href: "/mcp" },
+      { label: "Integrations", href: "/integrations" },
+      { label: "Live infra board", href: "/#hero-section" },
     ],
   },
   {
-    title: "Capabilities",
+    title: "Automation",
     links: [
-      { label: "Production health", href: "#capabilities" },
-      { label: "Root-cause correlation", href: "#capabilities" },
-      { label: "Deployment gates", href: "#how-it-works" },
-      { label: "Spend intelligence", href: "#capabilities" },
-    ],
-  },
-  {
-    title: "Governance",
-    links: [
-      { label: "Remote MCP", href: "#architecture" },
-      { label: "Human approvals", href: "#how-it-works" },
-      { label: "Scoped permissions", href: "#governance" },
-      { label: "Immutable audit log", href: "#governance" },
+      { label: "Always-on sentinel", href: "/#platform" },
+      { label: "Incident pipeline", href: "/#how-it-works" },
+      { label: "Rollout & guardrails", href: "/#rollout" },
     ],
   },
   {
     title: "Access",
     links: [
-      { label: "FAQ", href: "#faq" },
-      { label: "Early access", href: "#early-access" },
+      { label: "Pricing", href: "/pricing" },
+      { label: "FAQ", href: "/#faq" },
       { label: "Connect your stack", href: "#waitlist" },
     ],
   },
@@ -46,29 +36,30 @@ export function SiteFooter() {
   const { open } = useWaitlist();
 
   return (
-    <footer className="pt-20 pb-24 sm:pt-24 sm:pb-12">
+    <footer className="pt-20 pb-16 sm:pt-24 sm:pb-14">
       <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
+        <div className="grid gap-12 border-t border-border pt-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <div>
-            <a
-              href="#top"
+            <Link
+              href="/"
               aria-label="Stepfield home"
-              className="inline-flex items-center rounded-full text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              className="inline-flex items-center rounded-full text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
             >
               <StepfieldLogo markSize={22} />
-            </a>
-            <p className="mt-5 max-w-[260px] text-[15px] leading-relaxed text-muted-foreground">
-              The operating layer for modern software production. Follow the release.
+            </Link>
+            <p className="mt-5 max-w-[280px] text-[15px] leading-relaxed text-muted-foreground">
+              The AI-first operating layer for live software production. Follow the
+              release.
             </p>
           </div>
 
           <nav
             aria-label="Footer"
-            className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4"
+            className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3"
           >
             {FOOTER_COLUMNS.map((col) => (
               <div key={col.title}>
-                <p className="text-sm font-medium">{col.title}</p>
+                <p className="text-sm font-medium text-foreground">{col.title}</p>
                 <ul className="mt-4 flex flex-col gap-3">
                   {col.links.map((link) => (
                     <li key={link.label}>
@@ -76,17 +67,17 @@ export function SiteFooter() {
                         <button
                           type="button"
                           onClick={() => open("footer")}
-                          className="cursor-pointer rounded-sm text-left text-[15px] text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                          className="cursor-pointer rounded-sm text-left text-[15px] text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
                         >
                           {link.label}
                         </button>
                       ) : (
-                        <a
+                        <Link
                           href={link.href}
-                          className="rounded-sm text-[15px] text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                          className="rounded-sm text-[15px] text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
                         >
                           {link.label}
-                        </a>
+                        </Link>
                       )}
                     </li>
                   ))}
@@ -96,7 +87,7 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <div className="mt-16 flex flex-col-reverse gap-6 sm:mt-20 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-16 flex flex-col-reverse gap-4 sm:mt-20 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted-foreground">
             © 2026 Stepfield. Follow the release.
           </p>

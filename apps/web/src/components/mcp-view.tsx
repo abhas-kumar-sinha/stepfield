@@ -1,0 +1,345 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  Bot,
+  Check,
+  Copy,
+  Lock,
+  ShieldCheck,
+  Terminal,
+} from "lucide-react";
+import { BrandMark, type BrandMarkId } from "./provider-marks";
+import { ClosingCtaSection } from "./closing-cta-section";
+import { LightField } from "./light-field";
+import { OrganicMist } from "./organic-mist";
+import { Reveal } from "./reveal";
+import { useWaitlist } from "./waitlist-provider";
+
+type AgentTab = "claude" | "codex" | "cursor";
+
+const AGENT_CONFIGS: Record<
+  AgentTab,
+  {
+    id: BrandMarkId;
+    label: string;
+    file: string;
+    snippet: string;
+  }
+> = {
+  claude: {
+    id: "claude",
+    label: "Claude Code",
+    file: "~/.claude.json",
+    snippet: `{
+  "mcpServers": {
+    "stepfield": {
+      "type": "http",
+      "url": "https://mcp.stepfield.dev/v1",
+      "headers": {
+        "Authorization": "Bearer \${STEPFIELD_MCP_TOKEN}"
+      }
+    }
+  }
+}`,
+  },
+  codex: {
+    id: "codex",
+    label: "OpenAI Codex",
+    file: "~/.codex/config.toml",
+    snippet: `[mcp_servers.stepfield]
+url = "https://mcp.stepfield.dev/v1"
+bearer_token_env_var = "STEPFIELD_MCP_TOKEN"
+approval_mode = "prod-strict"`,
+  },
+  cursor: {
+    id: "cursor",
+    label: "Cursor",
+    file: ".cursor/mcp.json",
+    snippet: `{
+  "mcpServers": {
+    "stepfield": {
+      "url": "https://mcp.stepfield.dev/v1",
+      "headers": {
+        "Authorization": "Bearer \${STEPFIELD_MCP_TOKEN}"
+      }
+    }
+  }
+}`,
+  },
+};
+
+const MCP_TOOLS = [
+  {
+    tool: "stepfield.topology.get",
+    mode: "Read-only",
+    desc: "Returns connected services, deploys, and live upstream/downstream dependencies.",
+    gated: false,
+  },
+  {
+    tool: "stepfield.logs.tail",
+    mode: "Read-only",
+    desc: "Streams filtered runtime logs, 5xx bursts, and pool metrics across connected hosts.",
+    gated: false,
+  },
+  {
+    tool: "stepfield.release.trace",
+    mode: "Read-only",
+    desc: "Correlates an active error spike or latency regression back to the exact commit SHA.",
+    gated: false,
+  },
+  {
+    tool: "stepfield.deploy.dry_run",
+    mode: "Dry-run",
+    desc: "Validates env parity, DNS/SSL checks, and rollback diffs without touching production.",
+    gated: false,
+  },
+  {
+    tool: "stepfield.deploy.rollback",
+    mode: "Human-gated",
+    desc: "Queues a coordinated rollback to a healthy snapshot; waits for named sign-off.",
+    gated: true,
+  },
+];
+
+const TIERS = [
+  {
+    num: "01",
+    title: "Read-only telemetry",
+    body: "Agents inspect live logs, release graphs, and cloud spend freely without holding raw AWS, Railway, or Postgres credentials.",
+  },
+  {
+    num: "02",
+    title: "Dry-run validation",
+    body: "Before proposing a fix, agents validate env parity, migration safety, and rollback snapshots against live state.",
+  },
+  {
+    num: "03",
+    title: "Human-approved writes",
+    body: "Every production mutation pauses at a named approval gate and writes a sealed entry to your immutable audit stream.",
+  },
+];
+
+export function McpView() {
+  const { open } = useWaitlist();
+  const [agent, setAgent] = useState<AgentTab>("claude");
+  const [copied, setCopied] = useState(false);
+  const current = AGENT_CONFIGS[agent];
+
+  const handleCopy = () => {
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
+
+  return (
+    <>
+      <section aria-labelledby="mcp-hero-title" className="px-2 pt-2 sm:px-3 sm:pt-3">
+        <div className="relative isolate mx-auto max-w-[1800px] overflow-hidden rounded-[28px] sm:rounded-[36px] lg:rounded-[40px]">
+          <LightField
+            className="[--field-ceiling:300px] sm:[--field-ceiling:360px] lg:[--field-ceiling:400px]"
+            reach={0.6}
+            seed={3.2}
+          />
+
+          <div className="relative mx-auto flex max-w-[820px] flex-col items-center px-5 pt-32 pb-20 text-center sm:pt-40 sm:pb-24 lg:pt-44 lg:pb-28">
+            <h1
+              id="mcp-hero-title"
+              className="animate-appear text-[clamp(2.4rem,5vw,4rem)] leading-[1.04] font-medium tracking-[-0.038em] text-balance text-foreground [animation-delay:80ms]"
+            >
+              Governed production control over Remote MCP
+            </h1>
+
+            <p className="mt-5 max-w-[600px] animate-appear text-[16px] leading-[1.55] text-pretty text-foreground/75 [animation-delay:150ms] sm:text-[18px]">
+              Connect Claude Code, Codex, and Cursor to live production telemetry and
+              dry-run rollback tools—with human sign-off gates and immutable audit logs on
+              every write.
+            </p>
+
+            <div className="mt-8 flex animate-appear flex-wrap items-center justify-center gap-3 [animation-delay:220ms]">
+              <button
+                type="button"
+                onClick={() => open("mcp-hero")}
+                className="group inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#f6f5f2] px-6 text-[15px] leading-none font-medium text-[#0a0a09] transition-[background-color,transform] duration-200 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]"
+              >
+                Request MCP access
+                <ArrowRight
+                  className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+              </button>
+              <Link
+                href="/integrations"
+                className="inline-flex h-12 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/40 px-6 text-[15px] leading-none font-medium text-foreground backdrop-blur-md transition-colors hover:border-white/25 hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                View 14+ integrations
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Interactive MCP Configuration & Scoped Tool Allowlist */}
+      <section aria-labelledby="mcp-config-title" className="py-14 sm:py-20 lg:py-24">
+        <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <Reveal>
+              <h2
+                id="mcp-config-title"
+                className="max-w-[540px] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance"
+              >
+                One endpoint for every coding agent
+              </h2>
+            </Reveal>
+            <Reveal delay={0.05}>
+              <p className="max-w-[400px] text-[15px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
+                Add the Remote MCP server once—every tool call enforces your environment
+                policy automatically.
+              </p>
+            </Reveal>
+          </div>
+
+          <div className="mt-12 grid gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+            {/* Left Interactive Config Card over Steel-Teal Metallic Stage */}
+            <div className="relative isolate flex flex-col justify-between overflow-hidden rounded-[26px] border border-white/[0.14] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] sm:p-8">
+              <OrganicMist palette="steel-teal" metallic grain={0.06} seed={3.4} />
+              <div className="relative z-10 flex flex-col">
+                <div
+                  role="tablist"
+                  aria-label="Choose coding agent"
+                  className="flex flex-wrap gap-2"
+                >
+                  {(["claude", "codex", "cursor"] as AgentTab[]).map((tab) => {
+                    const item = AGENT_CONFIGS[tab];
+                    const active = agent === tab;
+                    return (
+                      <button
+                        key={tab}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setAgent(tab)}
+                        className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-xs font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                          active
+                            ? "border-white/40 bg-[#f6f5f2] text-[#0a0a09]"
+                            : "border-white/[0.15] bg-black/45 text-white/90 backdrop-blur-md hover:bg-black/65"
+                        }`}
+                      >
+                        <BrandMark id={item.id} className="size-3.5" />
+                        <span>{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-5 overflow-hidden rounded-2xl border border-white/[0.14] bg-[#0e1013]/95 shadow-float backdrop-blur-xl">
+                  <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#14161a] px-4 py-2.5">
+                    <span className="inline-flex items-center gap-2 font-mono text-xs text-foreground">
+                      <Terminal className="size-3.5 text-accent" aria-hidden="true" />
+                      {current.file}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleCopy}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-white/[0.1] bg-white/[0.05] px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-white/25"
+                    >
+                      {copied ? (
+                        <>
+                          <Check className="size-3 text-status-ok" aria-hidden="true" />
+                          Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="size-3" aria-hidden="true" />
+                          Copy sample
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 text-foreground/90">
+                    <code>{current.snippet}</code>
+                  </pre>
+                </div>
+
+                <p className="mt-4 inline-flex items-center gap-2 self-start rounded-full bg-black/50 px-3.5 py-1.5 text-xs text-white/90 backdrop-blur-sm">
+                  <Lock className="size-3.5 text-accent" aria-hidden="true" />
+                  Illustrative early-access configuration · token scoped per workspace
+                </p>
+              </div>
+            </div>
+
+            {/* Right Scoped Tool Allowlist */}
+            <div className="flex flex-col justify-between rounded-[26px] border border-border bg-muted p-6 sm:p-8">
+              <div>
+                <div className="flex items-center justify-between gap-2 border-b border-border pb-4">
+                  <span className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
+                    <Bot className="size-4 text-accent" aria-hidden="true" />
+                    Scoped MCP tool allowlist
+                  </span>
+                  <span className="font-mono text-xs text-muted-foreground">
+                    prod-strict
+                  </span>
+                </div>
+
+                <ul className="mt-3 divide-y divide-border">
+                  {MCP_TOOLS.map((row) => (
+                    <li key={row.tool} className="py-3.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <code className="font-mono text-xs font-medium text-foreground">
+                          {row.tool}
+                        </code>
+                        <span
+                          className={`shrink-0 rounded-full px-2.5 py-0.5 font-mono text-xs ${
+                            row.gated
+                              ? "bg-accent-soft text-accent-ink"
+                              : "bg-card text-muted-foreground"
+                          }`}
+                        >
+                          {row.mode}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                        {row.desc}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="mt-4 flex items-center gap-2 rounded-xl border border-border bg-card/80 px-4 py-3 text-xs text-foreground/90">
+                <ShieldCheck className="size-4 shrink-0 text-status-ok" aria-hidden="true" />
+                <span>
+                  Every invocation records caller agent, commit target, and approver.
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* 3-tier permission model */}
+          <div className="mt-10 grid gap-3 md:grid-cols-3">
+            {TIERS.map((tier) => (
+              <div
+                key={tier.num}
+                className="rounded-[20px] border border-border bg-muted p-6"
+              >
+                <span className="font-mono text-xs font-semibold text-accent tabular-nums">
+                  {tier.num}
+                </span>
+                <h3 className="mt-4 text-[17px] font-medium text-foreground">
+                  {tier.title}
+                </h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-pretty text-muted-foreground">
+                  {tier.body}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <ClosingCtaSection />
+    </>
+  );
+}

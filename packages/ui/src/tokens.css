@@ -1,95 +1,54 @@
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  /* Stepfield surface & ink polarity — light editorial ground */
-  --background: #ffffff;
-  --foreground: #0c0c0d;
-  --muted: #f5f3ee;
-  --muted-foreground: #5c5954;
-  --card: #ffffff;
-  --border: #e8e5de;
+  /* Exact Arclight dark palette — high-contrast obsidian & ember */
+  --background: #0a0a09;
+  --foreground: #f6f5f2;
+  --muted: #151514;
+  --muted-foreground: #a4a29c;
+  --card: #1d1d1b;
+  --border: #272725;
 
-  /* Stepfield obsidian contrast surfaces (nav, architecture callout, featured tier) */
-  --surface: #111110;
-  --surface-foreground: #f7f3ec;
-  --nav: #111110;
+  --surface: #1f1f1d;
+  --surface-foreground: #f6f5f2;
+  --nav: #232321;
 
-  /* Stepfield Signal Orange (#FF541F) & deep rust (#361411) */
-  --accent: #ff541f;
-  --accent-hover: #e84714;
-  --accent-foreground: #ffffff;
-  --accent-soft: #fdece3;
-  --accent-ink: #b8380d;
-  --ring: #d94616;
-  --rust: #361411;
+  /* Exact Arclight dark ember accent ramp */
+  --accent: #ff7d42;
+  --accent-hover: #ff9460;
+  --accent-foreground: #111110;
+  --accent-soft: #2a1a10;
+  --accent-ink: #ffa273;
+  --ring: #ff9460;
+  --rust: #451c10;
 
-  /* WebGL2 luminous horizon field (Hero & Closing CTA) */
-  --field-base: #f4f1eb;
-  --field-warm: #ffe0bd;
-  --field-mid: #ffb482;
-  --field-deep: #ff7b52;
-  --field-spark: #ff7e47;
-  --field-spark-lit: #ffffff;
-  --grid-line: rgba(255, 255, 255, 0.36);
+  /* Exact Arclight dark WebGL2 LightField horizon */
+  --field-base: #121110;
+  --field-warm: #451c10;
+  --field-mid: #ad421a;
+  --field-deep: #e37230;
+  --field-spark: #b55d2d;
+  --field-spark-lit: #f2ad78;
+  --grid-line: #ffffff0b;
 
-  /* WebGL2 dark card ember glow (Featured Govern card) */
+  /* Exact Arclight WebGL2 CardGlow ember */
   --glow-core: #fff2e3;
   --glow-warm: #ffb169;
-  --glow-mid: #ff541f;
-  --glow-deep: #361411;
+  --glow-mid: #f1601f;
+  --glow-deep: #96301a;
 
   /* Operational status indicators */
-  --status-ok: #12a37a;
-  --status-warn: #d97706;
-  --status-alert: #e54826;
+  --status-ok: #00bb7f;
+  --status-warn: #f5b942;
+  --status-alert: #ff7d42;
 
   /* Motion */
   --sf-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Back-compat aliases for shared Stepfield primitives */
+  /* Shared aliases */
   --sf-bg: var(--background);
   --sf-surface: var(--muted);
   --sf-border: var(--border);
   --sf-text: var(--foreground);
   --sf-accent: var(--accent);
-}
-
-.dark {
-  color-scheme: dark;
-
-  --background: #0a0a09;
-  --foreground: #f7f3ec;
-  --muted: #151413;
-  --muted-foreground: #a39e96;
-  --card: #1c1b19;
-  --border: #282624;
-
-  --surface: #1c1b19;
-  --surface-foreground: #f7f3ec;
-  --nav: #1f1e1c;
-
-  --accent: #ff6b38;
-  --accent-hover: #ff7f52;
-  --accent-foreground: #0c0c0d;
-  --accent-soft: #2e1810;
-  --accent-ink: #ffa37a;
-  --ring: #ff7f52;
-  --rust: #361411;
-
-  --field-base: #121110;
-  --field-warm: #3d180e;
-  --field-mid: #b83d14;
-  --field-deep: #ff541f;
-  --field-spark: #c95224;
-  --field-spark-lit: #f5b384;
-  --grid-line: rgba(255, 255, 255, 0.055);
-
-  --glow-core: #fff2e3;
-  --glow-warm: #ffb169;
-  --glow-mid: #ff541f;
-  --glow-deep: #361411;
-
-  --status-ok: #34d399;
-  --status-warn: #fbbf24;
-  --status-alert: #ff6b4a;
 }

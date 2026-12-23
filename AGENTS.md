@@ -2,26 +2,46 @@
 
 ## Package Manager & Runtime
 - **Node.js**: 22+ required.
-- **Package Manager**: `pnpm` strictly. Never use `npm` or `yarn` to install dependencies or manage lockfiles.
+- **Package Manager**: `pnpm` strictly. Never use `npm` or `yarn` to install dependencies or manage lockfiles. (On Windows PowerShell 5.1, invoke `pnpm.cmd` for reliable output and exit codes.)
 - **Monorepo**: Turborepo v2 (`turbo.json` using `tasks`: `build`, `dev`, `lint`, `typecheck`).
 - **TypeScript**: Use the latest TypeScript release (`^7.1.2`) consistently across workspace packages (`.pnpmfile.cjs` provides TS 6 API strictly to `typescript-eslint` until upstream TS 7 support ships).
 
 ## Workspace Layout & Product Boundaries
-- `apps/web` (`stepfield.dev`): Public multi-page marketing, product, integrations, MCP, and docs site + client-side early-access waitlist only.
-  - **Routes**: `/` (Landing), `/product`, `/integrations`, `/mcp`, `/docs`.
+- `apps/web` (`stepfield.dev`): Public multi-page marketing, product, integrations, MCP, pricing, and docs site + client-side early-access waitlist only.
+  - **Current built routes**: `/` (Landing), `/platform`, `/integrations`, `/mcp`, `/pricing`. Future planned routes: `/docs`.
   - **Hard boundary**: Do **not** add authentication, databases, ORM clients, or backend API routes to `apps/web`.
   - All primary CTAs target the client-side waitlist modal or `#early-access` until the product app is connected.
 - `packages/ui` (`@stepfield/ui`): Internal JIT package (no separate build step). Apps consume TypeScript/CSS directly via `transpilePackages: ["@stepfield/ui"]`.
-  - Exports `./tokens.css` (Swiss-industrial dark Stepfield CSS tokens) and `./logo` (pure white monochrome inline SVG staircase mark and wordmark lockup).
+  - Exports `./tokens.css` (dark-only Arclight-derived Stepfield CSS tokens) and `./logo` (pure white monochrome inline SVG staircase mark and wordmark lockup).
 - **Future product slots (do not scaffold in `apps/web`)**:
   - `apps/app`: TanStack Start + Clerk auth (imports `@stepfield/ui`).
   - `apps/api`: Hono + Clerk JWT verification + Inngest + Remote MCP server.
   - `packages/db`: Drizzle ORM + Neon PostgreSQL.
 
-## Brand & Frontend Standards
+## Brand, Layout Consistency & Frontend Standards
 - Read `PRODUCT.md`, `DESIGN.md`, and `docs/mockups/` before modifying any UI.
 - **Design skills**: Strictly `design-taste-frontend` and `impeccable`.
-- **Palette & Logo**: Strictly use CSS custom properties in `packages/ui/src/tokens.css` (`#0B0B0A` obsidian ground, `#111110` surface, `#242220` hairlines, `#F5F2EC` warm white ink, `#F25420` signal orange, `#2B110E` oxblood) and the pure white `StepfieldLogo`.
-- **Hard bans**: Zero purple-to-blue gradients, zero AI sparkles, zero stock photos of people, zero nested cards, zero eyebrows/kickers above headings, zero uppercase tracked mono labels, zero invented testimonials/metrics.
+- **Dark-only Palette & Materiality**:
+  - Strictly dark-only (`color-scheme: dark`, no light/dark theme toggle).
+  - Global chrome, hero `LightField`, and closing CTA strictly use Arclight's dark tokens in `packages/ui/src/tokens.css` (`#0a0a09` obsidian ground, `#151514` muted, `#1d1d1b` card, `#272725` border, `#f6f5f2` ink, `#a4a29c` muted ink, `#ff7d42` signal ember).
+  - Lower interactive stages (`OperatingModelSection`, `PlatformHubSection`, `StackHubSection`) use brushed metallic alloy WebGL palettes (`titanium`, `cobalt-steel`, `steel-teal`, `champagne-bronze`, `pewter-sage`, `copper-alloy`, `obsidian`) with film grain and specular rim highlights—do not default every lower modal to monochrome orange.
+- **Strict Spacing & Container Consistency (apply automatically across all pages & sections)**:
+  - **Container**: Every content section uses `mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10` (only the hero outer frame uses `max-w-[1800px] px-2 sm:px-3`).
+  - **Vertical Rhythm**:
+    - Opening thesis statement section: `py-24 sm:py-32 lg:py-36`.
+    - Standard standalone sections: `py-14 sm:py-20 lg:py-24`.
+    - Paired companion sections (e.g., `StackHubSection` directly beneath `PlatformHubSection`): upper section uses `pb-5 sm:pb-6 lg:pb-8` and companion block uses `pt-0` so coupled blocks stay visually unified.
+    - Closing CTA section: `pt-8 pb-14 sm:pt-12 sm:pb-20`.
+  - **Internal Card & Bento Spacing**: Keep grid gaps tight and consistent (`gap-3` for bento clusters, `p-6 sm:p-9 lg:p-11` for full-width feature panels, `p-6 lg:p-7` for capability cards).
+- **Strict Typography Consistency**:
+  - Hero `<h1>`: `text-[clamp(2.4rem,5vw,4rem)] leading-[1.04] font-medium tracking-[-0.038em]`.
+  - All Section `<h2>`: `text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em]`.
+  - Section lead paragraphs: `text-[15px] sm:text-[17px] leading-[1.6] text-muted-foreground`.
+  - Minimum UI text size: `12px` (`text-xs`)—never ship sub-`12px` text.
+- **Fixed-Height Interactive Stages & Mobile Responsiveness**:
+  - Interactive tabbed/selectable stages (`HeroSection` board, `OperatingModelSection`, `PlatformHubSection`) must lock their container height and scale fixed-aspect inner studio frames proportionally on mobile (`ResizeObserver` + `scale`) so switching tabs causes **0px layout shift**.
+  - On mobile/tablet (`< lg`), never stack 6+ tall desktop selector cards above or below a stage; use compact single-row segmented controls or bare editorial copy with a segmented story progress bar (no card wrapper).
+  - Never conditionally omit or swap DOM element types on initial render based on `useReducedMotion()` (causes React hydration mismatches under `prefers-reduced-motion: reduce`); keep identical markup and disable animation props instead.
+- **Hard bans**: Zero purple-to-blue gradients, zero AI sparkles, zero stock photos of people, zero nested decorative cards, zero eyebrows/kickers above headings, zero uppercase tracked mono labels, zero invented testimonials/metrics.
 - **React & Next.js**: Server Components by default; isolate `"use client"` strictly to interactive islands; zero async waterfalls; minimal client JS.
-- **Verification**: Always run `pnpm typecheck`, `pnpm lint`, `pnpm build`, `design-taste-frontend` headless browser checks across desktop and mobile viewports, and `impeccable detect` before considering UI changes complete.
+- **Verification**: Always run `pnpm typecheck`, `pnpm lint`, `pnpm build`, `design-taste-frontend` headless browser checks across desktop and mobile viewports (`1440`, `1024`, `768`, `390`, `320`), and `impeccable detect` / `impeccable shot` before considering UI changes complete.

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { LightField } from "./light-field";
 import { Reveal } from "./reveal";
@@ -12,30 +13,32 @@ export function ClosingCtaSection() {
     <section
       id="early-access"
       aria-labelledby="cta-title"
-      className="scroll-mt-24"
+      className="scroll-mt-24 pt-8 pb-14 sm:pt-12 sm:pb-20"
     >
       <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
         <div className="relative isolate overflow-hidden rounded-[28px] sm:rounded-[32px]">
           <LightField
-            className="[--field-ceiling:215px] sm:[--field-ceiling:250px] lg:[--field-ceiling:300px]"
+            className="[--field-ceiling:220px] sm:[--field-ceiling:260px] lg:[--field-ceiling:310px]"
             reach={0.62}
             seed={2.4}
           />
 
-          <div className="relative mx-auto flex max-w-[760px] flex-col items-center px-5 pt-20 pb-24 text-center sm:pt-24 sm:pb-32 lg:pt-28 lg:pb-44">
+          <div className="relative mx-auto flex max-w-[760px] flex-col items-center px-5 pt-20 pb-24 text-center sm:pt-24 sm:pb-32 lg:pt-28 lg:pb-40">
             <Reveal>
               <h2
                 id="cta-title"
-                className="text-[clamp(2.25rem,5vw,4rem)] leading-[1.04] font-medium tracking-[-0.04em] text-balance"
+                className="text-[clamp(1.875rem,3.4vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance text-foreground"
               >
-                Follow every release in one place
+                Let AI watch production.
+                <br />
+                Keep final control.
               </h2>
             </Reveal>
 
             <Reveal delay={0.06}>
-              <p className="mt-5 max-w-[500px] text-[17px] leading-relaxed text-pretty text-foreground/70 sm:text-xl sm:leading-[1.5]">
-                Connect your existing providers with zero migration. Request early access
-                for your team or solo production stack.
+              <p className="mt-5 max-w-[500px] text-[17px] leading-relaxed text-pretty text-foreground/75 sm:text-xl sm:leading-[1.5]">
+                Connect your existing providers with zero migration. Join early access for
+                your stack and MCP agents.
               </p>
             </Reveal>
 
@@ -44,21 +47,21 @@ export function ClosingCtaSection() {
                 <button
                   type="button"
                   onClick={() => open("closing-cta")}
-                  className="group inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-black/[0.06] bg-white px-6 text-[15px] leading-none font-medium whitespace-nowrap text-[#0c0c0d] shadow-tile transition-[background-color,transform] duration-200 hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] dark:shadow-none"
+                  className="group inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#f7f3ec] px-6 text-[15px] leading-none font-medium whitespace-nowrap text-[#0a0a09] shadow-tile transition-[background-color,transform] duration-200 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98]"
                 >
                   Connect your stack
                   <ArrowRight
                     className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
-                    strokeWidth={1.5}
+                    strokeWidth={1.6}
                     aria-hidden="true"
                   />
                 </button>
-                <a
-                  href="#capabilities"
-                  className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-white/50 bg-white/35 px-6 text-[15px] leading-none font-medium whitespace-nowrap text-foreground backdrop-blur-md transition-[background-color,transform] duration-200 hover:bg-white/55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] dark:border-white/10 dark:bg-black/40 dark:hover:bg-black/55"
+                <Link
+                  href="/pricing"
+                  className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-white/15 bg-black/40 px-6 text-[15px] leading-none font-medium whitespace-nowrap text-foreground backdrop-blur-md transition-[background-color,border-color,transform] duration-200 hover:border-white/25 hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98]"
                 >
-                  Explore capabilities
-                </a>
+                  View pricing
+                </Link>
               </div>
             </Reveal>
           </div>

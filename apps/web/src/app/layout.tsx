@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Schibsted_Grotesk } from "next/font/google";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { WaitlistProvider } from "@/components/waitlist-provider";
 import "./globals.css";
 
@@ -20,14 +20,17 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 const description =
-  "Stepfield is the unified operating layer for modern software production. Connect your existing stack with zero migration, correlate deploys, errors, and spend, and govern AI agent actions over MCP.";
+  "Stepfield is the AI-first operating layer for modern software production. Map your stack on one live board, run an always-on log sentinel, and govern AI coding agents over MCP.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://stepfield.dev"),
-  title: "Stepfield — Follow every release across your stack",
+  title: {
+    default: "Stepfield — AI-first production management",
+    template: "%s — Stepfield",
+  },
   description,
   openGraph: {
-    title: "Stepfield — Follow every release across your stack",
+    title: "Stepfield — AI-first production management",
     description,
     url: "https://stepfield.dev",
     siteName: "Stepfield",
@@ -36,26 +39,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a09" },
-  ],
+  themeColor: "#0a0a09",
 };
-
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("stepfield-theme");if(t==="dark"){document.documentElement.classList.add("dark");}}catch(e){}})();`;
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${schibsted.variable} ${jetbrainsMono.variable}`}
-      suppressHydrationWarning
-    >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-      </head>
+    <html lang="en" className={`${schibsted.variable} ${jetbrainsMono.variable}`}>
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
         <WaitlistProvider>
           <a
@@ -66,7 +57,7 @@ export default function RootLayout({
           </a>
           <SiteHeader />
           <main id="main-content">{children}</main>
-          <ThemeToggle />
+          <SiteFooter />
         </WaitlistProvider>
       </body>
     </html>
