@@ -35,7 +35,8 @@ services:
     logging: *default-logging
     network_mode: host
     env_file:
-      - ${SECRETS_DIR:-../secrets}/app.env
+      - path: ${SECRETS_DIR:-../secrets}/app.env
+        required: false
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3100/ >/dev/null 2>&1 || exit 1"]
       interval: 15s
@@ -53,7 +54,8 @@ services:
     logging: *default-logging
     network_mode: host
     env_file:
-      - ${SECRETS_DIR:-../secrets}/web.env
+      - path: ${SECRETS_DIR:-../secrets}/web.env
+        required: false
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3200/ >/dev/null 2>&1 || exit 1"]
       interval: 15s
