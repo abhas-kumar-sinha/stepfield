@@ -1,0 +1,200 @@
+import { z } from "zod";
+import { ProviderIdSchema } from "./connections";
+
+export const EnvironmentSchema = z.enum(["production", "staging", "preview", "development"]);
+
+export const ProjectSchema = z.object({
+  id: z.string(),
+  organizationId: z.string(),
+  name: z.string(),
+  slug: z.string(),
+  environment: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+export type Project = z.infer<typeof ProjectSchema>;
+
+export const CreateProjectSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+    .min(2)
+    .max(64),
+  environment: EnvironmentSchema.default("production"),
+});
+export type CreateProjectInput = z.infer<typeof CreateProjectSchema>;
+
+export const UpdateProjectSchema = CreateProjectSchema.partial();
+
+export const ServiceKindSchema = z.enum([
+  "frontend",
+  "api",
+  "worker",
+  "database",
+  "cache",
+  "queue",
+  "dns",
+  "repo",
+  "observability",
+]);
+
+export const ServiceStatusSchema = z.enum(["healthy", "degraded", "down", "unknown"]);
+
+export const ServiceSchema = z.object({
+  id: z.string(),
+  organizationId: z.string(),
+  projectId: z.string().nullable(),
+  providerConnectionId: z.string().nullable(),
+  provider: ProviderIdSchema,
+  externalId: z.string(),
+  name: z.string(),
+  kind: ServiceKindSchema,
+  url: z.string().nullable(),
+  region: z.string().nullable(),
+  status: ServiceStatusSchema,
+  metadata: z.record(z.string(), z.unknown()),
+  lastSeenAt: z.string(),
+});
+export type Service = z.infer<typeof ServiceSchema>;
+
+export const DeploymentStatusSchema = z.enum([
+  "queued",
+  "building",
+  "ready",
+  "error",
+  "canceled",
+  "rolled_back",
+]);
+
+export const DeploymentSchema = z.object({
+  id: z.string(),
+  organizationId: z.string(),
+  projectId: z.string().nullable(),
+  serviceId: z.string().nullable(),
+  provider: ProviderIdSchema,
+  externalDeploymentId: z.string(),
+  commitSha: z.string().nullable(),
+  commitMessage: z.string().nullable(),
+  branch: z.string().nullable(),
+  environment: z.string(),
+  status: DeploymentStatusSchema,
+  url: z.string().nullable(),
+  preview: z.boolean(),
+  startedAt: z.string(),
+  finishedAt: z.string().nullable(),
+  metadata: z.record(z.string(), z.unknown()),
+});
+export type Deployment = z.infer<typeof DeploymentSchema>;
+
+export const IncidentSeveritySchema = z.enum(["critical", "warning", "info"]);
+export const IncidentStatusSchema = z.enum(["open", "investigating", "resolved"]);
+
+export const IncidentSchema = z.object({
+  id: z.string(),
+  organizationId: z.string(),
+  projectId: z.string().nullable(),
+  serviceId: z.string().nullable(),
+  deploymentId: z.string().nullable(),
+  severity: IncidentSeveritySchema,
+  status: IncidentStatusSchema,
+  title: z.string(),
+  summary: z.string(),
+  rootCauseCommitSha: z.string().nullable(),
+  source: z.string(),
+  metadata: z.record(z.string(), z.unknown()),
+  detectedAt: z.string(),
+  resolvedAt: z.string().nullable(),
+});
+export type Incident = z.infer<typeof IncidentSchema>;
+
+export const UpdateIncidentSchema = z.object({
+  status: IncidentStatusSchema,
+  summary: z.string().trim().min(1).max(2000).optional(),
+  rootCauseCommitSha: z.string().trim().min(7).max(64).nullable().optional(),
+});
+
+export const SpendSnapshotSchema = z.object({
+  id: z.string(),
+  organizationId: z.string(),
+  providerConnectionId: z.string().nullable(),
+  provider: ProviderIdSchema,
+  periodStart: z.string(),
+  periodEnd: z.string(),
+  currency: z.string(),
+  amountCents: z.number().int(),
+  breakdown: z.record(z.string(), z.unknown()),
+  recordedAt: z.string(),
+});
+export type SpendSnapshot = z.infer<typeof SpendSnapshotSchema>;
+
+export const TopologyNodeSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  provider: ProviderIdSchema,
+  kind: ServiceKindSchema,
+  status: ServiceStatusSchema,
+  url: z.string().nullable(),
+  region: z.string().nullable(),
+  latestCommitSha: z.string().nullable(),
+});
+
+export const TopologyEdgeSchema = z.object({
+  id: z.string(),
+  source: z.string(),
+  target: z.string(),
+  label: z.string().optional(),
+});
+
+export const TopologyResponseSchema = z.object({
+  nodes: z.array(TopologyNodeSchema),
+  edges: z.array(TopologyEdgeSchema),
+  generatedAt: z.string(),
+});
+export type TopologyResponse = z.infer<typeof TopologyResponseSchema>;
+
+export const OverviewSummarySchema = z.object({
+  organizationId: z.string(),
+  counts: z.object({
+    projects: z.number().int(),
+    connections: z.number().int(),
+    services: z.number().int(),
+    openIncidents: z.number().int(),
+    pendingApprovals: z.number().int(),
+    deployments24h: z.number().int(),
+  }),
+  recentDeployments: z.array(DeploymentSchema),
+  openIncidents: z.array(IncidentSchema),
+  pendingApprovalsCount: z.number().int(),
+});
+export type OverviewSummary = z.infer<typeof OverviewSummarySchema>;
+
+export const LogEntrySchema = z.object({
+  id: z.string(),
+  timestamp: z.string(),
+  level: z.enum(["info", "warn", "error"]),
+  provider: z.string(),
+  serviceName: z.string(),
+  deploymentId: z.string().nullable(),
+  message: z.string(),
+});
+export type LogEntry = z.infer<typeof LogEntrySchema>;
+
+export const StreamEventSchema = z.object({
+  type: z.enum([
+    "connected",
+    "heartbeat",
+    "deployment.updated",
+    "incident.updated",
+    "approval.created",
+    "approval.decided",
+    "connection.synced",
+    "audit.recorded",
+  ]),
+  organizationId: z.string(),
+  timestamp: z.string(),
+  payload: z.record(z.string(), z.unknown()).default({}),
+});
+export type StreamEvent = z.infer<typeof StreamEventSchema>;

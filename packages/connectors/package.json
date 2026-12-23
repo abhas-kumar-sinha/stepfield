@@ -1,0 +1,24 @@
+{
+  "name": "@stepfield/connectors",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./catalog": "./src/catalog.ts",
+    "./types": "./src/types.ts",
+    "./github": "./src/github.ts",
+    "./vercel": "./src/vercel.ts",
+    "./cloudflare-dns": "./src/cloudflare-dns.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@stepfield/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^7.1.2"
+  }
+}
