@@ -14,7 +14,7 @@ FROM deps AS builder
 COPY apps/web ./apps/web
 COPY packages/ui ./packages/ui
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN pnpm --filter web build
+RUN mkdir -p apps/web/public && pnpm --filter web build
 
 FROM node:22-alpine AS runner
 WORKDIR /app
