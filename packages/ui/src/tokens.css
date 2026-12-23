@@ -1,0 +1,95 @@
+:root {
+  color-scheme: light;
+
+  /* Stepfield surface & ink polarity — light editorial ground */
+  --background: #ffffff;
+  --foreground: #0c0c0d;
+  --muted: #f5f3ee;
+  --muted-foreground: #5c5954;
+  --card: #ffffff;
+  --border: #e8e5de;
+
+  /* Stepfield obsidian contrast surfaces (nav, architecture callout, featured tier) */
+  --surface: #111110;
+  --surface-foreground: #f7f3ec;
+  --nav: #111110;
+
+  /* Stepfield Signal Orange (#FF541F) & deep rust (#361411) */
+  --accent: #ff541f;
+  --accent-hover: #e84714;
+  --accent-foreground: #ffffff;
+  --accent-soft: #fdece3;
+  --accent-ink: #b8380d;
+  --ring: #d94616;
+  --rust: #361411;
+
+  /* WebGL2 luminous horizon field (Hero & Closing CTA) */
+  --field-base: #f4f1eb;
+  --field-warm: #ffe0bd;
+  --field-mid: #ffb482;
+  --field-deep: #ff7b52;
+  --field-spark: #ff7e47;
+  --field-spark-lit: #ffffff;
+  --grid-line: rgba(255, 255, 255, 0.36);
+
+  /* WebGL2 dark card ember glow (Featured Govern card) */
+  --glow-core: #fff2e3;
+  --glow-warm: #ffb169;
+  --glow-mid: #ff541f;
+  --glow-deep: #361411;
+
+  /* Operational status indicators */
+  --status-ok: #12a37a;
+  --status-warn: #d97706;
+  --status-alert: #e54826;
+
+  /* Motion */
+  --sf-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Back-compat aliases for shared Stepfield primitives */
+  --sf-bg: var(--background);
+  --sf-surface: var(--muted);
+  --sf-border: var(--border);
+  --sf-text: var(--foreground);
+  --sf-accent: var(--accent);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #0a0a09;
+  --foreground: #f7f3ec;
+  --muted: #151413;
+  --muted-foreground: #a39e96;
+  --card: #1c1b19;
+  --border: #282624;
+
+  --surface: #1c1b19;
+  --surface-foreground: #f7f3ec;
+  --nav: #1f1e1c;
+
+  --accent: #ff6b38;
+  --accent-hover: #ff7f52;
+  --accent-foreground: #0c0c0d;
+  --accent-soft: #2e1810;
+  --accent-ink: #ffa37a;
+  --ring: #ff7f52;
+  --rust: #361411;
+
+  --field-base: #121110;
+  --field-warm: #3d180e;
+  --field-mid: #b83d14;
+  --field-deep: #ff541f;
+  --field-spark: #c95224;
+  --field-spark-lit: #f5b384;
+  --grid-line: rgba(255, 255, 255, 0.055);
+
+  --glow-core: #fff2e3;
+  --glow-warm: #ffb169;
+  --glow-mid: #ff541f;
+  --glow-deep: #361411;
+
+  --status-ok: #34d399;
+  --status-warn: #fbbf24;
+  --status-alert: #ff6b4a;
+}
