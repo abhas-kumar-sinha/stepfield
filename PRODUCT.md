@@ -10,10 +10,14 @@ web
 
 `pnpm` + Turborepo v2 monorepo on Node 22+ with latest TypeScript.
 - `apps/web` (`stepfield.dev`): Next.js App Router, TypeScript, Tailwind CSS, `motion`, `lucide-react`. Static/RSC-first marketing surface with zero auth, database, or backend routes.
+- `apps/app` (`console.stepfield.dev`): TanStack Start v1.0 (Vite 8 + Nitro Node server), TanStack Query v5, `@tanstack/react-virtual`, `@xyflow/react`, `recharts`, `cmdk`, `@stepfield/ui`, `@stepfield/auth/client`, `@stepfield/contracts`, and `@stepfield/connectors`.
+- `apps/api` (`api.stepfield.dev` + `auth.stepfield.dev` host alias): Hono v5, Better Auth `1.7.31`, Drizzle ORM (`pg`), Redis, Resend REST email, Inngest v4, SSE live updates, and Remote MCP Streamable HTTP (`@modelcontextprotocol/server` v2) at `https://api.stepfield.dev/mcp`.
 - `packages/ui` (`@stepfield/ui`): Internal JIT package exporting `./tokens.css` and `./logo`.
-- `packages/db` (`@stepfield/db`): Internal JIT package with Drizzle ORM (`pg`), PostgreSQL schemas `auth`, `public`, and `audit`.
-- `packages/auth` (`@stepfield/auth`): Internal JIT package wrapping Better Auth (`1.7.31`) for multi-tenant organizations, RBAC, org-scoped API keys, passkeys, 2FA, platform admin, and Remote MCP OAuth 2.1 (`@better-auth/mcp` + `@better-auth/cimd`).
-- Future product workspace slots (not built yet): `apps/app` (`console.stepfield.dev` — TanStack Start + `@stepfield/auth/client`), `apps/api` (`api.stepfield.dev` + `auth.stepfield.dev` host alias — Hono + `@stepfield/auth/server` + Inngest + Remote MCP).
+- `packages/db` (`@stepfield/db`): Internal JIT package with Drizzle ORM (`pg`), PostgreSQL schemas `auth`, `public`, and `audit` (append-only triggers + `NULLS NOT DISTINCT` vault uniqueness).
+- `packages/auth` (`@stepfield/auth`): Internal JIT package wrapping Better Auth (`1.7.31`) for multi-tenant organizations, RBAC, org-scoped API keys, passkeys, 2FA, platform admin, and Remote MCP OAuth 2.1 (`@better-auth/mcp` + `@better-auth/cimd`) with `org_id` JWT claims and per-membership revocation epochs.
+- `packages/crypto` (`@stepfield/crypto`): AES-256-GCM envelope encryption with per-row DEK + tenant AAD + KEK rotation ring and secret redaction.
+- `packages/contracts` (`@stepfield/contracts`): Shared Zod v4 API, event, connection, operations, and governance schemas.
+- `packages/connectors` (`@stepfield/connectors`): 18-provider least-privilege catalog with live GitHub, Vercel, and Cloudflare DNS-only connectors (15 additional connectors marked `planned`).
 
 ## Users
 
@@ -46,14 +50,14 @@ Developers evaluate Stepfield while managing live apps spread across Vercel, Ren
 - **v0 Landing Page Constraints**:
   - `apps/web` must not include auth, database connections, or backend API routes.
   - All primary CTAs route to early access (`#early-access` / waitlist modal).
-  - Interactive control-plane and MCP policy previews on `apps/web` are clearly labeled as interactive sample workspaces; do not fabricate live backend connections, customer logos, testimonials, pricing tiers, or unverified SLA benchmarks.
+  - Interactive control-plane and MCP policy previews on `apps/web` are clearly labeled as interactive sample workspaces; do not fabricate live backend connections, customer logos, testimonials, or unverified SLA benchmarks. Planned early-access pricing tiers live on `/pricing` (Starter $0, Pro $19/$15, Team $59/$47).
 
 ## Brand Commitments
 
 - **Name**: Stepfield (`stepfield.dev`).
 - **Tagline**: *"Follow the release."*
 - **Identity Asset**: Negative-space stepped staircase mark inside a solid square on an exact 3×3 construction grid, paired with a tight geometric bold neo-grotesque `Stepfield` wordmark.
-- **Palette**: Dark-mode-first using `#0C0C0C`, `#141414`, `#1A1615`, `#2A201E`, `#F7F3EC`, `#A39B93`, `#FF541F` (signal orange), and `#361411` (deep rust).
+- **Palette**: Dark-only obsidian tokens in `packages/ui/src/tokens.css` (`#0a0a09`, `#151514`, `#1d1d1b`, `#272725`, `#f6f5f2`, `#a4a29c`, `#ff7d42` signal ember, and `#451c10` deep rust).
 - **Voice**: Direct, technical, plain English. Every heading names a concrete operational capability. No marketing fluff, no hype adjectives, no invented social proof.
 
 ## Evidence on Hand

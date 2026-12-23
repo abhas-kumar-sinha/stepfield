@@ -8,16 +8,17 @@
 
 ## Workspace Layout & Product Boundaries
 - `apps/web` (`stepfield.dev`): Public multi-page marketing, product, integrations, MCP, pricing, and docs site + client-side early-access waitlist only.
-  - **Current built routes**: `/` (Landing), `/platform`, `/integrations`, `/mcp`, `/pricing`, `/blog`, `/changelog`, `/contact`, `/privacy`, `/terms`. Future planned routes: `/docs`.
+  - **Current built routes**: `/` (Landing), `/platform`, `/integrations`, `/mcp`, `/pricing`, `/blog`, `/changelog`, `/contact`, `/privacy`, `/terms`, plus `robots.ts`, `sitemap.ts`, `opengraph-image.tsx`, `not-found.tsx`, `error.tsx`. Future planned routes: `/docs`.
   - **Hard boundary**: Do **not** add authentication, databases, ORM clients, or backend API routes to `apps/web`.
   - All primary CTAs target the client-side waitlist modal or `#early-access` until the product app is connected.
-- `packages/ui` (`@stepfield/ui`): Internal JIT package (no separate build step). Apps consume TypeScript/CSS directly via `transpilePackages: ["@stepfield/ui"]`.
-  - Exports `./tokens.css` (dark-only Arclight-derived Stepfield CSS tokens) and `./logo` (pure white monochrome inline SVG staircase mark and wordmark lockup).
-- `packages/db` (`@stepfield/db`): Internal JIT package providing Drizzle ORM (`pg`) client and schemas across PostgreSQL schemas `auth` (Better Auth tables), `public` (encrypted `provider_connections` vault, projects, policies, approval queue), and `audit` (append-only `audit_events`).
-- `packages/auth` (`@stepfield/auth`): Internal JIT package wrapping **Better Auth (`1.7.31`)** with Stepfield's org-onboarding hooks, RBAC (`owner`, `admin`, `operator`/`member`, `viewer`), org-scoped API keys (`@better-auth/api-key`), passkeys (`@better-auth/passkey`), 2FA (`twoFactor`), platform admin (`admin`), Remote MCP OAuth 2.1 (`@better-auth/mcp` + `@better-auth/cimd` + `jwt`), Redis `secondaryStorage`, and instant revocation-epoch verification.
-- **Future product slots (do not scaffold in `apps/web`)**:
-  - `apps/app` (`console.stepfield.dev`): TanStack Start + `@stepfield/auth/client` (imports `@stepfield/ui`).
-  - `apps/api` (`api.stepfield.dev` + `auth.stepfield.dev` host alias): Hono + `@stepfield/auth/server` + Inngest + Remote MCP server.
+- `apps/app` (`console.stepfield.dev`): TanStack Start v1.0 (Vite 8 + Nitro Node server) product console consuming `@stepfield/ui`, `@stepfield/auth/client`, `@stepfield/contracts`, and `@stepfield/connectors`.
+- `apps/api` (`api.stepfield.dev` + `auth.stepfield.dev` host alias): Hono v5 + `@stepfield/auth/server` + `@stepfield/crypto` + `@stepfield/connectors` + Inngest v4 + Remote MCP Streamable HTTP (`@modelcontextprotocol/server` v2 at `https://api.stepfield.dev/mcp`).
+- `packages/ui` (`@stepfield/ui`): Internal JIT package exporting `./tokens.css` and `./logo`.
+- `packages/db` (`@stepfield/db`): Internal JIT package providing Drizzle ORM (`pg`) client, `./operators` (single `drizzle-orm` identity across workspace), and schemas across `auth`, `public` (vault, governance, operations), and `audit` (append-only `audit_events`).
+- `packages/auth` (`@stepfield/auth`): Internal JIT package wrapping **Better Auth (`1.7.31`)** with org-onboarding hooks, default read-first agent policies, RBAC, org-scoped API keys, passkeys, 2FA, platform admin, Remote MCP OAuth 2.1 (`@better-auth/mcp` + `@better-auth/cimd` + `jwt` with `org_id` JWT claims), Redis `secondaryStorage`, and per-membership/org/user revocation epochs.
+- `packages/crypto` (`@stepfield/crypto`): AES-256-GCM envelope encryption + KEK rotation ring + secret redaction.
+- `packages/contracts` (`@stepfield/contracts`): Shared Zod v4 schemas across API, Console, and MCP.
+- `packages/connectors` (`@stepfield/connectors`): 18-provider least-privilege catalog with live GitHub, Vercel, and Cloudflare DNS-only adapters.
 
 ## Brand, Layout Consistency & Frontend Standards
 - Read `PRODUCT.md`, `DESIGN.md`, and `docs/mockups/` before modifying any UI.
