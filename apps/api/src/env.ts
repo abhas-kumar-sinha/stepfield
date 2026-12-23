@@ -4,6 +4,7 @@ const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("production"),
   HOST: z.string().default("127.0.0.1"),
   PORT: z.coerce.number().int().min(1).max(65535).default(4200),
+  LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
 
   DATABASE_URL: z.string().min(1),
   REDIS_URL: z.string().min(1),
@@ -22,10 +23,24 @@ const envSchema = z.object({
     .optional()
     .transform((v) => v === "true"),
 
+  /** Envelope encryption master key (32 random bytes, base64-encoded). */
+  STEPFIELD_KEK_BASE64: z.string().optional(),
+  STEPFIELD_KEK_VERSION: z.coerce.number().int().min(1).default(1),
+  STEPFIELD_KEK_PREVIOUS_JSON: z.string().optional(),
+
+  /** Optional self-hosted or Cloud Inngest keys for durable background execution. */
+  INNGEST_EVENT_KEY: z.string().optional(),
+  INNGEST_SIGNING_KEY: z.string().optional(),
+
+  RATE_LIMIT_API_MAX: z.coerce.number().int().min(10).max(10000).default(300),
+
   GITHUB_CLIENT_ID: z.string().optional(),
   GITHUB_CLIENT_SECRET: z.string().optional(),
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
+
+  RESEND_API_KEY: z.string().optional(),
+  EMAIL_FROM: z.string().min(3).default("Stepfield <auth@stepfield.dev>"),
 });
 
 export type ApiEnv = z.infer<typeof envSchema>;

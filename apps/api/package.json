@@ -4,20 +4,29 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "start": "tsx src/index.ts",
-    "typecheck": "tsc --noEmit"
+    "dev": "node --watch --env-file-if-exists=../../.env.local --import tsx src/index.ts",
+    "build": "node build.mjs",
+    "start": "node --env-file-if-exists=../../.env.local dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/email.test.ts ../../packages/auth/src/auth.test.ts ../../packages/crypto/src/crypto.test.ts ../../packages/connectors/src/connectors.test.ts"
   },
   "dependencies": {
     "@hono/node-server": "2.1.13",
+    "@modelcontextprotocol/server": "2.6.0",
     "@stepfield/auth": "workspace:*",
+    "@stepfield/connectors": "workspace:*",
+    "@stepfield/contracts": "workspace:*",
+    "@stepfield/crypto": "workspace:*",
     "@stepfield/db": "workspace:*",
     "hono": "5.0.5",
+    "inngest": "4.28.1",
+    "ioredis": "6.2.0",
     "tsx": "4.23.16",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
+    "esbuild": "^0.28.2",
     "typescript": "^7.1.2"
   }
 }

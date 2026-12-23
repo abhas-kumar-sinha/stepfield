@@ -1,11 +1,19 @@
+import { randomUUID } from "node:crypto";
 import { serve } from "@hono/node-server";
-import { createStepfieldMcpGuard } from "@stepfield/auth/verify";
 import { createStepfieldRedis } from "@stepfield/auth/redis";
 import { createAuth } from "@stepfield/auth/server";
+import { createStepfieldMcpGuard } from "@stepfield/auth/verify";
+import { parseKekRing } from "@stepfield/crypto";
 import { createDb } from "@stepfield/db/client";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import type { ApiEnvVariables, ApiServices } from "./context";
+import { createResendEmailSender } from "./email";
 import { loadEnv } from "./env";
+import { StepfieldEventBus } from "./events";
+import { createStepfieldInngest } from "./jobs/inngest";
+import { handleProtectedMcpRequest } from "./mcp/server";
+import { createApiV1Router } from "./routes/index";
 
 const env = loadEnv();
 const isProduction = env.NODE_ENV === "production";
@@ -29,10 +37,46 @@ const trustedOrigins = Array.from(
 
 const dbBundle = createDb({ connectionString: env.DATABASE_URL });
 const redis = createStepfieldRedis(env.REDIS_URL);
+const events = new StepfieldEventBus();
+
+const kekRing = env.STEPFIELD_KEK_BASE64
+  ? parseKekRing({
+      currentVersion: env.STEPFIELD_KEK_VERSION,
+      currentKekBase64: env.STEPFIELD_KEK_BASE64,
+      previousKeysJson: env.STEPFIELD_KEK_PREVIOUS_JSON,
+    })
+  : null;
+
+if (!kekRing) {
+  console.warn(
+    JSON.stringify({
+      level: "warn",
+      service: "stepfield-api",
+      msg: "STEPFIELD_KEK_BASE64 is not set; provider connection vault encryption is disabled.",
+    }),
+  );
+}
 
 const adminUserIds = env.STEPFIELD_ADMIN_USER_IDS.split(",")
   .map((id) => id.trim())
   .filter(Boolean);
+
+const emailSender = env.RESEND_API_KEY
+  ? createResendEmailSender({
+      apiKey: env.RESEND_API_KEY,
+      from: env.EMAIL_FROM,
+    })
+  : undefined;
+
+if (!emailSender) {
+  console.warn(
+    JSON.stringify({
+      level: "warn",
+      service: "stepfield-api",
+      msg: "RESEND_API_KEY is not set; email verification, password reset, invites, and 2FA email OTP are disabled.",
+    }),
+  );
+}
 
 const auth = createAuth({
   db: dbBundle.db,
@@ -47,6 +91,7 @@ const auth = createAuth({
   adminUserIds,
   enableDcrFallback: env.STEPFIELD_ENABLE_DCR_FALLBACK,
   isProduction,
+  email: emailSender,
   socialProviders: {
     ...(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET
       ? {
@@ -67,19 +112,109 @@ const auth = createAuth({
   },
 });
 
-const app = new Hono();
+const services: ApiServices = {
+  db: dbBundle.db,
+  redis,
+  auth,
+  kekRing,
+  kekVersion: env.STEPFIELD_KEK_VERSION,
+  events,
+  rateLimitMax: env.RATE_LIMIT_API_MAX,
+  mcpResource: env.STEPFIELD_MCP_RESOURCE,
+  authOrigin,
+  consoleOrigin,
+  inngestEnabled: Boolean(env.INNGEST_EVENT_KEY || env.INNGEST_SIGNING_KEY),
+};
+
+const inngestBundle = createStepfieldInngest(
+  services,
+  env.INNGEST_EVENT_KEY,
+  env.INNGEST_SIGNING_KEY,
+);
+
+const app = new Hono<{ Variables: ApiEnvVariables }>();
+
+const REQUEST_ID_PATTERN = /^[a-zA-Z0-9_-]{8,128}$/;
+
+function logJson(
+  level: "debug" | "info" | "warn" | "error",
+  payload: Record<string, unknown>,
+) {
+  const rank = { debug: 10, info: 20, warn: 30, error: 40 } as const;
+  if (rank[level] < rank[env.LOG_LEVEL]) return;
+  const line = JSON.stringify({
+    ts: new Date().toISOString(),
+    level,
+    service: "stepfield-api",
+    ...payload,
+  });
+  if (level === "error") console.error(line);
+  else if (level === "warn") console.warn(line);
+  else console.log(line);
+}
+
+app.use("*", async (c, next) => {
+  const inboundId = c.req.header("x-request-id");
+  const requestId =
+    inboundId && REQUEST_ID_PATTERN.test(inboundId) ? inboundId : randomUUID();
+  c.set("requestId", requestId);
+  c.header("x-request-id", requestId);
+  c.header("X-Content-Type-Options", "nosniff");
+  c.header("X-Frame-Options", "DENY");
+  c.header("Referrer-Policy", "no-referrer");
+
+  const startMs = performance.now();
+  await next();
+  const durationMs = Math.round((performance.now() - startMs) * 10) / 10;
+
+  if (c.req.path !== "/health") {
+    logJson("info", {
+      msg: "http_request",
+      requestId,
+      method: c.req.method,
+      path: c.req.path,
+      status: c.res.status,
+      durationMs,
+    });
+  }
+});
 
 app.use(
   "*",
   cors({
     origin: (origin) => (origin && trustedOrigins.includes(origin) ? origin : null),
-    allowHeaders: ["Content-Type", "Authorization", "x-api-key", "DPoP"],
+    allowHeaders: [
+      "Content-Type",
+      "Authorization",
+      "x-api-key",
+      "x-organization-id",
+      "x-request-id",
+      "DPoP",
+      "MCP-Protocol-Version",
+    ],
     allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    exposeHeaders: ["Content-Length", "WWW-Authenticate"],
+    exposeHeaders: [
+      "Content-Length",
+      "WWW-Authenticate",
+      "x-request-id",
+      "X-RateLimit-Remaining",
+    ],
     credentials: true,
     maxAge: 600,
   }),
 );
+
+app.onError((err, c) => {
+  const requestId = c.get("requestId");
+  logJson("error", {
+    msg: "unhandled_error",
+    requestId,
+    method: c.req.method,
+    path: c.req.path,
+    error: err instanceof Error ? err.message : String(err),
+  });
+  return c.json({ error: { code: "internal_error", message: "Internal server error.", requestId } }, 500);
+});
 
 function getRequestHost(hostHeader: string | undefined): string {
   return (hostHeader ?? "").split(":")[0]?.toLowerCase() ?? "";
@@ -96,7 +231,6 @@ function isApiFace(hostHeader: string | undefined): boolean {
   return host === apiHost || host === "localhost" || host === "127.0.0.1";
 }
 
-// Health check (safe on both faces + localhost Docker healthcheck)
 app.get("/health", async (c) => {
   try {
     await dbBundle.ping();
@@ -106,16 +240,22 @@ app.get("/health", async (c) => {
       service: "stepfield-api",
       postgres: "ok",
       redis: redisPong === "PONG" ? "ok" : redisPong,
+      emailConfigured: Boolean(emailSender),
+      vaultConfigured: Boolean(kekRing),
+      inngestConfigured: services.inngestEnabled,
       time: new Date().toISOString(),
     });
   } catch (err) {
-    console.error("[stepfield/api] Health check failed:", err);
+    logJson("error", {
+      msg: "healthcheck_failed",
+      error: err instanceof Error ? err.message : String(err),
+    });
     return c.json({ ok: false, service: "stepfield-api" }, 503);
   }
 });
 
 // Authorization Server face (auth.stepfield.dev)
-app.on(["GET", "POST", "OPTIONS"], "/api/auth/*", (c) => {
+app.on(["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"], "/api/auth/*", (c) => {
   if (!isAuthFace(c.req.header("host"))) {
     return c.json({ error: "not_found" }, 404);
   }
@@ -123,79 +263,56 @@ app.on(["GET", "POST", "OPTIONS"], "/api/auth/*", (c) => {
 });
 
 app.get("/.well-known/oauth-authorization-server", (c) => {
-  if (!isAuthFace(c.req.header("host"))) {
-    return c.json({ error: "not_found" }, 404);
-  }
+  if (!isAuthFace(c.req.header("host"))) return c.json({ error: "not_found" }, 404);
   return auth.handler(c.req.raw);
 });
 
 app.get("/.well-known/oauth-authorization-server/*", (c) => {
-  if (!isAuthFace(c.req.header("host"))) {
-    return c.json({ error: "not_found" }, 404);
-  }
+  if (!isAuthFace(c.req.header("host"))) return c.json({ error: "not_found" }, 404);
   return auth.handler(c.req.raw);
 });
 
 app.get("/.well-known/openid-configuration", (c) => {
-  if (!isAuthFace(c.req.header("host"))) {
-    return c.json({ error: "not_found" }, 404);
-  }
+  if (!isAuthFace(c.req.header("host"))) return c.json({ error: "not_found" }, 404);
   return auth.handler(c.req.raw);
 });
 
 app.get("/.well-known/openid-configuration/*", (c) => {
-  if (!isAuthFace(c.req.header("host"))) {
-    return c.json({ error: "not_found" }, 404);
-  }
+  if (!isAuthFace(c.req.header("host"))) return c.json({ error: "not_found" }, 404);
   return auth.handler(c.req.raw);
 });
 
 app.get("/.well-known/jwks.json", (c) => {
-  if (!isAuthFace(c.req.header("host"))) {
-    return c.json({ error: "not_found" }, 404);
-  }
+  if (!isAuthFace(c.req.header("host"))) return c.json({ error: "not_found" }, 404);
   return auth.handler(c.req.raw);
 });
 
-// Resource Server face (api.stepfield.dev) — RFC 9728 Protected Resource Metadata
+// Resource Server face (api.stepfield.dev)
 app.get("/.well-known/oauth-protected-resource", (c) => {
-  if (!isApiFace(c.req.header("host"))) {
-    return c.json({ error: "not_found" }, 404);
-  }
+  if (!isApiFace(c.req.header("host"))) return c.json({ error: "not_found" }, 404);
   return auth.handler(c.req.raw);
 });
 
 app.get("/.well-known/oauth-protected-resource/*", (c) => {
-  if (!isApiFace(c.req.header("host"))) {
-    return c.json({ error: "not_found" }, 404);
-  }
+  if (!isApiFace(c.req.header("host"))) return c.json({ error: "not_found" }, 404);
   return auth.handler(c.req.raw);
 });
 
-app.get("/api/v1/me", async (c) => {
-  if (!isApiFace(c.req.header("host"))) {
-    return c.json({ error: "not_found" }, 404);
-  }
-  const session = await auth.api.getSession({ headers: c.req.raw.headers });
-  if (!session) {
-    return c.json({ error: "unauthorized" }, 401);
-  }
-  return c.json({
-    user: {
-      id: session.user.id,
-      name: session.user.name,
-      email: session.user.email,
-      image: session.user.image,
-      role: session.user.role,
-    },
-    session: {
-      id: session.session.id,
-      activeOrganizationId: session.session.activeOrganizationId,
-      expiresAt: session.session.expiresAt,
-    },
-  });
+// Inngest durable execution endpoint
+app.on(["GET", "POST", "PUT"], "/api/inngest", (c) => {
+  if (!isApiFace(c.req.header("host"))) return c.json({ error: "not_found" }, 404);
+  return inngestBundle.handler(c);
 });
 
+// Versioned control plane API
+const v1Router = createApiV1Router(services, apiOrigin);
+app.use("/api/v1/*", async (c, next) => {
+  if (!isApiFace(c.req.header("host"))) return c.json({ error: "not_found" }, 404);
+  await next();
+});
+app.route("/api/v1", v1Router);
+
+// Remote MCP Streamable HTTP endpoint (protected by OAuth 2.1 + Redis revocation epochs)
 const protectedMcpHandler = createStepfieldMcpGuard(
   {
     auth,
@@ -203,29 +320,17 @@ const protectedMcpHandler = createStepfieldMcpGuard(
     resource: env.STEPFIELD_MCP_RESOURCE,
     issuer: authOrigin,
   },
-  async (_request, claims) =>
-    new Response(
-      JSON.stringify({
-        jsonrpc: "2.0",
-        error: {
-          code: -32601,
-          message: "Stepfield MCP tool registry is not enabled yet.",
-          data: { sub: claims.sub, org_id: claims.org_id ?? null },
-        },
-        id: null,
-      }),
-      { status: 501, headers: { "Content-Type": "application/json" } },
-    ),
+  async (request, claims) => handleProtectedMcpRequest(services, request, claims),
 );
 
-app.post("/mcp", (c) => {
-  if (!isApiFace(c.req.header("host"))) {
-    return c.json({ error: "not_found" }, 404);
-  }
+app.on(["GET", "POST", "DELETE"], "/mcp", (c) => {
+  if (!isApiFace(c.req.header("host"))) return c.json({ error: "not_found" }, 404);
   return protectedMcpHandler(c.req.raw);
 });
 
-app.notFound((c) => c.json({ error: "not_found" }, 404));
+app.notFound((c) => c.json({ error: { code: "not_found", message: "Route not found." } }, 404));
+
+export type AppType = typeof app;
 
 const server = serve(
   {
@@ -234,16 +339,34 @@ const server = serve(
     port: env.PORT,
   },
   (info) => {
-    console.log(
-      `[stepfield/api] Listening on http://${info.address}:${info.port} (auth=${authHost}, api=${apiHost})`,
-    );
+    logJson("info", {
+      msg: "listening",
+      url: `http://${info.address}:${info.port}`,
+      authHost,
+      apiHost,
+      mcpResource: env.STEPFIELD_MCP_RESOURCE,
+      emailConfigured: Boolean(emailSender),
+      vaultConfigured: Boolean(kekRing),
+      inngestConfigured: services.inngestEnabled,
+    });
   },
 );
 
+let shuttingDown = false;
 async function shutdown(signal: string) {
-  console.log(`[stepfield/api] Received ${signal}, shutting down...`);
-  server.close();
+  if (shuttingDown) return;
+  shuttingDown = true;
+  logJson("info", { msg: "shutdown_start", signal });
+
+  const forceExit = setTimeout(() => {
+    logJson("warn", { msg: "shutdown_forced" });
+    process.exit(1);
+  }, 10_000);
+  forceExit.unref();
+
+  await new Promise<void>((resolve) => server.close(() => resolve()));
   await Promise.allSettled([dbBundle.close(), redis.quit()]);
+  clearTimeout(forceExit);
   process.exit(0);
 }
 

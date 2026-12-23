@@ -1,0 +1,33 @@
+import type { StepfieldAuth } from "@stepfield/auth/server";
+import type { KekRing } from "@stepfield/crypto";
+import type { StepfieldDb } from "@stepfield/db/client";
+import type { Redis } from "ioredis";
+import type { StepfieldEventBus } from "./events";
+
+export interface ApiServices {
+  db: StepfieldDb;
+  redis: Redis;
+  auth: StepfieldAuth;
+  kekRing: KekRing | null;
+  kekVersion: number;
+  events: StepfieldEventBus;
+  rateLimitMax: number;
+  mcpResource: string;
+  authOrigin: string;
+  consoleOrigin: string;
+  inngestEnabled: boolean;
+}
+
+export interface ApiActor {
+  organizationId: string;
+  userId: string | null;
+  actorType: "user" | "api_key";
+  actorId: string;
+  role: string;
+  apiKeyPermissions?: Record<string, string[]>;
+}
+
+export type ApiEnvVariables = {
+  requestId: string;
+  actor: ApiActor;
+};
