@@ -1,30 +1,186 @@
 import { randomUUID } from "node:crypto";
 import { recordAuditEvent } from "@stepfield/auth/hooks";
+import { isWithinLimit } from "@stepfield/contracts/billing";
 import { CreateProjectSchema, UpdateProjectSchema } from "@stepfield/contracts";
-import { projects } from "@stepfield/db/schema";
-import { and, desc, eq } from "@stepfield/db/operators";
+import { deployments, incidents, projects, services } from "@stepfield/db/schema";
+import { and, count, desc, eq, ne, or } from "@stepfield/db/operators";
 import { Hono } from "hono";
 import type { ApiEnvVariables, ApiServices } from "../context";
+import { getOrgPlanContext } from "../lib/billing";
 import { requireOrgAuth } from "../middleware/auth";
+
+function serializeProject(
+  row: typeof projects.$inferSelect,
+  stats?: {
+    services: number;
+    deployments: number;
+    openIncidents: number;
+    latestDeploymentStatus: string | null;
+    latestDeploymentAt: string | null;
+  },
+) {
+  return {
+    id: row.id,
+    organizationId: row.organizationId,
+    name: row.name,
+    slug: row.slug,
+    environment: row.environment,
+    description: row.description,
+    repoFullName: row.repoFullName,
+    defaultBranch: row.defaultBranch,
+    status: (row.status === "archived" ? "archived" : "active") as "active" | "archived",
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+    ...(stats
+      ? {
+          counts: {
+            services: stats.services,
+            deployments: stats.deployments,
+            openIncidents: stats.openIncidents,
+          },
+          latestDeploymentStatus: stats.latestDeploymentStatus,
+          latestDeploymentAt: stats.latestDeploymentAt,
+        }
+      : {}),
+  };
+}
 
 export function createProjectsRouter(api: ApiServices) {
   const router = new Hono<{ Variables: ApiEnvVariables }>();
 
   router.get("/", requireOrgAuth(api, { project: ["read"] }), async (c) => {
     const actor = c.get("actor");
-    const rows = await api.db
-      .select()
-      .from(projects)
-      .where(eq(projects.organizationId, actor.organizationId))
-      .orderBy(desc(projects.createdAt));
+    const orgId = actor.organizationId;
+
+    const [rows, svcCounts, depCounts, incCounts, latestDeps] = await Promise.all([
+      api.db
+        .select()
+        .from(projects)
+        .where(eq(projects.organizationId, orgId))
+        .orderBy(desc(projects.createdAt)),
+      api.db
+        .select({ projectId: services.projectId, v: count() })
+        .from(services)
+        .where(eq(services.organizationId, orgId))
+        .groupBy(services.projectId),
+      api.db
+        .select({ projectId: deployments.projectId, v: count() })
+        .from(deployments)
+        .where(eq(deployments.organizationId, orgId))
+        .groupBy(deployments.projectId),
+      api.db
+        .select({ projectId: incidents.projectId, v: count() })
+        .from(incidents)
+        .where(and(eq(incidents.organizationId, orgId), ne(incidents.status, "resolved")))
+        .groupBy(incidents.projectId),
+      api.db
+        .select({
+          projectId: deployments.projectId,
+          status: deployments.status,
+          startedAt: deployments.startedAt,
+        })
+        .from(deployments)
+        .where(eq(deployments.organizationId, orgId))
+        .orderBy(desc(deployments.startedAt))
+        .limit(250),
+    ]);
+
+    const svcMap = new Map<string, number>();
+    for (const r of svcCounts) {
+      if (r.projectId) svcMap.set(r.projectId, Number(r.v));
+    }
+    const depMap = new Map<string, number>();
+    for (const r of depCounts) {
+      if (r.projectId) depMap.set(r.projectId, Number(r.v));
+    }
+    const incMap = new Map<string, number>();
+    for (const r of incCounts) {
+      if (r.projectId) incMap.set(r.projectId, Number(r.v));
+    }
+    const latestMap = new Map<string, { status: string; startedAt: string }>();
+    for (const d of latestDeps) {
+      if (d.projectId && !latestMap.has(d.projectId)) {
+        latestMap.set(d.projectId, {
+          status: d.status,
+          startedAt: d.startedAt.toISOString(),
+        });
+      }
+    }
 
     return c.json({
-      items: rows.map((r) => ({
-        ...r,
-        createdAt: r.createdAt.toISOString(),
-        updatedAt: r.updatedAt.toISOString(),
-      })),
+      items: rows.map((r) => {
+        const latest = latestMap.get(r.id);
+        return serializeProject(r, {
+          services: svcMap.get(r.id) ?? 0,
+          deployments: depMap.get(r.id) ?? 0,
+          openIncidents: incMap.get(r.id) ?? 0,
+          latestDeploymentStatus: latest?.status ?? null,
+          latestDeploymentAt: latest?.startedAt ?? null,
+        });
+      }),
     });
+  });
+
+  router.get("/:idOrSlug", requireOrgAuth(api, { project: ["read"] }), async (c) => {
+    const actor = c.get("actor");
+    const requestId = c.get("requestId");
+    const idOrSlug = c.req.param("idOrSlug");
+    const orgId = actor.organizationId;
+
+    const [row] = await api.db
+      .select()
+      .from(projects)
+      .where(
+        and(
+          eq(projects.organizationId, orgId),
+          or(eq(projects.id, idOrSlug), eq(projects.slug, idOrSlug)),
+        ),
+      )
+      .limit(1);
+
+    if (!row) {
+      return c.json(
+        { error: { code: "not_found", message: "Project not found.", requestId } },
+        404,
+      );
+    }
+
+    const [svcCountRow, depCountRow, incCountRow, latestDepRows] = await Promise.all([
+      api.db
+        .select({ v: count() })
+        .from(services)
+        .where(and(eq(services.organizationId, orgId), eq(services.projectId, row.id))),
+      api.db
+        .select({ v: count() })
+        .from(deployments)
+        .where(and(eq(deployments.organizationId, orgId), eq(deployments.projectId, row.id))),
+      api.db
+        .select({ v: count() })
+        .from(incidents)
+        .where(
+          and(
+            eq(incidents.organizationId, orgId),
+            eq(incidents.projectId, row.id),
+            ne(incidents.status, "resolved"),
+          ),
+        ),
+      api.db
+        .select({ status: deployments.status, startedAt: deployments.startedAt })
+        .from(deployments)
+        .where(and(eq(deployments.organizationId, orgId), eq(deployments.projectId, row.id)))
+        .orderBy(desc(deployments.startedAt))
+        .limit(1),
+    ]);
+
+    return c.json(
+      serializeProject(row, {
+        services: Number(svcCountRow[0]?.v ?? 0),
+        deployments: Number(depCountRow[0]?.v ?? 0),
+        openIncidents: Number(incCountRow[0]?.v ?? 0),
+        latestDeploymentStatus: latestDepRows[0]?.status ?? null,
+        latestDeploymentAt: latestDepRows[0]?.startedAt.toISOString() ?? null,
+      }),
+    );
   });
 
   router.post("/", requireOrgAuth(api, { project: ["create"] }), async (c) => {
@@ -45,7 +201,53 @@ export function createProjectsRouter(api: ApiServices) {
       );
     }
 
+    const planCtx = await getOrgPlanContext(api.db, actor.organizationId);
+    const [countRow] = await api.db
+      .select({ v: count() })
+      .from(projects)
+      .where(and(eq(projects.organizationId, actor.organizationId), eq(projects.status, "active")));
+    const currentCount = Number(countRow?.v ?? 0);
+
+    if (!isWithinLimit(currentCount, planCtx.entitlements.maxProjectsPerOrg)) {
+      return c.json(
+        {
+          error: {
+            code: "plan_limit_reached",
+            message: `Your ${planCtx.entitlements.name} plan includes up to ${planCtx.entitlements.maxProjectsPerOrg} active projects per organization. Upgrade to Pro or Team to add more.`,
+            requestId,
+            plan: planCtx.plan,
+            used: currentCount,
+            limit: planCtx.entitlements.maxProjectsPerOrg,
+          },
+        },
+        403,
+      );
+    }
+
+    const [dup] = await api.db
+      .select({ id: projects.id })
+      .from(projects)
+      .where(and(eq(projects.organizationId, actor.organizationId), eq(projects.slug, parsed.data.slug)))
+      .limit(1);
+
+    if (dup) {
+      return c.json(
+        {
+          error: {
+            code: "slug_conflict",
+            message: `A project with slug "${parsed.data.slug}" already exists in this workspace.`,
+            requestId,
+          },
+        },
+        409,
+      );
+    }
+
     const id = randomUUID();
+    const repoClean = parsed.data.repoFullName?.trim() || null;
+    const descClean = parsed.data.description?.trim() || null;
+    const branchClean = parsed.data.defaultBranch?.trim() || (repoClean ? "main" : null);
+
     const [created] = await api.db
       .insert(projects)
       .values({
@@ -54,6 +256,10 @@ export function createProjectsRouter(api: ApiServices) {
         name: parsed.data.name,
         slug: parsed.data.slug,
         environment: parsed.data.environment,
+        description: descClean,
+        repoFullName: repoClean,
+        defaultBranch: branchClean,
+        status: "active",
       })
       .returning();
 
@@ -73,15 +279,21 @@ export function createProjectsRouter(api: ApiServices) {
       resourceType: "project",
       resourceId: created.id,
       requestId,
-      metadata: { slug: created.slug, environment: created.environment },
+      metadata: {
+        slug: created.slug,
+        environment: created.environment,
+        repoFullName: created.repoFullName,
+      },
     });
 
     return c.json(
-      {
-        ...created,
-        createdAt: created.createdAt.toISOString(),
-        updatedAt: created.updatedAt.toISOString(),
-      },
+      serializeProject(created, {
+        services: 0,
+        deployments: 0,
+        openIncidents: 0,
+        latestDeploymentStatus: null,
+        latestDeploymentAt: null,
+      }),
       201,
     );
   });
@@ -94,14 +306,35 @@ export function createProjectsRouter(api: ApiServices) {
     const parsed = UpdateProjectSchema.safeParse(body);
     if (!parsed.success) {
       return c.json(
-        { error: { code: "validation_error", message: "Invalid update payload.", requestId } },
+        {
+          error: {
+            code: "validation_error",
+            message: parsed.error.issues[0]?.message ?? "Invalid update payload.",
+            requestId,
+          },
+        },
         400,
       );
     }
 
+    const patch: Record<string, unknown> = { updatedAt: new Date() };
+    if (parsed.data.name !== undefined) patch.name = parsed.data.name;
+    if (parsed.data.slug !== undefined) patch.slug = parsed.data.slug;
+    if (parsed.data.environment !== undefined) patch.environment = parsed.data.environment;
+    if (parsed.data.description !== undefined) {
+      patch.description = parsed.data.description?.trim() || null;
+    }
+    if (parsed.data.repoFullName !== undefined) {
+      patch.repoFullName = parsed.data.repoFullName?.trim() || null;
+    }
+    if (parsed.data.defaultBranch !== undefined) {
+      patch.defaultBranch = parsed.data.defaultBranch?.trim() || null;
+    }
+    if (parsed.data.status !== undefined) patch.status = parsed.data.status;
+
     const [updated] = await api.db
       .update(projects)
-      .set({ ...parsed.data, updatedAt: new Date() })
+      .set(patch)
       .where(and(eq(projects.id, id), eq(projects.organizationId, actor.organizationId)))
       .returning();
 
@@ -124,11 +357,7 @@ export function createProjectsRouter(api: ApiServices) {
       metadata: parsed.data as Record<string, unknown>,
     });
 
-    return c.json({
-      ...updated,
-      createdAt: updated.createdAt.toISOString(),
-      updatedAt: updated.updatedAt.toISOString(),
-    });
+    return c.json(serializeProject(updated));
   });
 
   router.delete("/:id", requireOrgAuth(api, { project: ["delete"] }), async (c) => {

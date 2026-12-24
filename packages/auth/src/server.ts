@@ -5,15 +5,17 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { mcp } from "@better-auth/mcp";
 import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { admin, jwt, organization, twoFactor } from "better-auth/plugins";
-import { eq } from "drizzle-orm";
+import { getHighestPlan, getPlanEntitlements, isWithinLimit } from "@stepfield/contracts/billing";
+import { and, count, eq } from "drizzle-orm";
 import type { Redis } from "ioredis";
 import type { StepfieldDb } from "@stepfield/db/client";
 import * as authSchema from "@stepfield/db/schema/auth";
 import * as schema from "@stepfield/db/schema";
 import {
   ensureDefaultAgentPolicy,
-  ensurePersonalOrganization,
+  ensureOrganizationSubscription,
   recordAuditEvent,
   resolveInitialOrganizationId,
 } from "./hooks";
@@ -241,18 +243,13 @@ export function createAuth(config: StepfieldAuthConfig) {
       user: {
         create: {
           after: async (user) => {
-            const personalOrgId = await ensurePersonalOrganization(db, {
-              id: user.id,
-              name: user.name,
-              email: user.email,
-            });
             await recordAuditEvent(db, {
-              organizationId: personalOrgId,
+              organizationId: null,
               actorUserId: user.id,
               actorType: "system",
-              action: "user.signup_with_personal_org",
-              resourceType: "organization",
-              resourceId: personalOrgId,
+              action: "user.signed_up",
+              resourceType: "user",
+              resourceId: user.id,
               metadata: { email: user.email },
             });
           },
@@ -293,7 +290,7 @@ export function createAuth(config: StepfieldAuthConfig) {
             return {
               data: {
                 ...session,
-                activeOrganizationId,
+                ...(activeOrganizationId ? { activeOrganizationId } : {}),
               },
             };
           },
@@ -330,8 +327,59 @@ export function createAuth(config: StepfieldAuthConfig) {
             }
           : undefined,
         organizationHooks: {
+          beforeCreateOrganization: async ({ user }) => {
+            const [ownedCountRow, planRows] = await Promise.all([
+              db
+                .select({ v: count() })
+                .from(schema.member)
+                .where(and(eq(schema.member.userId, user.id), eq(schema.member.role, "owner"))),
+              db
+                .select({ plan: schema.organizationSubscriptions.plan })
+                .from(schema.member)
+                .leftJoin(
+                  schema.organizationSubscriptions,
+                  eq(schema.organizationSubscriptions.organizationId, schema.member.organizationId),
+                )
+                .where(and(eq(schema.member.userId, user.id), eq(schema.member.role, "owner"))),
+            ]);
+
+            const ownedCount = Number(ownedCountRow[0]?.v ?? 0);
+            const activePlan = getHighestPlan(planRows.map((r) => r.plan));
+            const entitlements = getPlanEntitlements(activePlan);
+
+            if (!isWithinLimit(ownedCount, entitlements.maxOrgsPerOwner)) {
+              throw new APIError("FORBIDDEN", {
+                code: "plan_limit_reached",
+                message: `Your ${entitlements.name} plan includes up to ${entitlements.maxOrgsPerOwner} organization${entitlements.maxOrgsPerOwner === 1 ? "" : "s"}. Upgrade your plan to create another workspace.`,
+              });
+            }
+          },
+          beforeCreateInvitation: async ({ organization: org }) => {
+            const [subRow, memberCountRow] = await Promise.all([
+              db
+                .select({ plan: schema.organizationSubscriptions.plan })
+                .from(schema.organizationSubscriptions)
+                .where(eq(schema.organizationSubscriptions.organizationId, org.id))
+                .limit(1),
+              db
+                .select({ v: count() })
+                .from(schema.member)
+                .where(eq(schema.member.organizationId, org.id)),
+            ]);
+
+            const entitlements = getPlanEntitlements(subRow[0]?.plan);
+            const memberCount = Number(memberCountRow[0]?.v ?? 0);
+
+            if (!isWithinLimit(memberCount, entitlements.maxMembersPerOrg)) {
+              throw new APIError("FORBIDDEN", {
+                code: "plan_limit_reached",
+                message: `Your ${entitlements.name} plan includes up to ${entitlements.maxMembersPerOrg} member${entitlements.maxMembersPerOrg === 1 ? "" : "s"} per workspace. Upgrade to invite more teammates.`,
+              });
+            }
+          },
           afterCreateOrganization: async ({ organization: org, user }) => {
             await ensureDefaultAgentPolicy(db, org.id);
+            await ensureOrganizationSubscription(db, org.id, user.id);
             await recordAuditEvent(db, {
               organizationId: org.id,
               actorUserId: user.id,

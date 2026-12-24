@@ -83,17 +83,14 @@ export function createGovernanceRouter(api: ApiServices) {
   router.get("/approvals", requireOrgAuth(api, { approval: ["read"] }), async (c) => {
     const actor = c.get("actor");
     const statusFilter = c.req.query("status");
+    const projectId = c.req.query("projectId")?.trim() || null;
+    const conditions = [eq(approvalRequests.organizationId, actor.organizationId)];
+    if (statusFilter) conditions.push(eq(approvalRequests.status, statusFilter));
+    if (projectId) conditions.push(eq(approvalRequests.projectId, projectId));
     const rows = await api.db
       .select()
       .from(approvalRequests)
-      .where(
-        statusFilter
-          ? and(
-              eq(approvalRequests.organizationId, actor.organizationId),
-              eq(approvalRequests.status, statusFilter),
-            )
-          : eq(approvalRequests.organizationId, actor.organizationId),
-      )
+      .where(and(...conditions))
       .orderBy(desc(approvalRequests.createdAt))
       .limit(100);
 

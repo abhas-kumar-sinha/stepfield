@@ -2,12 +2,14 @@ import { randomUUID } from "node:crypto";
 import { recordAuditEvent } from "@stepfield/auth/hooks";
 import { getConnector, PROVIDER_CATALOG } from "@stepfield/connectors";
 import { CreateConnectionSchema, type ProviderId } from "@stepfield/contracts";
+import { isWithinLimit } from "@stepfield/contracts/billing";
 import { buildVaultAad, encryptSecret } from "@stepfield/crypto";
 import { providerConnections } from "@stepfield/db/schema";
-import { and, desc, eq } from "@stepfield/db/operators";
+import { and, count, desc, eq } from "@stepfield/db/operators";
 import { Hono } from "hono";
 import type { ApiEnvVariables, ApiServices } from "../context";
 import { syncConnection } from "../jobs/processor";
+import { getOrgPlanContext } from "../lib/billing";
 import { requireOrgAuth } from "../middleware/auth";
 
 function toSummary(row: typeof providerConnections.$inferSelect) {
@@ -73,6 +75,29 @@ export function createConnectionsRouter(api: ApiServices) {
           },
         },
         400,
+      );
+    }
+
+    const planCtx = await getOrgPlanContext(api.db, actor.organizationId);
+    const [connCountRow] = await api.db
+      .select({ v: count() })
+      .from(providerConnections)
+      .where(eq(providerConnections.organizationId, actor.organizationId));
+    const currentConnCount = Number(connCountRow?.v ?? 0);
+
+    if (!isWithinLimit(currentConnCount, planCtx.entitlements.maxConnectionsPerOrg)) {
+      return c.json(
+        {
+          error: {
+            code: "plan_limit_reached",
+            message: `Your ${planCtx.entitlements.name} plan includes up to ${planCtx.entitlements.maxConnectionsPerOrg} connected providers. Upgrade to connect more.`,
+            requestId,
+            plan: planCtx.plan,
+            used: currentConnCount,
+            limit: planCtx.entitlements.maxConnectionsPerOrg,
+          },
+        },
+        403,
       );
     }
 

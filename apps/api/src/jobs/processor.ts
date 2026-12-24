@@ -7,6 +7,7 @@ import {
   approvalRequests,
   deployments,
   incidents,
+  projects,
   providerConnections,
   services,
 } from "@stepfield/db/schema";
@@ -75,12 +76,26 @@ export async function syncConnection(
 
   try {
     const creds = loadDecryptedCredentials(api, conn);
-    const syncedServices = await connector.listResources(creds);
+    const [syncedServices, orgProjects] = await Promise.all([
+      connector.listResources(creds),
+      api.db
+        .select({ id: projects.id, repoFullName: projects.repoFullName })
+        .from(projects)
+        .where(eq(projects.organizationId, organizationId)),
+    ]);
+    const projectByRepo = new Map<string, string>();
+    for (const p of orgProjects) {
+      if (p.repoFullName) {
+        projectByRepo.set(p.repoFullName.trim().toLowerCase(), p.id);
+      }
+    }
+
     const serviceIdByExt = new Map<string, string>();
+    const projectIdByExt = new Map<string, string | null>();
 
     for (const svc of syncedServices) {
       const [existing] = await api.db
-        .select({ id: services.id })
+        .select({ id: services.id, projectId: services.projectId })
         .from(services)
         .where(
           and(
@@ -91,11 +106,21 @@ export async function syncConnection(
         )
         .limit(1);
 
+      const repoHint =
+        typeof svc.metadata.repo === "string"
+          ? svc.metadata.repo.trim().toLowerCase()
+          : svc.kind === "repo"
+            ? svc.externalId.trim().toLowerCase()
+            : null;
+      const inferredProjectId =
+        existing?.projectId ?? (repoHint ? (projectByRepo.get(repoHint) ?? null) : null);
+
       const id = existing?.id ?? randomUUID();
       if (existing) {
         await api.db
           .update(services)
           .set({
+            projectId: inferredProjectId,
             providerConnectionId: connectionId,
             name: svc.name,
             kind: svc.kind,
@@ -111,6 +136,7 @@ export async function syncConnection(
         await api.db.insert(services).values({
           id,
           organizationId,
+          projectId: inferredProjectId,
           providerConnectionId: connectionId,
           provider,
           externalId: svc.externalId,
@@ -124,6 +150,7 @@ export async function syncConnection(
         });
       }
       serviceIdByExt.set(svc.externalId, id);
+      projectIdByExt.set(svc.externalId, inferredProjectId);
     }
 
     const syncedDeployments = await connector.listDeployments(creds, {
@@ -133,6 +160,9 @@ export async function syncConnection(
     for (const dep of syncedDeployments) {
       const serviceId = dep.serviceExternalId
         ? (serviceIdByExt.get(dep.serviceExternalId) ?? null)
+        : null;
+      const projectId = dep.serviceExternalId
+        ? (projectIdByExt.get(dep.serviceExternalId) ?? null)
         : null;
 
       const [existingDep] = await api.db
@@ -151,6 +181,7 @@ export async function syncConnection(
         await api.db
           .update(deployments)
           .set({
+            projectId,
             serviceId,
             status: dep.status,
             url: dep.url,
@@ -163,6 +194,7 @@ export async function syncConnection(
         await api.db.insert(deployments).values({
           id: depId,
           organizationId,
+          projectId,
           serviceId,
           provider,
           externalDeploymentId: dep.externalDeploymentId,
@@ -183,6 +215,7 @@ export async function syncConnection(
           await api.db.insert(incidents).values({
             id: randomUUID(),
             organizationId,
+            projectId,
             serviceId,
             deploymentId: depId,
             severity: "critical",

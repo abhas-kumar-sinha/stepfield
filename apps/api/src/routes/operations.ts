@@ -2,6 +2,7 @@ import { recordAuditEvent } from "@stepfield/auth/hooks";
 import { getConnector } from "@stepfield/connectors";
 import {
   UpdateIncidentSchema,
+  UpdateServiceSchema,
   type LogEntry,
   type ProviderId,
 } from "@stepfield/contracts";
@@ -28,7 +29,36 @@ export function createOperationsRouter(api: ApiServices) {
   router.get("/overview", requireOrgAuth(api, { project: ["read"] }), async (c) => {
     const actor = c.get("actor");
     const orgId = actor.organizationId;
+    const projectId = c.req.query("projectId")?.trim() || null;
     const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
+
+    const svcWhere = projectId
+      ? and(eq(services.organizationId, orgId), eq(services.projectId, projectId))
+      : eq(services.organizationId, orgId);
+    const incOpenWhere = projectId
+      ? and(
+          eq(incidents.organizationId, orgId),
+          eq(incidents.projectId, projectId),
+          ne(incidents.status, "resolved"),
+        )
+      : and(eq(incidents.organizationId, orgId), ne(incidents.status, "resolved"));
+    const appPendingWhere = projectId
+      ? and(
+          eq(approvalRequests.organizationId, orgId),
+          eq(approvalRequests.projectId, projectId),
+          eq(approvalRequests.status, "pending"),
+        )
+      : and(eq(approvalRequests.organizationId, orgId), eq(approvalRequests.status, "pending"));
+    const dep24hWhere = projectId
+      ? and(
+          eq(deployments.organizationId, orgId),
+          eq(deployments.projectId, projectId),
+          gte(deployments.startedAt, since24h),
+        )
+      : and(eq(deployments.organizationId, orgId), gte(deployments.startedAt, since24h));
+    const depListWhere = projectId
+      ? and(eq(deployments.organizationId, orgId), eq(deployments.projectId, projectId))
+      : eq(deployments.organizationId, orgId);
 
     const [
       projectCount,
@@ -40,31 +70,28 @@ export function createOperationsRouter(api: ApiServices) {
       recentDepRows,
       openIncRows,
     ] = await Promise.all([
-      api.db.select({ v: count() }).from(projects).where(eq(projects.organizationId, orgId)),
-      api.db.select({ v: count() }).from(providerConnections).where(eq(providerConnections.organizationId, orgId)),
-      api.db.select({ v: count() }).from(services).where(eq(services.organizationId, orgId)),
       api.db
         .select({ v: count() })
-        .from(incidents)
-        .where(and(eq(incidents.organizationId, orgId), ne(incidents.status, "resolved"))),
+        .from(projects)
+        .where(and(eq(projects.organizationId, orgId), eq(projects.status, "active"))),
       api.db
         .select({ v: count() })
-        .from(approvalRequests)
-        .where(and(eq(approvalRequests.organizationId, orgId), eq(approvalRequests.status, "pending"))),
-      api.db
-        .select({ v: count() })
-        .from(deployments)
-        .where(and(eq(deployments.organizationId, orgId), gte(deployments.startedAt, since24h))),
+        .from(providerConnections)
+        .where(eq(providerConnections.organizationId, orgId)),
+      api.db.select({ v: count() }).from(services).where(svcWhere),
+      api.db.select({ v: count() }).from(incidents).where(incOpenWhere),
+      api.db.select({ v: count() }).from(approvalRequests).where(appPendingWhere),
+      api.db.select({ v: count() }).from(deployments).where(dep24hWhere),
       api.db
         .select()
         .from(deployments)
-        .where(eq(deployments.organizationId, orgId))
+        .where(depListWhere)
         .orderBy(desc(deployments.startedAt))
         .limit(10),
       api.db
         .select()
         .from(incidents)
-        .where(and(eq(incidents.organizationId, orgId), ne(incidents.status, "resolved")))
+        .where(incOpenWhere)
         .orderBy(desc(incidents.detectedAt))
         .limit(8),
     ]);
@@ -96,10 +123,18 @@ export function createOperationsRouter(api: ApiServices) {
 
   router.get("/services", requireOrgAuth(api, { project: ["read"] }), async (c) => {
     const actor = c.get("actor");
+    const projectId = c.req.query("projectId")?.trim() || null;
     const rows = await api.db
       .select()
       .from(services)
-      .where(eq(services.organizationId, actor.organizationId))
+      .where(
+        projectId
+          ? and(
+              eq(services.organizationId, actor.organizationId),
+              eq(services.projectId, projectId),
+            )
+          : eq(services.organizationId, actor.organizationId),
+      )
       .orderBy(desc(services.lastSeenAt));
 
     return c.json({
@@ -112,14 +147,124 @@ export function createOperationsRouter(api: ApiServices) {
     });
   });
 
+  /**
+   * Assign or detach a synced service to a project inside the same organization.
+   * Cascades `projectId` onto that service's existing deployments and incidents
+   * so project-scoped release history updates immediately.
+   */
+  router.patch("/services/:id", requireOrgAuth(api, { project: ["update"] }), async (c) => {
+    const actor = c.get("actor");
+    const requestId = c.get("requestId");
+    const id = c.req.param("id");
+    const body = await c.req.json().catch(() => null);
+    const parsed = UpdateServiceSchema.safeParse(body);
+    if (!parsed.success) {
+      return c.json(
+        { error: { code: "validation_error", message: "Invalid service update.", requestId } },
+        400,
+      );
+    }
+
+    if (parsed.data.projectId) {
+      const [targetProject] = await api.db
+        .select({ id: projects.id })
+        .from(projects)
+        .where(
+          and(
+            eq(projects.id, parsed.data.projectId),
+            eq(projects.organizationId, actor.organizationId),
+          ),
+        )
+        .limit(1);
+      if (!targetProject) {
+        return c.json(
+          { error: { code: "not_found", message: "Target project not found.", requestId } },
+          404,
+        );
+      }
+    }
+
+    const [updated] = await api.db
+      .update(services)
+      .set({ projectId: parsed.data.projectId, updatedAt: new Date() })
+      .where(and(eq(services.id, id), eq(services.organizationId, actor.organizationId)))
+      .returning();
+
+    if (!updated) {
+      return c.json(
+        { error: { code: "not_found", message: "Service not found.", requestId } },
+        404,
+      );
+    }
+
+    await Promise.all([
+      api.db
+        .update(deployments)
+        .set({ projectId: parsed.data.projectId })
+        .where(
+          and(
+            eq(deployments.organizationId, actor.organizationId),
+            eq(deployments.serviceId, updated.id),
+          ),
+        ),
+      api.db
+        .update(incidents)
+        .set({ projectId: parsed.data.projectId, updatedAt: new Date() })
+        .where(
+          and(
+            eq(incidents.organizationId, actor.organizationId),
+            eq(incidents.serviceId, updated.id),
+          ),
+        ),
+    ]);
+
+    await recordAuditEvent(api.db, {
+      organizationId: actor.organizationId,
+      actorUserId: actor.userId,
+      actorType: actor.actorType,
+      actorId: actor.actorId,
+      action: parsed.data.projectId ? "service.linked_to_project" : "service.unlinked_from_project",
+      resourceType: "service",
+      resourceId: updated.id,
+      requestId,
+      metadata: { projectId: parsed.data.projectId },
+    });
+
+    return c.json({
+      ...updated,
+      lastSeenAt: updated.lastSeenAt.toISOString(),
+      createdAt: updated.createdAt.toISOString(),
+      updatedAt: updated.updatedAt.toISOString(),
+    });
+  });
+
   router.get("/topology", requireOrgAuth(api, { project: ["read"] }), async (c) => {
     const actor = c.get("actor");
+    const projectId = c.req.query("projectId")?.trim() || null;
+
     const [svcRows, depRows] = await Promise.all([
-      api.db.select().from(services).where(eq(services.organizationId, actor.organizationId)),
+      api.db
+        .select()
+        .from(services)
+        .where(
+          projectId
+            ? and(
+                eq(services.organizationId, actor.organizationId),
+                eq(services.projectId, projectId),
+              )
+            : eq(services.organizationId, actor.organizationId),
+        ),
       api.db
         .select()
         .from(deployments)
-        .where(eq(deployments.organizationId, actor.organizationId))
+        .where(
+          projectId
+            ? and(
+                eq(deployments.organizationId, actor.organizationId),
+                eq(deployments.projectId, projectId),
+              )
+            : eq(deployments.organizationId, actor.organizationId),
+        )
         .orderBy(desc(deployments.startedAt))
         .limit(100),
     ]);
@@ -166,11 +311,19 @@ export function createOperationsRouter(api: ApiServices) {
 
   router.get("/deployments", requireOrgAuth(api, { deployment: ["read"] }), async (c) => {
     const actor = c.get("actor");
+    const projectId = c.req.query("projectId")?.trim() || null;
     const limit = Math.min(Number(c.req.query("limit") ?? 50), 200);
     const rows = await api.db
       .select()
       .from(deployments)
-      .where(eq(deployments.organizationId, actor.organizationId))
+      .where(
+        projectId
+          ? and(
+              eq(deployments.organizationId, actor.organizationId),
+              eq(deployments.projectId, projectId),
+            )
+          : eq(deployments.organizationId, actor.organizationId),
+      )
       .orderBy(desc(deployments.startedAt))
       .limit(Number.isFinite(limit) && limit > 0 ? limit : 50);
 
@@ -185,10 +338,18 @@ export function createOperationsRouter(api: ApiServices) {
 
   router.get("/incidents", requireOrgAuth(api, { project: ["read"] }), async (c) => {
     const actor = c.get("actor");
+    const projectId = c.req.query("projectId")?.trim() || null;
     const rows = await api.db
       .select()
       .from(incidents)
-      .where(eq(incidents.organizationId, actor.organizationId))
+      .where(
+        projectId
+          ? and(
+              eq(incidents.organizationId, actor.organizationId),
+              eq(incidents.projectId, projectId),
+            )
+          : eq(incidents.organizationId, actor.organizationId),
+      )
       .orderBy(desc(incidents.detectedAt))
       .limit(100);
 
@@ -283,7 +444,28 @@ export function createOperationsRouter(api: ApiServices) {
   router.get("/logs", requireOrgAuth(api, { deployment: ["read"] }), async (c) => {
     const actor = c.get("actor");
     const deploymentId = c.req.query("deploymentId");
+    const projectId = c.req.query("projectId")?.trim() || null;
     const limit = Math.min(Number(c.req.query("limit") ?? 60), 200);
+
+    const projectSvcNames = new Set<string>();
+    if (projectId) {
+      const projSvcs = await api.db
+        .select({ name: services.name, externalId: services.externalId })
+        .from(services)
+        .where(
+          and(
+            eq(services.organizationId, actor.organizationId),
+            eq(services.projectId, projectId),
+          ),
+        );
+      for (const s of projSvcs) {
+        projectSvcNames.add(s.name.toLowerCase());
+        projectSvcNames.add(s.externalId.toLowerCase());
+      }
+      if (projectSvcNames.size === 0) {
+        return c.json({ items: [] });
+      }
+    }
 
     const conns = await api.db
       .select()
@@ -303,6 +485,12 @@ export function createOperationsRouter(api: ApiServices) {
         const creds = loadDecryptedCredentials(api, conn);
         const batch = await connector.tailLogs(creds, { deploymentId, limit });
         for (const item of batch) {
+          if (
+            projectId &&
+            !projectSvcNames.has(item.serviceName.toLowerCase())
+          ) {
+            continue;
+          }
           entries.push({
             id: item.id,
             timestamp: item.timestamp,

@@ -25,9 +25,18 @@ export function buildOpenApiSpec(apiOrigin: string) {
     paths: {
       "/api/v1/me": { get: { summary: "Current authenticated user & active org" } },
       "/api/v1/overview": { get: { summary: "Workspace counts, recent deployments & open incidents" } },
+      "/api/v1/billing": { get: { summary: "Active plan tier, entitlements, and live quota usage" } },
       "/api/v1/projects": {
-        get: { summary: "List workspace projects" },
-        post: { summary: "Create a workspace project" },
+        get: { summary: "List workspace projects with deployment and service counts" },
+        post: { summary: "Create a workspace project (enforces plan quota)" },
+      },
+      "/api/v1/projects/{idOrSlug}": {
+        get: { summary: "Get project details and summary counts" },
+        patch: { summary: "Update project metadata or status" },
+        delete: { summary: "Delete a project (detaches services and deployments)" },
+      },
+      "/api/v1/services/{id}": {
+        patch: { summary: "Link or unlink a synced service to a project" },
       },
       "/api/v1/connections": {
         get: { summary: "List connected providers (secrets never returned)" },

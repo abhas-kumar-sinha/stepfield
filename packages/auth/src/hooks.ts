@@ -1,7 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, eq, sql } from "drizzle-orm";
 import type { StepfieldDb } from "@stepfield/db/client";
-import { agentPolicies, auditEvents, member, organization } from "@stepfield/db/schema";
+import {
+  agentPolicies,
+  auditEvents,
+  member,
+  organization,
+  organizationSubscriptions,
+} from "@stepfield/db/schema";
 import { MCP_DEFAULT_READ_SCOPES } from "./mcp";
 
 export interface PersonalOrgUser {
@@ -100,6 +106,26 @@ export async function ensureDefaultAgentPolicy(
 }
 
 /**
+ * Idempotently seeds the starter subscription row when an organization is created.
+ * Existing orgs without a row are still treated as `starter` defensively.
+ */
+export async function ensureOrganizationSubscription(
+  db: Pick<StepfieldDb, "insert">,
+  organizationId: string,
+  ownerUserId?: string | null,
+): Promise<void> {
+  await db
+    .insert(organizationSubscriptions)
+    .values({
+      organizationId,
+      ownerUserId: ownerUserId ?? null,
+      plan: "starter",
+      status: "active",
+    })
+    .onConflictDoNothing({ target: organizationSubscriptions.organizationId });
+}
+
+/**
  * Idempotently creates a personal organization + owner membership + default
  * read-first AI agent policy inside a single PostgreSQL transaction.
  *
@@ -182,12 +208,13 @@ export async function ensurePersonalOrganization(
 /**
  * Resolves the initial `activeOrganizationId` for a newly created session:
  * prefers the user's earliest personal workspace, otherwise their oldest org
- * membership, and reconciles by creating a personal workspace if none exist.
+ * membership, and returns `null` when the user has not created or joined any
+ * workspace yet (so the console directs them through `/workspace-setup`).
  */
 export async function resolveInitialOrganizationId(
   db: StepfieldDb,
   user: PersonalOrgUser,
-): Promise<string> {
+): Promise<string | null> {
   const rows = await db
     .select({
       organizationId: member.organizationId,
@@ -202,9 +229,5 @@ export async function resolveInitialOrganizationId(
     )
     .limit(1);
 
-  if (rows[0]) {
-    return rows[0].organizationId;
-  }
-
-  return await ensurePersonalOrganization(db, user);
+  return rows[0]?.organizationId ?? null;
 }
