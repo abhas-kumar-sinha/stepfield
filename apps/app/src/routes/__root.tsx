@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { AppShell } from "~/components/app-shell";
 import { AuthSplitForm } from "~/components/auth-split-shell";
-import appCss from "~/styles.css?url";
+import "~/styles.css";
 
 const AUTH_PREFIXES = [
   "/sign-in",
@@ -31,7 +31,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/icon.svg" },
-      { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       {
         rel: "stylesheet",
