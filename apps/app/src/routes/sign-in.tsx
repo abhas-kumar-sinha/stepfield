@@ -1,10 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AuthSplitForm } from "~/components/auth-split-shell";
 
 export const Route = createFileRoute("/sign-in")({
-  component: SignInPage,
+  head: () => ({
+    meta: [{ title: "Log in — Stepfield" }],
+  }),
+  component: () => null,
 });
-
-function SignInPage() {
-  return <AuthSplitForm initialMode="signin" />;
-}

@@ -31,3 +31,19 @@ Dark-mode-only obsidian operating layer derived from Arclight's high-contrast `.
 - **Bottom-Bleeding Parallax Hero Console**: Clipped flush to the rounded hero card bottom edge (`h-[320px] sm:h-[385px] lg:h-[430px]`) with `useScroll` + `useTransform([0, 1], [0, -110])` parallax over a `540px` console containing a `52px` collapsed left rail, dotted `AgentRelay`-style full-stack topology (`Frontend → Backend → Redis / Inngest → Database`), and fixed-height Always-On Sentinel Inspector.
 - **Fixed-Height Proportionally Scaled Interactive Stages**: `PlatformHubSection` locks stage height (`h-[430px] sm:h-[580px] lg:h-[690px]`) and scales its `448px × 516px` studio window via `ResizeObserver` so switching across all 6 distinct modals never shifts layout height. On `< lg`, capability copy renders bare (no card frame) above a 6-segment horizontal story progress bar.
 - **Sleek 2-Row Opposite-Direction Logo Marquee**: Thin dark frosted monochrome logo tiles (`56×72px` / `62×82px`) with smooth edge masks and an Awwwards-style blur + centered frosted pill CTA (`View all integrations ↗`) revealed on hover.
+
+## Centralized Console Component System (`@stepfield/ui`)
+
+All `apps/app` dashboard, onboarding, and modal surfaces consume centralized primitives from **`@stepfield/ui`** built on **`radix-ui` (`1.9.1`)** + **`class-variance-authority` (`0.7.1`)** + `clsx`/`tailwind-merge` + `lucide-react`. Never use native HTML `<select>` or bespoke oversized form controls inside the console.
+
+| Token / Primitive | Height / Width | Padding | Radius | Typography |
+|---|---|---|---|---|
+| **`Button` / `Input` / `Select` (`xs`)** | `28px` (`h-7`) | `px-2`–`px-2.5` | `6px` (`rounded-md`) | `12px` (`text-xs`), `font-medium` |
+| **`Button` / `Input` / `Select` (`sm`)** | `32px` (`h-8`) | `px-2.5`–`px-3` | `8px` (`rounded-lg`) | `12px` (`text-xs`), `font-medium` |
+| **`Button` / `Input` / `Select` (`md`, default)** | **`36px` (`h-9`)** | `px-3`–`px-3.5` | **`8px` (`rounded-lg`)** | **`13px` (`text-[13px]`)** |
+| **`Button` / `Input` (`lg`)** | `40px` (`h-10`) | `px-3.5`–`px-4` | `8px` (`rounded-lg`) | `14px` (`text-sm`) |
+| **`Label`** | auto | `mb-1.5` (`6px`) | — | `12px` (`text-xs/4`), `font-medium` |
+| **`Badge` / Invite Chip** | `22px` (`sm`) / `24px` (`md`) | `px-2` / `px-2.5` | `rounded-full` | `12px` (`text-xs`), `font-medium` |
+| **`Card` (`compact` / `default`)** | auto | `16px` (`p-4`) / **`20px` (`p-5`)** | `12px` (`rounded-xl`) | Title: `17px/6`, `tracking-[-0.02em]` |
+| **`Card` (`modal`) / `DialogContent`** | `max-w-96` (`384px`) / `max-w-md` (`448px`) | **`20px` (`p-5`)** | `16px` (`rounded-2xl`) | Desc: `12px/relaxed`, `muted-foreground` |
+| **Form vertical cadence** | — | `space-y-3.5` (`14px`) | — | Action gap: `mt-4` (`16px`), inline: `gap-2` |

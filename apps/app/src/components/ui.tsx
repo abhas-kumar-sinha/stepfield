@@ -10,13 +10,13 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-sf-line pb-5">
       <div className="min-w-0">
         <h1 className="text-xl font-medium tracking-[-0.02em] text-foreground">
           {title}
         </h1>
         {description ? (
-          <p className="mt-1 max-w-[68ch] text-sm text-muted-foreground">
+          <p className="mt-1 max-w-[68ch] text-[13px]/relaxed text-muted-foreground">
             {description}
           </p>
         ) : null}
@@ -93,9 +93,9 @@ export function TableSkeleton({ rows = 5 }: { rows?: number }) {
           key={i}
           className="flex items-center gap-4 border-b border-border/70 px-4 py-3.5 last:border-b-0"
         >
-          <div className="h-3.5 w-32 animate-pulse rounded bg-white/8" />
-          <div className="h-3.5 w-48 animate-pulse rounded bg-white/6" />
-          <div className="ml-auto h-5 w-16 animate-pulse rounded-full bg-white/6" />
+          <div className="h-3.5 w-32 animate-pulse rounded bg-sf-chip" />
+          <div className="h-3.5 w-48 animate-pulse rounded bg-sf-chip" />
+          <div className="ml-auto h-5 w-16 animate-pulse rounded-full bg-sf-chip" />
         </div>
       ))}
     </div>

@@ -1,5 +1,6 @@
+import { Button } from "@stepfield/ui";
 import { useQuery } from "@tanstack/react-query";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import {
   Background,
   BackgroundVariant,
@@ -8,28 +9,28 @@ import {
   type Edge,
   type Node,
 } from "@xyflow/react";
-import { useMemo } from "react";
-import {
-  EmptyState,
-  PageHeader,
-  TableSkeleton,
-  primaryButtonClass,
-} from "~/components/ui";
+import { useMemo, useState } from "react";
+import { ProjectFilter } from "~/components/project-filter";
+import { EmptyState, PageHeader, TableSkeleton } from "~/components/ui";
 import { api } from "~/lib/api";
 import { authClient } from "~/lib/auth-client";
+import { buildWorkspacePath } from "~/lib/workspace-routes";
 
 export const Route = createFileRoute("/board")({
   component: BoardPage,
 });
 
-function BoardPage() {
+export function BoardPage() {
   const { data: session } = authClient.useSession();
+  const { data: orgs } = authClient.useListOrganizations();
   const orgId = session?.session?.activeOrganizationId ?? undefined;
+  const activeSlug = orgs?.find((o) => o.id === orgId)?.slug ?? "";
+  const [projectId, setProjectId] = useState("");
 
   const topology = useQuery({
-    queryKey: ["topology", orgId],
-    queryFn: () => api.getTopology(orgId),
-    enabled: Boolean(session?.user),
+    queryKey: ["topology", orgId, projectId],
+    queryFn: () => api.getTopology(orgId, projectId || null),
+    enabled: Boolean(session?.user && orgId),
   });
 
   const { nodes, edges } = useMemo(() => {
@@ -107,10 +108,19 @@ function BoardPage() {
   }, [topology.data]);
 
   return (
-    <div>
+    <div className="flex min-h-0 flex-1 flex-col">
       <PageHeader
         title="Live Infra Board"
         description="Interactive topology linking synced repositories, hosts, and DNS zones without migration."
+        actions={
+          <ProjectFilter
+            orgId={orgId}
+            value={projectId}
+            onChange={setProjectId}
+            size="sm"
+            className="w-46"
+          />
+        }
       />
 
       {topology.isLoading ? (
@@ -118,15 +128,27 @@ function BoardPage() {
       ) : nodes.length === 0 ? (
         <EmptyState
           title="No services mapped yet"
-          description="Connect GitHub, Vercel, or Cloudflare DNS to populate your live release topology."
+          description={
+            projectId
+              ? "Link synced services to this project to map its release topology."
+              : "Connect GitHub, Vercel, or Cloudflare DNS to populate your live release topology."
+          }
           action={
-            <Link to="/connections" className={primaryButtonClass}>
-              Connect provider
-            </Link>
+            <Button asChild variant="primary" size="md">
+              <a
+                href={
+                  activeSlug
+                    ? buildWorkspacePath(activeSlug, "connections")
+                    : "/connections"
+                }
+              >
+                Connect provider
+              </a>
+            </Button>
           }
         />
       ) : (
-        <div className="h-[calc(100dvh-13rem)] min-h-115 overflow-hidden rounded-2xl border border-border bg-[#0f0f0e]">
+        <div className="min-h-110 flex-1 overflow-hidden rounded-2xl border border-sf-line bg-sf-inset">
           <ReactFlow nodes={nodes} edges={edges} fitView>
             <Background
               variant={BackgroundVariant.Dots}

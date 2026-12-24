@@ -13,7 +13,7 @@
   - All primary CTAs target the client-side waitlist modal or `#early-access` until the product app is connected.
 - `apps/app` (`console.stepfield.dev`): TanStack Start v1.0 (Vite 8 + Nitro Node server) product console consuming `@stepfield/ui`, `@stepfield/auth/client`, `@stepfield/contracts`, and `@stepfield/connectors`.
 - `apps/api` (`api.stepfield.dev` + `auth.stepfield.dev` host alias): Hono v5 + `@stepfield/auth/server` + `@stepfield/crypto` + `@stepfield/connectors` + Inngest v4 + Remote MCP Streamable HTTP (`@modelcontextprotocol/server` v2 at `https://api.stepfield.dev/mcp`).
-- `packages/ui` (`@stepfield/ui`): Internal JIT package exporting `./tokens.css` and `./logo`.
+- `packages/ui` (`@stepfield/ui`): Internal JIT package powered by **`radix-ui` (`1.9.1`)** + **`class-variance-authority` (`0.7.1`)** + `clsx`/`tailwind-merge` exporting `./tokens.css`, `./cn`, `./logo`, `./button`, `./input`, `./label`, `./select`, `./badge`, `./card`, and `./dialog` (barrel `.`).
 - `packages/db` (`@stepfield/db`): Internal JIT package providing Drizzle ORM (`pg`) client, `./operators` (single `drizzle-orm` identity across workspace), and schemas across `auth`, `public` (vault, governance, operations), and `audit` (append-only `audit_events`).
 - `packages/auth` (`@stepfield/auth`): Internal JIT package wrapping **Better Auth (`1.7.31`)** with org-onboarding hooks, default read-first agent policies, RBAC, org-scoped API keys, passkeys, 2FA, platform admin, Remote MCP OAuth 2.1 (`@better-auth/mcp` + `@better-auth/cimd` + `jwt` with `org_id` JWT claims), Redis `secondaryStorage`, and per-membership/org/user revocation epochs.
 - `packages/crypto` (`@stepfield/crypto`): AES-256-GCM envelope encryption + KEK rotation ring + secret redaction.
@@ -23,8 +23,8 @@
 ## Brand, Layout Consistency & Frontend Standards
 - Read `PRODUCT.md`, `DESIGN.md`, and `docs/mockups/` before modifying any UI.
 - **Design skills**: Strictly `design-taste-frontend` and `impeccable`.
-- **Dark-only Palette & Materiality**:
-  - Strictly dark-only (`color-scheme: dark`, no light/dark theme toggle).
+- **Palette, Themes & Materiality**:
+  - Public landing site (`apps/web`) is strictly dark-only (`color-scheme: dark`, no light/dark theme toggle). Product console (`apps/app`) supports **Dark / Light / System** themes persisted in `localStorage` via semantic `--sf-*` tokens (`apps/app/src/styles.css`).
   - Global chrome, hero `LightField`, and closing CTA strictly use Arclight's dark tokens in `packages/ui/src/tokens.css` (`#0a0a09` obsidian ground, `#151514` muted, `#1d1d1b` card, `#272725` border, `#f6f5f2` ink, `#a4a29c` muted ink, `#ff7d42` signal ember).
   - Lower interactive stages (`OperatingModelSection`, `PlatformHubSection`, `StackHubSection`) use brushed metallic alloy WebGL palettes (`titanium`, `cobalt-steel`, `steel-teal`, `champagne-bronze`, `pewter-sage`, `copper-alloy`, `obsidian`) with film grain and specular rim highlights—do not default every lower modal to monochrome orange.
 - **Strict Spacing & Container Consistency (apply automatically across all pages & sections)**:
@@ -51,4 +51,13 @@
   - Keep `@custom-variant hover (&:hover);` in `apps/web/src/app/globals.css` (do **not** wrap in `@media (hover: hover)` or `@media (any-hover: hover)`, which breaks dropdown hover on this setup). **Never** delete working `base` + `hover:` class pairs (such as `decoration-foreground/30 hover:decoration-foreground`) to silence false-positive `tailwindcss(cssConflict)` editor diagnostics.
 - **Hard bans**: Zero purple-to-blue gradients, zero AI sparkles, zero stock photos of people, zero nested decorative cards, zero eyebrows/kickers above headings, zero uppercase tracked mono labels, zero invented testimonials/metrics.
 - **React & Next.js**: Server Components by default; isolate `"use client"` strictly to interactive islands; zero async waterfalls; minimal client JS.
+- **Strict Dashboard & Console Component Rules (`apps/app` — mandatory)**:
+  - **Always** import shared controls from `@stepfield/ui` (`Button`, `Input`, `InputGroup`, `Label`, `Select` / `SelectTrigger` / `SelectContent` / `SelectItem`, `Badge`, `Card`, `Dialog`).
+  - **Never** use native HTML `<select>` elements or hand-roll bespoke oversized form controls/modals in dashboard views.
+  - **Compact Density & Exact Padding Scale** (defined in `packages/ui/src/tokens.css` and `DESIGN.md`):
+    - Control heights: `xs` = `28px` (`h-7`, compact inline role selects), `sm` = `32px` (`h-8`, toolbar/secondary), `md` = **`36px` (`h-9`, default inputs, selects, buttons)**, `lg` = `40px` (`h-10`, standalone auth only).
+    - Control radii: `rounded-md` (`6px`, `xs`), `rounded-lg` (`8px`, `sm`/`md`/`lg` default), `pill` (`rounded-full`) strictly for chips/badges or standalone auth CTAs.
+    - Control typography: `12px` (`text-xs`) for `xs`/`sm` & labels/badges; **`13px` (`text-[13px]`)** for default `md` inputs, selects, and buttons; never sub-`12px`.
+    - Container padding: `Card` default = **`p-5` (`20px`)** (`rounded-xl`), `Card` compact = **`p-4` (`16px`)**, modal/dialog shell = **`p-5` (`20px`)** (`rounded-2xl`, `max-w-96`–`max-w-md`), form field stack = `space-y-3.5` (`14px`), label-to-input = `mb-1.5` (`6px`).
+  - Keep `@source "../../../packages/ui/src";` in `apps/app/src/styles.css` so Tailwind v4 scans JIT primitives.
 - **Verification**: Always run `pnpm typecheck`, `pnpm lint`, `pnpm build`, `design-taste-frontend` headless browser checks across desktop and mobile viewports (`1440`, `1024`, `768`, `390`, `320`), and `impeccable detect` / `impeccable shot` before considering UI changes complete.

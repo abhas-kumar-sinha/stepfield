@@ -13,7 +13,7 @@ export const Route = createFileRoute("/audit")({
   component: AuditPage,
 });
 
-function AuditPage() {
+export function AuditPage() {
   const { data: session } = authClient.useSession();
   const orgId = session?.session?.activeOrganizationId ?? undefined;
 
@@ -38,9 +38,9 @@ function AuditPage() {
           description="Actions taken by teammates, API keys, and AI agents appear here permanently."
         />
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-border text-xs text-muted-foreground">
+        <div className="overflow-x-auto rounded-2xl border border-sf-line bg-sf-panel">
+          <table className="w-full text-left text-[13px]">
+            <thead className="border-b border-sf-line text-xs text-muted-foreground">
               <tr>
                 <th className="px-4 py-2.5 font-medium">Action</th>
                 <th className="px-4 py-2.5 font-medium">Actor</th>
@@ -48,9 +48,9 @@ function AuditPage() {
                 <th className="px-4 py-2.5 text-right font-medium">Time</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/70">
+            <tbody className="divide-y divide-sf-line">
               {(audit.data?.items ?? []).map((ev) => (
-                <tr key={ev.id} className="hover:bg-surface/60">
+                <tr key={ev.id} className="hover:bg-sf-hover">
                   <td className="px-4 py-2.5 font-mono text-xs text-foreground">
                     {ev.action}
                   </td>

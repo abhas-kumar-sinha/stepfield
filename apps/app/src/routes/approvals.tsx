@@ -1,6 +1,8 @@
+import Check from "reicon-react/icons/Check";
+import X from "reicon-react/icons/X";
+import { Button } from "@stepfield/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Check, X } from "lucide-react";
 import { useState } from "react";
 import {
   EmptyState,
@@ -8,8 +10,6 @@ import {
   StatusPill,
   TableSkeleton,
   formatRelative,
-  primaryButtonClass,
-  secondaryButtonClass,
 } from "~/components/ui";
 import { api } from "~/lib/api";
 import { authClient } from "~/lib/auth-client";
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/approvals")({
   component: ApprovalsPage,
 });
 
-function ApprovalsPage() {
+export function ApprovalsPage() {
   const { data: session } = authClient.useSession();
   const orgId = session?.session?.activeOrganizationId ?? undefined;
   const queryClient = useQueryClient();
@@ -27,7 +27,7 @@ function ApprovalsPage() {
   const approvals = useQuery({
     queryKey: ["approvals", orgId],
     queryFn: () => api.listApprovals(orgId),
-    enabled: Boolean(session?.user),
+    enabled: Boolean(session?.user && orgId),
   });
 
   const decide = useMutation({
@@ -53,7 +53,7 @@ function ApprovalsPage() {
       />
 
       {message ? (
-        <div className="mb-4 rounded-xl border border-border bg-card px-4 py-2.5 text-xs text-foreground">
+        <div className="mb-4 rounded-xl border border-sf-line-strong bg-sf-panel px-4 py-2.5 text-xs text-foreground">
           {message}
         </div>
       ) : null}
@@ -66,7 +66,7 @@ function ApprovalsPage() {
           description="When Claude Code, Codex, Cursor, or a teammate proposes a rollback or env change, it pauses here for named human sign-off."
         />
       ) : (
-        <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+        <div className="divide-y divide-sf-line overflow-hidden rounded-2xl border border-sf-line bg-sf-panel">
           {(approvals.data?.items ?? []).map((item) => (
             <div key={item.id} className="space-y-3 p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -78,36 +78,36 @@ function ApprovalsPage() {
                       by {item.requestedByActorType} · {formatRelative(item.createdAt)}
                     </span>
                   </div>
-                  <h2 className="mt-1.5 text-sm font-medium text-foreground">
+                  <h2 className="mt-1.5 text-[13px] font-medium text-foreground">
                     {item.targetSummary}
                   </h2>
                 </div>
 
                 {item.status === "pending" ? (
                   <div className="flex shrink-0 items-center gap-2">
-                    <button
-                      type="button"
+                    <Button
+                      variant="secondary"
+                      size="xs"
                       disabled={decide.isPending}
                       onClick={() => decide.mutate({ id: item.id, decision: "reject" })}
-                      className={`${secondaryButtonClass} h-8 text-xs`}
                     >
-                      <X className="size-3.5" />
+                      <X size={14} aria-hidden />
                       Reject
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
+                      variant="accent"
+                      size="xs"
                       disabled={decide.isPending}
                       onClick={() => decide.mutate({ id: item.id, decision: "approve" })}
-                      className={`${primaryButtonClass} h-8 text-xs`}
                     >
-                      <Check className="size-3.5" />
+                      <Check size={14} aria-hidden />
                       Approve & execute
-                    </button>
+                    </Button>
                   </div>
                 ) : null}
               </div>
 
-              <pre className="overflow-x-auto rounded-lg border border-border bg-muted/60 p-3 font-mono text-xs text-muted-foreground">
+              <pre className="overflow-x-auto rounded-lg border border-sf-line bg-sf-inset p-3 font-mono text-xs text-muted-foreground">
                 {JSON.stringify(item.payload, null, 2)}
               </pre>
             </div>

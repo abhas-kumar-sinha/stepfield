@@ -7,11 +7,13 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { AppShell } from "~/components/app-shell";
+import { AuthSplitForm } from "~/components/auth-split-shell";
 import appCss from "~/styles.css?url";
 
 const AUTH_PREFIXES = [
   "/sign-in",
   "/sign-up",
+  "/workspace-setup",
   "/two-factor",
   "/reset-password",
   "/verify-email",
@@ -28,6 +30,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#0a0a09" },
     ],
     links: [
+      { rel: "icon", type: "image/svg+xml", href: "/icon.svg" },
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       {
@@ -43,15 +46,29 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isStandalone = AUTH_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  const isAuthSplit = pathname === "/sign-in" || pathname === "/sign-up";
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('sf-theme')||'dark';var r=t==='system'?(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t;document.documentElement.dataset.theme=r;if(localStorage.getItem('sf-reduce-motion')==='true'){document.documentElement.dataset.reduceMotion='true';}}catch(e){}})();`,
+          }}
+        />
       </head>
       <body className="bg-background text-foreground antialiased">
         <QueryClientProvider client={queryClient}>
-          {isStandalone ? <Outlet /> : <AppShell><Outlet /></AppShell>}
+          {isAuthSplit ? (
+            <AuthSplitForm initialMode={pathname === "/sign-up" ? "signup" : "signin"} />
+          ) : isStandalone ? (
+            <Outlet />
+          ) : (
+            <AppShell>
+              <Outlet />
+            </AppShell>
+          )}
         </QueryClientProvider>
         <Scripts />
       </body>

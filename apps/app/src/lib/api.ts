@@ -2,6 +2,7 @@ import type {
   AgentPolicy,
   ApprovalRequest,
   AuditEvent,
+  BillingSummary,
   ConnectionSummary,
   CreateApprovalRequestInput,
   CreateConnectionInput,
@@ -16,6 +17,7 @@ import type {
   SpendSnapshot,
   TopologyResponse,
   UpdateAgentPolicyInput,
+  UpdateProjectInput,
 } from "@stepfield/contracts";
 import type { ProviderCatalogEntry } from "@stepfield/connectors/catalog";
 import { CONSOLE_CONFIG } from "./config";
@@ -25,6 +27,7 @@ export class ApiClientError extends Error {
     public readonly status: number,
     public readonly code: string,
     message: string,
+    public readonly meta?: { plan?: string; used?: number; limit?: number | null },
   ) {
     super(message);
     this.name = "ApiClientError";
@@ -52,34 +55,73 @@ async function apiRequest<T>(
 
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as
-      | { error?: { code?: string; message?: string } | string }
+      | {
+          error?:
+            | {
+                code?: string;
+                message?: string;
+                plan?: string;
+                used?: number;
+                limit?: number | null;
+              }
+            | string;
+        }
       | null;
-    const errCode =
-      typeof body?.error === "object" && body.error?.code
-        ? body.error.code
-        : typeof body?.error === "string"
-          ? body.error
-          : "request_failed";
-    const errMessage =
-      typeof body?.error === "object" && body.error?.message
-        ? body.error.message
-        : `API request failed (${res.status})`;
-    throw new ApiClientError(res.status, errCode, errMessage);
+    const obj = typeof body?.error === "object" && body.error ? body.error : null;
+    const errCode = obj?.code ?? (typeof body?.error === "string" ? body.error : "request_failed");
+    const errMessage = obj?.message ?? `API request failed (${res.status})`;
+    throw new ApiClientError(
+      res.status,
+      errCode,
+      errMessage,
+      obj
+        ? { plan: obj.plan, used: obj.used, limit: obj.limit }
+        : undefined,
+    );
   }
 
   return (await res.json()) as T;
 }
 
+function withProject(path: string, projectId?: string | null, extra?: Record<string, string | number>) {
+  const params = new URLSearchParams();
+  if (projectId) params.set("projectId", projectId);
+  if (extra) {
+    for (const [k, v] of Object.entries(extra)) {
+      params.set(k, String(v));
+    }
+  }
+  const qs = params.toString();
+  return qs ? `${path}?${qs}` : path;
+}
+
 export const api = {
-  getOverview: (orgId?: string) =>
-    apiRequest<OverviewSummary>("/api/v1/overview", {}, orgId),
+  getBilling: (orgId?: string) =>
+    apiRequest<BillingSummary>("/api/v1/billing", {}, orgId),
+
+  getOverview: (orgId?: string, projectId?: string | null) =>
+    apiRequest<OverviewSummary>(withProject("/api/v1/overview", projectId), {}, orgId),
 
   listProjects: (orgId?: string) =>
     apiRequest<{ items: Project[] }>("/api/v1/projects", {}, orgId),
+  getProject: (idOrSlug: string, orgId?: string) =>
+    apiRequest<Project>(`/api/v1/projects/${encodeURIComponent(idOrSlug)}`, {}, orgId),
   createProject: (input: CreateProjectInput, orgId?: string) =>
     apiRequest<Project>(
       "/api/v1/projects",
       { method: "POST", body: JSON.stringify(input) },
+      orgId,
+    ),
+  updateProject: (id: string, input: UpdateProjectInput, orgId?: string) =>
+    apiRequest<Project>(
+      `/api/v1/projects/${encodeURIComponent(id)}`,
+      { method: "PATCH", body: JSON.stringify(input) },
+      orgId,
+    ),
+  deleteProject: (id: string, orgId?: string) =>
+    apiRequest<{ ok: boolean; id: string }>(
+      `/api/v1/projects/${encodeURIComponent(id)}`,
+      { method: "DELETE" },
       orgId,
     ),
 
@@ -110,14 +152,25 @@ export const api = {
       orgId,
     ),
 
-  listServices: (orgId?: string) =>
-    apiRequest<{ items: Service[] }>("/api/v1/services", {}, orgId),
-  getTopology: (orgId?: string) =>
-    apiRequest<TopologyResponse>("/api/v1/topology", {}, orgId),
-  listDeployments: (orgId?: string) =>
-    apiRequest<{ items: Deployment[] }>("/api/v1/deployments?limit=100", {}, orgId),
-  listIncidents: (orgId?: string) =>
-    apiRequest<{ items: Incident[] }>("/api/v1/incidents", {}, orgId),
+  listServices: (orgId?: string, projectId?: string | null) =>
+    apiRequest<{ items: Service[] }>(withProject("/api/v1/services", projectId), {}, orgId),
+  assignServiceProject: (serviceId: string, projectId: string | null, orgId?: string) =>
+    apiRequest<Service>(
+      `/api/v1/services/${encodeURIComponent(serviceId)}`,
+      { method: "PATCH", body: JSON.stringify({ projectId }) },
+      orgId,
+    ),
+
+  getTopology: (orgId?: string, projectId?: string | null) =>
+    apiRequest<TopologyResponse>(withProject("/api/v1/topology", projectId), {}, orgId),
+  listDeployments: (orgId?: string, projectId?: string | null) =>
+    apiRequest<{ items: Deployment[] }>(
+      withProject("/api/v1/deployments", projectId, { limit: 100 }),
+      {},
+      orgId,
+    ),
+  listIncidents: (orgId?: string, projectId?: string | null) =>
+    apiRequest<{ items: Incident[] }>(withProject("/api/v1/incidents", projectId), {}, orgId),
   updateIncident: (
     id: string,
     input: { status: "open" | "investigating" | "resolved"; summary?: string },
@@ -128,8 +181,12 @@ export const api = {
       { method: "PATCH", body: JSON.stringify(input) },
       orgId,
     ),
-  listLogs: (orgId?: string) =>
-    apiRequest<{ items: LogEntry[] }>("/api/v1/logs?limit=100", {}, orgId),
+  listLogs: (orgId?: string, projectId?: string | null) =>
+    apiRequest<{ items: LogEntry[] }>(
+      withProject("/api/v1/logs", projectId, { limit: 100 }),
+      {},
+      orgId,
+    ),
   listSpend: (orgId?: string) =>
     apiRequest<{ items: SpendSnapshot[] }>("/api/v1/spend", {}, orgId),
 
@@ -142,9 +199,9 @@ export const api = {
       orgId,
     ),
 
-  listApprovals: (orgId?: string, status?: string) =>
+  listApprovals: (orgId?: string, status?: string, projectId?: string | null) =>
     apiRequest<{ items: ApprovalRequest[] }>(
-      status ? `/api/v1/approvals?status=${encodeURIComponent(status)}` : "/api/v1/approvals",
+      withProject("/api/v1/approvals", projectId, status ? { status } : undefined),
       {},
       orgId,
     ),

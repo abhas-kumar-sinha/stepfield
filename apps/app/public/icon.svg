@@ -1,0 +1,10 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+  <style>
+    path { fill: #0a0a09; }
+    @media (prefers-color-scheme: dark) {
+      path { fill: #f5f2ec; }
+    }
+  </style>
+  <path d="M0 0H36V12H22V16H10V20H0V0Z"/>
+  <path d="M36 36H0V24H14V20H26V16H36V36Z"/>
+</svg>

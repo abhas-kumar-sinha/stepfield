@@ -1,12 +1,14 @@
+import { Button } from "@stepfield/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { ProjectFilter } from "~/components/project-filter";
 import {
   EmptyState,
   PageHeader,
   StatusPill,
   TableSkeleton,
   formatRelative,
-  secondaryButtonClass,
 } from "~/components/ui";
 import { api } from "~/lib/api";
 import { authClient } from "~/lib/auth-client";
@@ -15,15 +17,16 @@ export const Route = createFileRoute("/incidents")({
   component: IncidentsPage,
 });
 
-function IncidentsPage() {
+export function IncidentsPage() {
   const { data: session } = authClient.useSession();
   const orgId = session?.session?.activeOrganizationId ?? undefined;
   const queryClient = useQueryClient();
+  const [projectId, setProjectId] = useState("");
 
   const incidents = useQuery({
-    queryKey: ["incidents", orgId],
-    queryFn: () => api.listIncidents(orgId),
-    enabled: Boolean(session?.user),
+    queryKey: ["incidents", orgId, projectId],
+    queryFn: () => api.listIncidents(orgId, projectId || null),
+    enabled: Boolean(session?.user && orgId),
   });
 
   const updateStatus = useMutation({
@@ -40,6 +43,15 @@ function IncidentsPage() {
       <PageHeader
         title="Incidents"
         description="Sentinel-detected regressions correlated directly with production deployments and commit SHAs."
+        actions={
+          <ProjectFilter
+            orgId={orgId}
+            value={projectId}
+            onChange={setProjectId}
+            size="sm"
+            className="w-46"
+          />
+        }
       />
 
       {incidents.isLoading ? (
@@ -50,7 +62,7 @@ function IncidentsPage() {
           description="Failed production deployments and sentinel alerts appear here automatically with root-cause commit links."
         />
       ) : (
-        <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+        <div className="divide-y divide-sf-line overflow-hidden rounded-2xl border border-sf-line bg-sf-panel">
           {(incidents.data?.items ?? []).map((inc) => (
             <div
               key={inc.id}
@@ -64,8 +76,8 @@ function IncidentsPage() {
                     {formatRelative(inc.detectedAt)}
                   </span>
                 </div>
-                <h2 className="mt-2 text-sm font-medium text-foreground">{inc.title}</h2>
-                <p className="mt-1 max-w-[70ch] text-sm text-muted-foreground">
+                <h2 className="mt-2 text-[13px] font-medium text-foreground">{inc.title}</h2>
+                <p className="mt-1 max-w-[70ch] text-xs/relaxed text-muted-foreground">
                   {inc.summary}
                 </p>
                 {inc.rootCauseCommitSha ? (
@@ -77,26 +89,26 @@ function IncidentsPage() {
 
               <div className="flex shrink-0 items-center gap-2">
                 {inc.status !== "investigating" && inc.status !== "resolved" ? (
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="xs"
                     onClick={() =>
                       updateStatus.mutate({ id: inc.id, status: "investigating" })
                     }
-                    className={`${secondaryButtonClass} h-8 text-xs`}
                   >
                     Investigate
-                  </button>
+                  </Button>
                 ) : null}
                 {inc.status !== "resolved" ? (
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="xs"
                     onClick={() =>
                       updateStatus.mutate({ id: inc.id, status: "resolved" })
                     }
-                    className={`${secondaryButtonClass} h-8 text-xs`}
                   >
                     Resolve
-                  </button>
+                  </Button>
                 ) : null}
               </div>
             </div>

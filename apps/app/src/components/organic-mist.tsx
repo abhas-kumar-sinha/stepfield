@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
+/**
+ * Metallic alloy + dark atmospheric palettes mirrored from apps/web/src/components/organic-mist.tsx.
+ * Smoothly cross-fades between palettes with specular relief normals, diagonal sheen bands,
+ * optional halftone matrix, and authentic WebGL2 film grain.
+ */
 export type MistPalette =
   | "titanium"
   | "cobalt-steel"
@@ -138,12 +143,14 @@ void main() {
   col = mix(col, uHighlight, smoothstep(0.74, 0.98, tone));
 
   if (uMetallic > 0.5) {
+    // Analytic surface normal from domain-warped alloy relief for metallic sheen
     vec2 grad = vec2(dFdx(field), dFdy(field)) * 18.0;
     vec3 N = normalize(vec3(-grad.x, -grad.y, 1.0));
     vec3 L = normalize(vec3(0.45, 0.55, 0.7));
     vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
     float spec = pow(max(dot(N, H), 0.0), 18.0);
 
+    // Sweeping anodized diagonal specular band across the brushed plate
     float diag = uv.x * 0.68 + uv.y * 0.52 + (field - 0.5) * 0.24;
     float sheenA = exp(-pow((diag - 0.62) * 5.2, 2.0));
     float sheenB = exp(-pow((diag - 0.28) * 7.5, 2.0)) * 0.45;
@@ -201,8 +208,8 @@ export function OrganicMist({
   palette,
   halftone = false,
   metallic = true,
-  grain = 0.068,
-  seed = 2.4,
+  grain = 0.055,
+  seed = 2.8,
   className = "",
 }: {
   palette: MistPalette;
@@ -214,10 +221,12 @@ export function OrganicMist({
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const targetRef = useRef(PALETTES[palette]);
+  const kickRef = useRef<(() => void) | null>(null);
   const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     targetRef.current = PALETTES[palette];
+    kickRef.current?.();
   }, [palette]);
 
   useEffect(() => {
@@ -284,6 +293,7 @@ export function OrganicMist({
     let t = 4.2;
     let raf = 0;
     let last = performance.now();
+    let visible = false;
 
     const draw = () => {
       gl.uniform2f(uRes, canvas.width, canvas.height);
@@ -307,25 +317,89 @@ export function OrganicMist({
       }
     };
 
+    const lerpVec = (
+      a: [number, number, number],
+      b: [number, number, number],
+      k: number,
+    ) => {
+      let moved = false;
+      for (let i = 0; i < 3; i += 1) {
+        const diff = (b[i] ?? 0) - (a[i] ?? 0);
+        if (Math.abs(diff) > 0.002) {
+          a[i] = (a[i] ?? 0) + diff * k;
+          moved = true;
+        } else {
+          a[i] = b[i] ?? 0;
+        }
+      }
+      return moved;
+    };
+
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
-      if (!reducedMotion) t += dt;
+      const k = 1 - Math.pow(0.04, dt);
+      const tgt = targetRef.current;
+      const moving =
+        lerpVec(cur.deep, tgt.deep, k) ||
+        lerpVec(cur.mid, tgt.mid, k) ||
+        lerpVec(cur.light, tgt.light, k) ||
+        lerpVec(cur.highlight, tgt.highlight, k);
+
+      if (!reducedMotion) {
+        t += dt;
+      } else if (!moving) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
       draw();
     };
 
+    const start = () => {
+      if (!raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+
+    kickRef.current = () => {
+      if (visible && !document.hidden) start();
+      else draw();
+    };
+
     const ro = new ResizeObserver(resize);
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry?.isIntersecting ?? false;
+        if (visible && !document.hidden) start();
+        else stop();
+      },
+      { rootMargin: "140px" },
+    );
+
+    const onVisibility = () => {
+      if (document.hidden) stop();
+      else if (visible) start();
+    };
+
     host.append(canvas);
     resize();
     ro.observe(host);
-    if (!reducedMotion) {
-      raf = requestAnimationFrame(tick);
-    }
+    io.observe(host);
+    document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
-      cancelAnimationFrame(raf);
+      kickRef.current = null;
+      stop();
       ro.disconnect();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       gl.deleteBuffer(buf);
       gl.deleteProgram(prog);
       gl.deleteShader(vs);

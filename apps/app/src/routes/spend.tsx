@@ -17,7 +17,7 @@ export const Route = createFileRoute("/spend")({
   component: SpendPage,
 });
 
-function SpendPage() {
+export function SpendPage() {
   const { data: session } = authClient.useSession();
   const orgId = session?.session?.activeOrganizationId ?? undefined;
 
@@ -50,7 +50,7 @@ function SpendPage() {
         />
       ) : (
         <div className="space-y-6">
-          <div className="rounded-xl border border-border bg-card p-5">
+          <div className="rounded-2xl border border-sf-line bg-sf-panel p-5">
             <p className="text-xs text-muted-foreground">Recorded total (current window)</p>
             <p className="mt-1 font-mono text-2xl font-medium tabular-nums text-foreground">
               ${totalUsd.toFixed(2)}

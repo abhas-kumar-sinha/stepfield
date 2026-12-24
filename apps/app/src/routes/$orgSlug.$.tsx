@@ -1,0 +1,74 @@
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { EmptyState, primaryButtonClass } from "~/components/ui";
+import { ApprovalsPage } from "./approvals";
+import { AuditPage } from "./audit";
+import { BillingPage } from "./-billing";
+import { BoardPage } from "./board";
+import { ConnectionsPage } from "./connections";
+import { DeploymentsPage } from "./deployments";
+import { OverviewPage } from "./index";
+import { IncidentsPage } from "./incidents";
+import { LogsPage } from "./logs";
+import { McpPage } from "./mcp";
+import { ProjectDetailPage } from "./-project-detail";
+import { ProjectsPage } from "./-projects";
+import { SettingsPage } from "./settings";
+import { SpendPage } from "./spend";
+
+export const Route = createFileRoute("/$orgSlug/$")({
+  component: WorkspaceSectionRouter,
+});
+
+function WorkspaceSectionRouter() {
+  const { orgSlug, _splat } = Route.useParams();
+  const clean = (_splat ?? "").replace(/^\/+|\/+$/g, "");
+  const parts = clean.split("/").filter(Boolean);
+  const section = parts[0] ?? "";
+  const sub = parts[1] ?? "";
+
+  if (section === "projects") {
+    if (sub) {
+      return <ProjectDetailPage orgSlug={orgSlug} projectSlug={sub} />;
+    }
+    return <ProjectsPage />;
+  }
+
+  switch (section) {
+    case "board":
+      return <BoardPage />;
+    case "deployments":
+      return <DeploymentsPage />;
+    case "incidents":
+      return <IncidentsPage />;
+    case "logs":
+      return <LogsPage />;
+    case "spend":
+      return <SpendPage />;
+    case "connections":
+      return <ConnectionsPage />;
+    case "approvals":
+      return <ApprovalsPage />;
+    case "mcp":
+      return <McpPage />;
+    case "audit":
+      return <AuditPage />;
+    case "billing":
+      return <BillingPage />;
+    case "settings":
+      return <OverviewPage />;
+    default:
+      return (
+        <div className="py-12">
+          <EmptyState
+            title="Page not found"
+            description={`There is no console view at /${orgSlug}/${clean}.`}
+            action={
+              <Link to="/$orgSlug" params={{ orgSlug }} className={primaryButtonClass}>
+                Back to overview
+              </Link>
+            }
+          />
+        </div>
+      );
+  }
+}

@@ -25,6 +25,9 @@ import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as SpendRouteImport } from './routes/spend'
 import { Route as TwoFactorRouteImport } from './routes/two-factor'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
+import { Route as WorkspaceSetupRouteImport } from './routes/workspace-setup'
+import { Route as OrgSlugIndexRouteImport } from './routes/$orgSlug.index'
+import { Route as OrgSlugSplatRouteImport } from './routes/$orgSlug.$'
 import { Route as InviteIdRouteImport } from './routes/invite.$id'
 import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
 import { Route as OauthSelectOrgRouteImport } from './routes/oauth.select-org'
@@ -109,6 +112,21 @@ const VerifyEmailRoute = VerifyEmailRouteImport.update({
   path: '/verify-email',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkspaceSetupRoute = WorkspaceSetupRouteImport.update({
+  id: '/workspace-setup',
+  path: '/workspace-setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrgSlugIndexRoute = OrgSlugIndexRouteImport.update({
+  id: '/$orgSlug/',
+  path: '/$orgSlug/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrgSlugSplatRoute = OrgSlugSplatRouteImport.update({
+  id: '/$orgSlug/$',
+  path: '/$orgSlug/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InviteIdRoute = InviteIdRouteImport.update({
   id: '/invite/$id',
   path: '/invite/$id',
@@ -142,9 +160,12 @@ export interface FileRoutesByFullPath {
   '/spend': typeof SpendRoute
   '/two-factor': typeof TwoFactorRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/workspace-setup': typeof WorkspaceSetupRoute
+  '/$orgSlug/$': typeof OrgSlugSplatRoute
   '/invite/$id': typeof InviteIdRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/oauth/select-org': typeof OauthSelectOrgRoute
+  '/$orgSlug/': typeof OrgSlugIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -163,9 +184,12 @@ export interface FileRoutesByTo {
   '/spend': typeof SpendRoute
   '/two-factor': typeof TwoFactorRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/workspace-setup': typeof WorkspaceSetupRoute
+  '/$orgSlug/$': typeof OrgSlugSplatRoute
   '/invite/$id': typeof InviteIdRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/oauth/select-org': typeof OauthSelectOrgRoute
+  '/$orgSlug': typeof OrgSlugIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -185,9 +209,12 @@ export interface FileRoutesById {
   '/spend': typeof SpendRoute
   '/two-factor': typeof TwoFactorRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/workspace-setup': typeof WorkspaceSetupRoute
+  '/$orgSlug/$': typeof OrgSlugSplatRoute
   '/invite/$id': typeof InviteIdRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/oauth/select-org': typeof OauthSelectOrgRoute
+  '/$orgSlug/': typeof OrgSlugIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -208,9 +235,12 @@ export interface FileRouteTypes {
     | '/spend'
     | '/two-factor'
     | '/verify-email'
+    | '/workspace-setup'
+    | '/$orgSlug/$'
     | '/invite/$id'
     | '/oauth/consent'
     | '/oauth/select-org'
+    | '/$orgSlug/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -229,9 +259,12 @@ export interface FileRouteTypes {
     | '/spend'
     | '/two-factor'
     | '/verify-email'
+    | '/workspace-setup'
+    | '/$orgSlug/$'
     | '/invite/$id'
     | '/oauth/consent'
     | '/oauth/select-org'
+    | '/$orgSlug'
   id:
     | '__root__'
     | '/'
@@ -250,9 +283,12 @@ export interface FileRouteTypes {
     | '/spend'
     | '/two-factor'
     | '/verify-email'
+    | '/workspace-setup'
+    | '/$orgSlug/$'
     | '/invite/$id'
     | '/oauth/consent'
     | '/oauth/select-org'
+    | '/$orgSlug/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -272,9 +308,12 @@ export interface RootRouteChildren {
   SpendRoute: typeof SpendRoute
   TwoFactorRoute: typeof TwoFactorRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
+  WorkspaceSetupRoute: typeof WorkspaceSetupRoute
+  OrgSlugSplatRoute: typeof OrgSlugSplatRoute
   InviteIdRoute: typeof InviteIdRoute
   OauthConsentRoute: typeof OauthConsentRoute
   OauthSelectOrgRoute: typeof OauthSelectOrgRoute
+  OrgSlugIndexRoute: typeof OrgSlugIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -391,6 +430,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/workspace-setup': {
+      id: '/workspace-setup'
+      path: '/workspace-setup'
+      fullPath: '/workspace-setup'
+      preLoaderRoute: typeof WorkspaceSetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$orgSlug/': {
+      id: '/$orgSlug/'
+      path: '/$orgSlug'
+      fullPath: '/$orgSlug/'
+      preLoaderRoute: typeof OrgSlugIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$orgSlug/$': {
+      id: '/$orgSlug/$'
+      path: '/$orgSlug/$'
+      fullPath: '/$orgSlug/$'
+      preLoaderRoute: typeof OrgSlugSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/invite/$id': {
       id: '/invite/$id'
       path: '/invite/$id'
@@ -432,9 +492,12 @@ const rootRouteChildren: RootRouteChildren = {
   SpendRoute: SpendRoute,
   TwoFactorRoute: TwoFactorRoute,
   VerifyEmailRoute: VerifyEmailRoute,
+  WorkspaceSetupRoute: WorkspaceSetupRoute,
+  OrgSlugSplatRoute: OrgSlugSplatRoute,
   InviteIdRoute: InviteIdRoute,
   OauthConsentRoute: OauthConsentRoute,
   OauthSelectOrgRoute: OauthSelectOrgRoute,
+  OrgSlugIndexRoute: OrgSlugIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

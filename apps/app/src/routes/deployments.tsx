@@ -1,14 +1,15 @@
+import Undo from "reicon-react/icons/Undo";
+import { Button } from "@stepfield/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { RotateCcw } from "lucide-react";
 import { useState } from "react";
+import { ProjectFilter } from "~/components/project-filter";
 import {
   EmptyState,
   PageHeader,
   StatusPill,
   TableSkeleton,
   formatRelative,
-  secondaryButtonClass,
 } from "~/components/ui";
 import { api } from "~/lib/api";
 import { authClient } from "~/lib/auth-client";
@@ -17,17 +18,26 @@ export const Route = createFileRoute("/deployments")({
   component: DeploymentsPage,
 });
 
-function DeploymentsPage() {
+export function DeploymentsPage() {
   const { data: session } = authClient.useSession();
   const orgId = session?.session?.activeOrganizationId ?? undefined;
   const queryClient = useQueryClient();
+  const [projectId, setProjectId] = useState("");
   const [notice, setNotice] = useState("");
 
   const deps = useQuery({
-    queryKey: ["deployments", orgId],
-    queryFn: () => api.listDeployments(orgId),
-    enabled: Boolean(session?.user),
+    queryKey: ["deployments", orgId, projectId],
+    queryFn: () => api.listDeployments(orgId, projectId || null),
+    enabled: Boolean(session?.user && orgId),
   });
+
+  const projects = useQuery({
+    queryKey: ["projects", orgId],
+    queryFn: () => api.listProjects(orgId),
+    enabled: Boolean(session?.user && orgId),
+  });
+
+  const projectNameById = new Map((projects.data?.items ?? []).map((p) => [p.id, p.name]));
 
   const proposeRollback = useMutation({
     mutationFn: (payload: {
@@ -54,7 +64,16 @@ function DeploymentsPage() {
     <div>
       <PageHeader
         title="Deployments"
-        description="Unified release history across connected providers. Rollback actions always pass through the approval queue."
+        description="Unified release history across connected providers. Filter by project or inspect org-wide releases."
+        actions={
+          <ProjectFilter
+            orgId={orgId}
+            value={projectId}
+            onChange={setProjectId}
+            size="sm"
+            className="w-46"
+          />
+        }
       />
 
       {notice ? (
@@ -68,15 +87,20 @@ function DeploymentsPage() {
       ) : (deps.data?.items ?? []).length === 0 ? (
         <EmptyState
           title="No deployments found"
-          description="Sync a GitHub or Vercel connection to populate deployment history and commit SHAs."
+          description={
+            projectId
+              ? "Link a synced service to this project to see its deployments here."
+              : "Sync a GitHub or Vercel connection to populate deployment history and commit SHAs."
+          }
         />
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-border text-xs text-muted-foreground">
+        <div className="overflow-x-auto rounded-2xl border border-sf-line bg-sf-panel">
+          <table className="w-full text-left text-[13px]">
+            <thead className="border-b border-sf-line text-xs text-muted-foreground">
               <tr>
                 <th className="px-4 py-2.5 font-medium">Commit / ID</th>
                 <th className="px-4 py-2.5 font-medium">Message</th>
+                <th className="px-4 py-2.5 font-medium">Project</th>
                 <th className="px-4 py-2.5 font-medium">Provider</th>
                 <th className="px-4 py-2.5 font-medium">Environment</th>
                 <th className="px-4 py-2.5 font-medium">Status</th>
@@ -84,14 +108,17 @@ function DeploymentsPage() {
                 <th className="px-4 py-2.5 text-right font-medium">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/70">
+            <tbody className="divide-y divide-sf-line">
               {(deps.data?.items ?? []).map((dep) => (
-                <tr key={dep.id} className="hover:bg-surface/60">
+                <tr key={dep.id} className="hover:bg-sf-hover">
                   <td className="px-4 py-2.5 font-mono text-xs text-accent-ink">
                     {dep.commitSha?.slice(0, 7) ?? dep.externalDeploymentId.slice(0, 8)}
                   </td>
                   <td className="max-w-72 truncate px-4 py-2.5 text-foreground">
                     {dep.commitMessage ?? "—"}
+                  </td>
+                  <td className="px-4 py-2.5 text-xs text-muted-foreground">
+                    {dep.projectId ? (projectNameById.get(dep.projectId) ?? "Linked") : "Org-wide"}
                   </td>
                   <td className="px-4 py-2.5 text-xs text-muted-foreground">
                     {dep.provider}
@@ -107,8 +134,9 @@ function DeploymentsPage() {
                   </td>
                   <td className="px-4 py-2.5 text-right">
                     {dep.status === "ready" && dep.provider === "vercel" ? (
-                      <button
-                        type="button"
+                      <Button
+                        variant="secondary"
+                        size="xs"
                         disabled={proposeRollback.isPending}
                         onClick={() =>
                           proposeRollback.mutate({
@@ -117,11 +145,10 @@ function DeploymentsPage() {
                             targetDeploymentId: dep.externalDeploymentId,
                           })
                         }
-                        className={`${secondaryButtonClass} h-7.5 px-2.5 text-xs`}
                       >
-                        <RotateCcw className="size-3" />
-                        Propose rollback
-                      </button>
+                        <Undo size={13} aria-hidden />
+                        Rollback
+                      </Button>
                     ) : (
                       <span className="text-xs text-muted-foreground">—</span>
                     )}

@@ -52,21 +52,30 @@ function SelectOrgPage() {
       description="Choose the single organization this AI coding agent session will be scoped to."
     >
       <div className="space-y-2.5">
-        {(orgs ?? []).map((org) => (
-          <button
-            key={org.id}
-            type="button"
-            onClick={() => setSelected(org.id)}
-            className={`flex w-full cursor-pointer items-center justify-between rounded-lg border px-3.5 py-2.5 text-left text-sm transition-colors ${
-              selected === org.id
-                ? "border-accent bg-accent-soft text-accent-ink"
-                : "border-border bg-muted/60 text-foreground hover:bg-surface"
-            }`}
-          >
-            <span className="font-medium">{org.name}</span>
-            <span className="font-mono text-xs text-muted-foreground">{org.slug}</span>
-          </button>
-        ))}
+        {(orgs ?? []).length === 0 ? (
+          <div className="rounded-xl border border-border bg-muted/40 p-4 text-center text-xs text-muted-foreground">
+            <p>You don&apos;t belong to a workspace yet. Create one first to scope this MCP session.</p>
+            <a href="/workspace-setup" className={`${primaryButtonClass} mt-3 w-full`}>
+              Create workspace
+            </a>
+          </div>
+        ) : (
+          (orgs ?? []).map((org) => (
+            <button
+              key={org.id}
+              type="button"
+              onClick={() => setSelected(org.id)}
+              className={`flex w-full cursor-pointer items-center justify-between rounded-lg border px-3.5 py-2.5 text-left text-sm transition-colors ${
+                selected === org.id
+                  ? "border-accent bg-accent-soft text-accent-ink"
+                  : "border-border bg-muted/60 text-foreground hover:bg-surface"
+              }`}
+            >
+              <span className="font-medium">{org.name}</span>
+              <span className="font-mono text-xs text-muted-foreground">{org.slug}</span>
+            </button>
+          ))
+        )}
 
         {error ? (
           <p role="alert" className="rounded-lg border border-status-alert/35 bg-accent-soft px-3 py-2 text-xs text-accent-ink">

@@ -1,13 +1,14 @@
+import { Input } from "@stepfield/ui";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useMemo, useRef, useState } from "react";
+import { ProjectFilter } from "~/components/project-filter";
 import {
   EmptyState,
   PageHeader,
   StatusPill,
   TableSkeleton,
-  inputClass,
 } from "~/components/ui";
 import { api } from "~/lib/api";
 import { authClient } from "~/lib/auth-client";
@@ -16,17 +17,18 @@ export const Route = createFileRoute("/logs")({
   component: LogsPage,
 });
 
-function LogsPage() {
+export function LogsPage() {
   const { data: session } = authClient.useSession();
   const orgId = session?.session?.activeOrganizationId ?? undefined;
   const [filter, setFilter] = useState("");
+  const [projectId, setProjectId] = useState("");
   const [level, setLevel] = useState<"all" | "info" | "warn" | "error">("all");
   const parentRef = useRef<HTMLDivElement>(null);
 
   const logs = useQuery({
-    queryKey: ["logs", orgId],
-    queryFn: () => api.listLogs(orgId),
-    enabled: Boolean(session?.user),
+    queryKey: ["logs", orgId, projectId],
+    queryFn: () => api.listLogs(orgId, projectId || null),
+    enabled: Boolean(session?.user && orgId),
   });
 
   const filtered = useMemo(() => {
@@ -50,30 +52,39 @@ function LogsPage() {
   });
 
   return (
-    <div>
+    <div className="flex min-h-0 flex-1 flex-col">
       <PageHeader
         title="Live Logs"
         description="Redacted log events fetched live from connected providers without permanently duplicating raw customer logs."
+        actions={
+          <ProjectFilter
+            orgId={orgId}
+            value={projectId}
+            onChange={setProjectId}
+            size="sm"
+            className="w-46"
+          />
+        }
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="min-w-56 flex-1">
-          <input
+          <Input
+            size="sm"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             placeholder="Filter logs by message, service, or provider…"
-            className={inputClass}
           />
         </div>
-        <div className="flex items-center gap-1 rounded-lg border border-border bg-muted p-1">
+        <div className="flex items-center gap-1 rounded-lg border border-sf-line bg-background p-0.5">
           {(["all", "info", "warn", "error"] as const).map((lvl) => (
             <button
               key={lvl}
               type="button"
               onClick={() => setLevel(lvl)}
-              className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium capitalize transition-colors ${
+              className={`h-7 cursor-pointer rounded-md px-2.5 text-xs font-medium capitalize transition-colors ${
                 level === lvl
-                  ? "bg-card text-foreground"
+                  ? "bg-sf-elevated text-foreground"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -93,7 +104,7 @@ function LogsPage() {
       ) : (
         <div
           ref={parentRef}
-          className="h-[calc(100dvh-16rem)] min-h-96 overflow-auto rounded-xl border border-border bg-[#0f0f0e]"
+          className="min-h-80 flex-1 overflow-auto rounded-2xl border border-sf-line bg-sf-inset"
         >
           <div
             style={{
@@ -115,12 +126,15 @@ function LogsPage() {
                     height: `${vRow.size}px`,
                     transform: `translateY(${vRow.start}px)`,
                   }}
-                  className="flex items-center gap-3 border-b border-border/50 px-3 font-mono text-xs"
+                  className="flex items-center gap-3 border-b border-sf-line px-3 font-mono text-xs"
                 >
                   <span className="shrink-0 tabular-nums text-muted-foreground">
                     {new Date(entry.timestamp).toLocaleTimeString()}
                   </span>
-                  <StatusPill status={entry.level === "error" ? "error" : entry.level === "warn" ? "warning" : "ok"} label={entry.level} />
+                  <StatusPill
+                    status={entry.level === "error" ? "error" : entry.level === "warn" ? "warning" : "ok"}
+                    label={entry.level}
+                  />
                   <span className="shrink-0 text-accent-ink">{entry.provider}</span>
                   <span className="min-w-0 truncate text-foreground">
                     {entry.message}

@@ -1,17 +1,10 @@
 import { StepfieldMark } from "@stepfield/ui/logo";
-import { Link, useNavigate } from "@tanstack/react-router";
-import {
-  Activity,
-  ArrowLeft,
-  GitBranch,
-  KeyRound,
-  Lock,
-  ShieldCheck,
-} from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ArrowLeft, Eye, EyeOff, KeyRound, Lock } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { authClient } from "~/lib/auth-client";
 import { CONSOLE_CONFIG } from "~/lib/config";
-import { OrganicMist } from "./organic-mist";
+import { AuthShowcasePanel } from "./auth-showcase-panel";
 
 export type AuthMode = "signin" | "signup";
 type AuthStep = "email" | "details";
@@ -62,21 +55,45 @@ function formatAuthError(err: unknown, fallback: string): string {
 }
 
 const pillOutlineBtn =
-  "inline-flex h-10.5 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-white/14 bg-white/3 px-5 text-sm font-medium text-foreground transition-colors duration-200 hover:border-white/24 hover:bg-white/7 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-white/12 bg-white/3 px-5 text-sm font-medium text-foreground transition-colors duration-200 hover:border-white/24 hover:bg-white/7 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
 
 const pillInput =
-  "h-10.5 w-full rounded-full border border-white/14 bg-transparent px-4 text-sm text-foreground placeholder:text-muted-foreground/75 transition-colors duration-200 focus:border-accent focus:bg-white/2 focus:outline-none";
+  "h-11 w-full rounded-full border border-white/12 bg-transparent px-4 text-sm text-foreground placeholder:text-muted-foreground/75 transition-colors duration-200 hover:border-white/22 focus:border-accent focus:bg-white/2 focus:outline-none";
+
+function getSafeNextPath(): string {
+  if (typeof window === "undefined") return "/";
+  const next = new URLSearchParams(window.location.search).get("next");
+  if (!next || !next.startsWith("/") || next.startsWith("//")) return "/";
+  return next;
+}
+
+function isUnverifiedEmailError(err: unknown): boolean {
+  if (typeof err === "object" && err !== null) {
+    const code = "code" in err ? String((err as { code?: unknown }).code ?? "") : "";
+    const msg = "message" in err ? String((err as { message?: unknown }).message ?? "") : "";
+    return /EMAIL_NOT_VERIFIED/i.test(code) || /not verified|verify your email/i.test(msg);
+  }
+  return false;
+}
 
 export function AuthSplitForm({ initialMode }: { initialMode: AuthMode }) {
-  const navigate = useNavigate();
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [step, setStep] = useState<AuthStep>("email");
-  const [direction, setDirection] = useState<"forward" | "back">("forward");
+  const [direction, setDirection] = useState<"none" | "forward" | "back">("none");
+
+  useEffect(() => {
+    setMode(initialMode);
+  }, [initialMode]);
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [error, setError] = useState("");
+  const [needsVerify, setNeedsVerify] = useState(false);
+  const [resendNotice, setResendNotice] = useState("");
+  const [resending, setResending] = useState(false);
   const [done, setDone] = useState(false);
   const [pending, setPending] = useState(false);
 
@@ -99,10 +116,20 @@ export function AuthSplitForm({ initialMode }: { initialMode: AuthMode }) {
   function switchMode(next: AuthMode) {
     setMode(next);
     setStep("email");
-    setDirection("back");
+    setDirection(next === "signup" ? "forward" : "back");
+    setShowPassword(false);
     setError("");
+    setNeedsVerify(false);
+    setResendNotice("");
     setDone(false);
-    void navigate({ to: next === "signup" ? "/sign-up" : "/sign-in", replace: true });
+    const targetPath = next === "signup" ? "/sign-up" : "/sign-in";
+    const search = typeof window !== "undefined" ? window.location.search : "";
+    // Update URL without unmounting the split shell or re-initializing WebGL2.
+    if (typeof window !== "undefined" && window.location.pathname !== targetPath) {
+      window.history.replaceState(null, "", `${targetPath}${search}`);
+      document.title =
+        next === "signup" ? "Create account — Stepfield" : "Log in — Stepfield";
+    }
   }
 
   function handleContinueEmail(e: FormEvent) {
@@ -119,17 +146,44 @@ export function AuthSplitForm({ initialMode }: { initialMode: AuthMode }) {
   }
 
   function handleBack() {
+    setShowPassword(false);
     setError("");
+    setNeedsVerify(false);
+    setResendNotice("");
     setDirection("back");
     setStep("email");
   }
 
+  async function handleResendVerification() {
+    const trimmed = email.trim();
+    if (!trimmed) return;
+    setResending(true);
+    setResendNotice("");
+    try {
+      const res = await authClient.sendVerificationEmail({
+        email: trimmed,
+        callbackURL: `${window.location.origin}/workspace-setup`,
+      });
+      if (res?.error) {
+        setResendNotice(formatAuthError(res.error, "Could not resend verification email."));
+      } else {
+        setResendNotice(`Verification link sent to ${trimmed}. Check your inbox and spam folder.`);
+      }
+    } catch (err) {
+      setResendNotice(formatAuthError(err, "Could not resend verification email."));
+    } finally {
+      setResending(false);
+    }
+  }
+
   async function handleSocial(provider: "google" | "github") {
     setError("");
+    const nextPath = getSafeNextPath();
     try {
       const res = await authClient.signIn.social({
         provider,
-        callbackURL: window.location.origin,
+        callbackURL: `${window.location.origin}${nextPath}`,
+        newUserCallbackURL: `${window.location.origin}/workspace-setup`,
       });
       if (res?.error) {
         setError(formatAuthError(res.error, `Could not start ${provider} sign-in.`));
@@ -149,7 +203,7 @@ export function AuthSplitForm({ initialMode }: { initialMode: AuthMode }) {
         setError(formatAuthError(res.error, "Passkey authentication failed."));
         return;
       }
-      window.location.href = "/";
+      window.location.href = getSafeNextPath();
     } catch (err) {
       setPending(false);
       setError(formatAuthError(err, "Passkey authentication failed."));
@@ -159,6 +213,8 @@ export function AuthSplitForm({ initialMode }: { initialMode: AuthMode }) {
   async function onSubmitDetails(e: FormEvent) {
     e.preventDefault();
     setError("");
+    setNeedsVerify(false);
+    setResendNotice("");
 
     const emailErr = validateEmail(email);
     if (emailErr) {
@@ -183,28 +239,39 @@ export function AuthSplitForm({ initialMode }: { initialMode: AuthMode }) {
           name: name.trim(),
           email: email.trim(),
           password,
-          callbackURL: window.location.origin,
+          callbackURL: `${window.location.origin}/workspace-setup`,
         });
         setPending(false);
         if (res.error) {
           setError(formatAuthError(res.error, "Could not create account."));
           return;
         }
+        // When email verification is disabled (e.g. local dev without Resend),
+        // Better Auth creates an authenticated session immediately — go straight
+        // to workspace onboarding. Otherwise show the verification screen.
+        if (res.data?.token) {
+          window.location.href = "/workspace-setup";
+          return;
+        }
         setDone(true);
         return;
       }
 
+      const nextPath = getSafeNextPath();
       const res = await authClient.signIn.email({
         email: email.trim(),
         password,
-        callbackURL: window.location.origin,
+        callbackURL: `${window.location.origin}${nextPath}`,
       });
       setPending(false);
       if (res.error) {
+        if (isUnverifiedEmailError(res.error)) {
+          setNeedsVerify(true);
+        }
         setError(formatAuthError(res.error, "Sign in failed. Check your credentials."));
         return;
       }
-      window.location.href = "/";
+      window.location.href = nextPath;
     } catch (err) {
       setPending(false);
       setError(
@@ -216,7 +283,12 @@ export function AuthSplitForm({ initialMode }: { initialMode: AuthMode }) {
     }
   }
 
-  const stepAnimClass = direction === "forward" ? "sf-step-forward" : "sf-step-back";
+  const stepAnimClass =
+    direction === "forward"
+      ? "sf-step-forward"
+      : direction === "back"
+        ? "sf-step-back"
+        : "";
 
   return (
     <div className="grid min-h-dvh w-full bg-background text-foreground lg:h-dvh lg:grid-cols-2 lg:overflow-hidden">
@@ -233,26 +305,40 @@ export function AuthSplitForm({ initialMode }: { initialMode: AuthMode }) {
                 <StepfieldMark size={38} className="text-foreground" />
               </a>
               <h1 className="text-[1.75rem] leading-[1.1] font-medium tracking-[-0.032em] text-foreground">
-                Account created
+                Check your inbox
               </h1>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Workspace ready for{" "}
-                <span className="font-medium text-foreground">{email}</span>. Check your
-                inbox if verification is enabled, or open the console now.
+                We sent a verification link to{" "}
+                <span className="font-medium text-foreground">{email}</span>. Open it to
+                confirm your email and finish setting up your workspace.
               </p>
-              <a
-                href="/"
-                className="inline-flex h-10.5 w-full items-center justify-center rounded-full bg-[#f6f5f2] px-5 text-sm font-medium text-[#0a0a09] transition-colors hover:bg-white"
+              {resendNotice ? (
+                <p className="rounded-2xl border border-white/12 bg-white/4 px-3.5 py-2 text-xs leading-relaxed text-foreground/90">
+                  {resendNotice}
+                </p>
+              ) : null}
+              <button
+                type="button"
+                disabled={resending}
+                onClick={() => void handleResendVerification()}
+                className={pillOutlineBtn}
               >
-                Open console
-              </a>
+                {resending ? "Sending…" : "Resend verification email"}
+              </button>
+              <button
+                type="button"
+                onClick={() => switchMode("signin")}
+                className="inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-full bg-[#f6f5f2] px-5 text-sm font-medium text-[#0a0a09] transition-colors hover:bg-white"
+              >
+                Back to log in
+              </button>
             </div>
           ) : step === "email" ? (
             <div key={`email-${mode}`} className={stepAnimClass}>
               <a
                 href={CONSOLE_CONFIG.webUrl}
                 aria-label="Stepfield home"
-                className="mb-6 inline-flex w-fit items-center rounded-full text-foreground transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+                className="mb-7 inline-flex w-fit items-center rounded-full text-foreground transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
               >
                 <StepfieldMark size={38} className="text-foreground" />
               </a>
@@ -261,7 +347,7 @@ export function AuthSplitForm({ initialMode }: { initialMode: AuthMode }) {
                 {isSignUp ? "Create your account" : "Log in"}
               </h1>
 
-              <div className="mt-6 flex flex-col gap-3">
+              <div className="mt-5 flex flex-col gap-3">
                 <button
                   type="button"
                   disabled={pending}
@@ -297,17 +383,17 @@ export function AuthSplitForm({ initialMode }: { initialMode: AuthMode }) {
                 ) : null}
               </div>
 
-              <div className="my-5 flex items-center gap-3">
+              <div className="my-6 flex items-center gap-3">
                 <span className="h-px flex-1 bg-white/10" />
                 <span className="text-xs font-medium text-muted-foreground">OR</span>
                 <span className="h-px flex-1 bg-white/10" />
               </div>
 
-              <form onSubmit={handleContinueEmail} noValidate className="space-y-4">
+              <form onSubmit={handleContinueEmail} noValidate className="space-y-3.5">
                 <div>
                   <label
                     htmlFor="auth-email-step1"
-                    className="mb-1.5 block text-xs font-medium text-foreground"
+                    className="mb-2 block text-xs font-medium text-foreground"
                   >
                     Email
                   </label>
@@ -326,18 +412,34 @@ export function AuthSplitForm({ initialMode }: { initialMode: AuthMode }) {
                 </div>
 
                 {error ? (
-                  <p
+                  <div
                     role="alert"
-                    className="rounded-2xl border border-status-alert/35 bg-accent-soft px-3.5 py-2 text-xs leading-relaxed text-accent-ink"
+                    className="space-y-2 rounded-2xl border border-status-alert/35 bg-accent-soft px-3.5 py-2.5 text-xs leading-relaxed text-accent-ink"
                   >
-                    {error}
+                    <p>{error}</p>
+                    {needsVerify ? (
+                      <button
+                        type="button"
+                        disabled={resending}
+                        onClick={() => void handleResendVerification()}
+                        className="cursor-pointer font-medium text-foreground underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground disabled:opacity-50"
+                      >
+                        {resending ? "Sending…" : "Resend verification email"}
+                      </button>
+                    ) : null}
+                  </div>
+                ) : null}
+
+                {resendNotice ? (
+                  <p className="rounded-2xl border border-white/12 bg-white/4 px-3.5 py-2 text-xs leading-relaxed text-foreground/90">
+                    {resendNotice}
                   </p>
                 ) : null}
 
                 <button
                   type="submit"
                   disabled={pending}
-                  className="inline-flex h-10.5 w-full cursor-pointer items-center justify-center rounded-full bg-[#f6f5f2] px-5 text-sm font-medium text-[#0a0a09] transition-[background-color,transform] duration-200 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-full bg-[#f6f5f2] px-5 text-sm font-medium text-[#0a0a09] transition-[background-color,transform] duration-200 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Continue
                 </button>
@@ -350,7 +452,7 @@ export function AuthSplitForm({ initialMode }: { initialMode: AuthMode }) {
                     <button
                       type="button"
                       onClick={() => switchMode("signin")}
-                      className="cursor-pointer font-medium text-foreground underline decoration-foreground/35 underline-offset-4 transition-colors hover:decoration-foreground"
+                      className="-my-1.5 inline-block cursor-pointer py-1.5 font-medium text-foreground underline decoration-foreground/35 underline-offset-4 transition-colors hover:decoration-foreground"
                     >
                       Log in
                     </button>
@@ -361,7 +463,7 @@ export function AuthSplitForm({ initialMode }: { initialMode: AuthMode }) {
                     <button
                       type="button"
                       onClick={() => switchMode("signup")}
-                      className="cursor-pointer font-medium text-foreground underline decoration-foreground/35 underline-offset-4 transition-colors hover:decoration-foreground"
+                      className="-my-1.5 inline-block cursor-pointer py-1.5 font-medium text-foreground underline decoration-foreground/35 underline-offset-4 transition-colors hover:decoration-foreground"
                     >
                       Create your account
                     </button>
@@ -369,7 +471,7 @@ export function AuthSplitForm({ initialMode }: { initialMode: AuthMode }) {
                 )}
               </p>
 
-              <div className="mt-5 flex items-center justify-center gap-2 border-t border-white/10 pt-4 text-xs text-muted-foreground">
+              <div className="mt-6 flex items-center justify-center gap-2 border-t border-white/10 pt-5 text-xs text-muted-foreground">
                 <Lock
                   className="size-3.5 text-foreground/70"
                   strokeWidth={1.65}
@@ -461,21 +563,37 @@ export function AuthSplitForm({ initialMode }: { initialMode: AuthMode }) {
                       </Link>
                     ) : null}
                   </div>
-                  <input
-                    ref={passwordInputRef}
-                    id="auth-password"
-                    type="password"
-                    required
-                    minLength={isSignUp ? 10 : undefined}
-                    autoComplete={isSignUp ? "new-password" : "current-password"}
-                    value={password}
-                    onChange={(e) => {
-                      setPassword(e.target.value);
-                      if (error) setError("");
-                    }}
-                    placeholder="Password"
-                    className={pillInput}
-                  />
+                  <div className="relative">
+                    <input
+                      ref={passwordInputRef}
+                      id="auth-password"
+                      type={showPassword ? "text" : "password"}
+                      required
+                      minLength={isSignUp ? 10 : undefined}
+                      autoComplete={isSignUp ? "new-password" : "current-password"}
+                      value={password}
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        if (error) setError("");
+                        if (needsVerify) setNeedsVerify(false);
+                      }}
+                      placeholder="Password"
+                      className={`${pillInput} pr-11`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      aria-pressed={showPassword}
+                      className="absolute top-1/2 right-1.5 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-white/6 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="size-4" strokeWidth={1.7} aria-hidden="true" />
+                      ) : (
+                        <Eye className="size-4" strokeWidth={1.7} aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
                 </div>
 
                 {isSignUp ? (
@@ -514,18 +632,34 @@ export function AuthSplitForm({ initialMode }: { initialMode: AuthMode }) {
                 ) : null}
 
                 {error ? (
-                  <p
+                  <div
                     role="alert"
-                    className="rounded-2xl border border-status-alert/35 bg-accent-soft px-3.5 py-2 text-xs leading-relaxed text-accent-ink"
+                    className="space-y-2 rounded-2xl border border-status-alert/35 bg-accent-soft px-3.5 py-2.5 text-xs leading-relaxed text-accent-ink"
                   >
-                    {error}
+                    <p>{error}</p>
+                    {needsVerify ? (
+                      <button
+                        type="button"
+                        disabled={resending}
+                        onClick={() => void handleResendVerification()}
+                        className="cursor-pointer font-medium text-foreground underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground disabled:opacity-50"
+                      >
+                        {resending ? "Sending…" : "Resend verification email"}
+                      </button>
+                    ) : null}
+                  </div>
+                ) : null}
+
+                {resendNotice ? (
+                  <p className="rounded-2xl border border-white/12 bg-white/4 px-3.5 py-2 text-xs leading-relaxed text-foreground/90">
+                    {resendNotice}
                   </p>
                 ) : null}
 
                 <button
                   type="submit"
                   disabled={pending}
-                  className="mt-2 inline-flex h-10.5 w-full cursor-pointer items-center justify-center rounded-full bg-[#f6f5f2] px-5 text-sm font-medium text-[#0a0a09] transition-[background-color,transform] duration-200 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="mt-2 inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-full bg-[#f6f5f2] px-5 text-sm font-medium text-[#0a0a09] transition-[background-color,transform] duration-200 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {pending
                     ? isSignUp
@@ -553,111 +687,8 @@ export function AuthSplitForm({ initialMode }: { initialMode: AuthMode }) {
         </div>
       </div>
 
-      {/* Right 50% — Inset brushed titanium metallic panel with film grain */}
-      <div className="hidden p-3.5 lg:flex lg:h-dvh xl:p-4">
-        <div
-          aria-hidden="true"
-          className="relative isolate flex flex-1 flex-col justify-between overflow-hidden rounded-[28px] border border-white/12 bg-[#0e1013] p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] xl:rounded-4xl xl:p-11"
-        >
-          <OrganicMist palette="titanium" metallic grain={0.07} seed={2.4} />
-          <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-black/48 via-black/22 to-black/68" />
-
-          <div className="relative flex items-center justify-end">
-            <span className="rounded-full border border-white/14 bg-black/30 px-3 py-1 font-mono text-xs text-white/80 backdrop-blur-md">
-              sample · prod
-            </span>
-          </div>
-
-          <div className="relative mx-auto w-full max-w-md">
-            <div className="overflow-hidden rounded-[22px] border border-white/14 bg-[#0d0e10]/82 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_32px_72px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl">
-              <div className="flex items-center justify-between border-b border-white/9 px-5 py-3">
-                <span className="inline-flex items-center gap-2 text-xs font-medium text-foreground">
-                  <span className="size-2 rounded-full bg-status-ok" />
-                  acme-prod
-                </span>
-                <span className="font-mono text-xs text-muted-foreground">
-                  release graph
-                </span>
-              </div>
-
-              <ul className="divide-y divide-white/8">
-                <li className="flex items-center justify-between gap-4 px-5 py-3.5">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-foreground/90">
-                      <GitBranch className="size-4" strokeWidth={1.65} />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-foreground">GitHub</p>
-                      <p className="truncate font-mono text-xs text-muted-foreground">
-                        main · 9f4c2a1
-                      </p>
-                    </div>
-                  </div>
-                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-status-ok/12 px-2.5 py-0.5 text-xs font-medium text-status-ok">
-                    <span className="size-1.5 rounded-full bg-current" />
-                    linked
-                  </span>
-                </li>
-
-                <li className="flex items-center justify-between gap-4 px-5 py-3.5">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-foreground/90">
-                      <Activity className="size-4" strokeWidth={1.65} />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-foreground">Vercel</p>
-                      <p className="truncate font-mono text-xs text-muted-foreground">
-                        production · edge
-                      </p>
-                    </div>
-                  </div>
-                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent-ink">
-                    <span className="size-1.5 rounded-full bg-accent" />
-                    watched
-                  </span>
-                </li>
-
-                <li className="flex items-center justify-between gap-4 px-5 py-3.5">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-foreground/90">
-                      <ShieldCheck className="size-4" strokeWidth={1.65} />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-foreground">Remote MCP</p>
-                      <p className="truncate font-mono text-xs text-muted-foreground">
-                        Claude Code · Codex · Cursor
-                      </p>
-                    </div>
-                  </div>
-                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-status-warn/12 px-2.5 py-0.5 text-xs font-medium text-status-warn">
-                    <span className="size-1.5 rounded-full bg-current" />
-                    gated
-                  </span>
-                </li>
-              </ul>
-
-              <div className="flex items-center justify-between border-t border-white/9 bg-white/3 px-5 py-2.5 text-xs">
-                <span className="text-muted-foreground">
-                  Dry-run validated · awaiting sign-off
-                </span>
-                <span className="rounded-full bg-[#f6f5f2] px-3 py-1 font-medium text-[#0a0a09]">
-                  Review
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="relative max-w-md">
-            <p className="text-[clamp(1.6rem,2.3vw,2.1rem)] leading-[1.08] font-medium tracking-[-0.03em] text-white">
-              Follow the release.
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-white/75">
-              Unified deployments, live logs, and human-approved MCP controls across your
-              existing stack.
-            </p>
-          </div>
-        </div>
-      </div>
+      {/* Right 50% — Inset metallic showcase matching homepage OperatingModelSection */}
+      <AuthShowcasePanel />
     </div>
   );
 }

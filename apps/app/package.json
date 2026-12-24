@@ -13,6 +13,7 @@
     "@stepfield/auth": "workspace:*",
     "@stepfield/connectors": "workspace:*",
     "@stepfield/contracts": "workspace:*",
+    "@stepfield/icons": "workspace:*",
     "@stepfield/ui": "workspace:*",
     "@tanstack/react-query": "5.108.9",
     "@tanstack/react-router": "1.172.1",
@@ -23,7 +24,8 @@
     "lucide-react": "^1.95.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "recharts": "3.11.3"
+    "recharts": "3.11.3",
+    "reicon-react": "^1.2.7"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",

@@ -1,13 +1,14 @@
+import Check from "reicon-react/icons/Check";
+import Copy from "reicon-react/icons/Copy";
+import { Button, Card } from "@stepfield/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 import {
   EmptyState,
   PageHeader,
   StatusPill,
   TableSkeleton,
-  secondaryButtonClass,
 } from "~/components/ui";
 import { api } from "~/lib/api";
 import { authClient } from "~/lib/auth-client";
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/mcp")({
   component: McpPage,
 });
 
-function McpPage() {
+export function McpPage() {
   const { data: session } = authClient.useSession();
   const orgId = session?.session?.activeOrganizationId ?? undefined;
   const queryClient = useQueryClient();
@@ -26,7 +27,7 @@ function McpPage() {
   const policies = useQuery({
     queryKey: ["policies", orgId],
     queryFn: () => api.listPolicies(orgId),
-    enabled: Boolean(session?.user),
+    enabled: Boolean(session?.user && orgId),
   });
 
   const toggleReadTools = useMutation({
@@ -61,7 +62,7 @@ function McpPage() {
         description="Connect Claude Code, OpenAI Codex, or Cursor over OAuth 2.1 + CIMD. Mutating tools can only submit proposals to your Approval Queue."
       />
 
-      <section className="rounded-xl border border-border bg-card p-5">
+      <Card padding="default" className="border-sf-line bg-sf-panel">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-medium text-foreground">Endpoint</h2>
@@ -69,16 +70,20 @@ function McpPage() {
               {CONSOLE_CONFIG.mcpUrl}
             </p>
           </div>
-          <button type="button" onClick={() => void copyConfig()} className={`${secondaryButtonClass} h-8 text-xs`}>
-            {copied ? <Check className="size-3.5 text-status-ok" /> : <Copy className="size-3.5" />}
+          <Button variant="secondary" size="xs" onClick={() => void copyConfig()}>
+            {copied ? (
+              <Check size={14} className="text-status-ok" aria-hidden />
+            ) : (
+              <Copy size={14} aria-hidden />
+            )}
             {copied ? "Copied" : "Copy config"}
-          </button>
+          </Button>
         </div>
 
-        <pre className="mt-4 overflow-x-auto rounded-lg border border-border bg-muted p-3.5 font-mono text-xs text-foreground">
+        <pre className="mt-4 overflow-x-auto rounded-lg border border-sf-line bg-sf-inset p-3.5 font-mono text-xs text-foreground">
           {claudeConfig}
         </pre>
-      </section>
+      </Card>
 
       <section>
         <h2 className="mb-3 text-sm font-medium text-foreground">Workspace agent policies</h2>
@@ -90,12 +95,12 @@ function McpPage() {
             description="Every newly created workspace automatically seeds a read-first agent policy."
           />
         ) : (
-          <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+          <div className="divide-y divide-sf-line overflow-hidden rounded-2xl border border-sf-line bg-sf-panel">
             {(policies.data?.items ?? []).map((policy) => (
               <div key={policy.id} className="flex flex-wrap items-center justify-between gap-4 p-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-foreground">{policy.name}</span>
+                    <span className="text-[13px] font-medium text-foreground">{policy.name}</span>
                     {policy.isDefault ? <StatusPill status="active" label="default" /> : null}
                   </div>
                   <p className="mt-1 font-mono text-xs text-muted-foreground">
@@ -106,18 +111,18 @@ function McpPage() {
                   <span className="text-muted-foreground">
                     Mutations require approval: {policy.requireApprovalForMutations ? "On" : "Off"}
                   </span>
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="xs"
                     onClick={() =>
                       toggleReadTools.mutate({
                         id: policy.id,
                         allowReadTools: !policy.allowReadTools,
                       })
                     }
-                    className={`${secondaryButtonClass} h-8 text-xs`}
                   >
                     Read tools: {policy.allowReadTools ? "Enabled" : "Paused"}
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}

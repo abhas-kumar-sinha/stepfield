@@ -33,8 +33,8 @@ function VerifyEmailPage() {
   return (
     <AuthCard title="Email verification" description={message}>
       {state !== "checking" ? (
-        <Link to="/" className={`${primaryButtonClass} w-full`}>
-          Continue to console
+        <Link to="/workspace-setup" className={`${primaryButtonClass} w-full`}>
+          Continue to workspace setup
         </Link>
       ) : null}
     </AuthCard>
