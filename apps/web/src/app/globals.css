@@ -324,7 +324,107 @@ a {
   }
 }
 
+/* ==========================================================================
+   01 / Landing Page Preloader
+   Exact path length of M 0 61 H 33 V 50 H 67 V 39 H 100 = 33+11+34+11+33 = 122
+   ========================================================================== */
+#sf-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--background);
+  color: var(--foreground);
+  transition:
+    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-intro="active"] #sf-intro {
+  display: flex;
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+html[data-intro="exiting"] #sf-intro {
+  display: flex;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  pointer-events: none;
+}
+
+/* Hold hero load animations behind the curtain so they fire cleanly at 60fps on reveal */
+html[data-intro="active"] .sf-burn[data-on="load"] .sf-burn-char,
+html[data-intro="active"] .animate-appear {
+  animation-play-state: paused !important;
+}
+
+@keyframes sf-landing-guide-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.14;
+  }
+}
+
+@keyframes sf-landing-draw {
+  0% {
+    stroke-dashoffset: 122;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes sf-landing-sheen {
+  0% {
+    stroke-dashoffset: 150;
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.95;
+  }
+  100% {
+    stroke-dashoffset: -28;
+    opacity: 0;
+  }
+}
+
+html[data-intro="active"] .sf-landing-guide,
+html[data-intro="exiting"] .sf-landing-guide {
+  opacity: 0;
+  animation: sf-landing-guide-in 0.35s ease-out forwards;
+}
+
+html[data-intro="active"] .sf-landing-stroke,
+html[data-intro="exiting"] .sf-landing-stroke {
+  stroke-dasharray: 122;
+  stroke-dashoffset: 122;
+  animation: sf-landing-draw 0.95s cubic-bezier(0.76, 0, 0.24, 1) 0.22s forwards;
+}
+
+html[data-intro="active"] .sf-landing-sheen,
+html[data-intro="exiting"] .sf-landing-sheen {
+  stroke-dasharray: 28 122;
+  stroke-dashoffset: 150;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.45));
+  animation: sf-landing-sheen 0.65s cubic-bezier(0.45, 0, 0.55, 1) 1.05s forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  #sf-intro {
+    display: none !important;
+  }
   html {
     scroll-behavior: auto;
   }

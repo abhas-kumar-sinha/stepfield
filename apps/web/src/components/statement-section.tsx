@@ -8,7 +8,9 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
-import { Bell, LayoutGrid, ShieldCheck } from "lucide-react";
+import Bell from "reicon-react/icons/Bell";
+import Grid from "reicon-react/icons/Grid";
+import ShieldCheck from "reicon-react/icons/ShieldCheck";
 import { Reveal } from "./reveal";
 
 const STATEMENT =
@@ -23,7 +25,7 @@ const PILLARS = [
     body: "A dedicated AI agent streams runtime logs, errors, and deploy diffs 24/7—notifying you with root cause instead of noisy alerts.",
   },
   {
-    icon: LayoutGrid,
+    icon: Grid,
     title: "One live infra board",
     body: "See every Vercel, Render, Railway, or Fly.io service, Supabase or Neon database, and Cloudflare DNS record wired together with zero migration.",
   },

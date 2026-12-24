@@ -10,12 +10,13 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@stepfield/icons": "workspace:*",
     "@stepfield/ui": "workspace:*",
-    "lucide-react": "^1.95.0",
     "motion": "^15.0.3",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "reicon-react": "1.2.7",
     "simple-icons": "^16.41.0"
   },
   "devDependencies": {

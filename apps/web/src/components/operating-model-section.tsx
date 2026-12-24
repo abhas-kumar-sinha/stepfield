@@ -3,7 +3,10 @@
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowRight, Bell, Bot, Check } from "lucide-react";
+import { McpAgent } from "@stepfield/icons/McpAgent";
+import ArrowRight from "reicon-react/icons/ArrowRight";
+import Bell from "reicon-react/icons/Bell";
+import Check from "reicon-react/icons/Check";
 import { OrganicMist, type MistPalette } from "./organic-mist";
 import { BurnHeading } from "./burn-heading";
 import { Reveal } from "./reveal";
@@ -46,7 +49,7 @@ const STAGES: StageStep[] = [
       "Coding agents inspect live production over Stepfield MCP without holding raw cloud admin keys.",
     railProgress: 0.78,
     palette: "cobalt-steel",
-    icon: Bot,
+    icon: McpAgent,
   },
   {
     id: "approve",

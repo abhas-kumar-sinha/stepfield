@@ -3,14 +3,12 @@
 import { useId, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import {
-  ArrowRight,
-  Check,
-  LifeBuoy,
-  Mail,
-  Plus,
-  Users,
-} from "lucide-react";
+import ArrowRight from "reicon-react/icons/ArrowRight";
+import Check from "reicon-react/icons/Check";
+import Envelope from "reicon-react/icons/Envelope";
+import Lifebuoy from "reicon-react/icons/Lifebuoy";
+import Plus from "reicon-react/icons/Plus";
+import Users from "reicon-react/icons/Users";
 import { BurnHeading } from "./burn-heading";
 import { ClosingCtaSection } from "./closing-cta-section";
 import { OrganicMist } from "./organic-mist";
@@ -30,8 +28,8 @@ const CONTACT_FAQS = [
     a: "Share your main deployment hosts (Vercel, Render, Railway, Fly.io, or Netlify), databases, background job runners, and which AI coding agent (Claude Code, Codex, or Cursor) you want to connect over MCP.",
   },
   {
-    q: "Where do I get product support or ask about security?",
-    a: "Email hello@stepfield.dev with a short description of the issue or connector question. For details on Cloudflare DNS-only scoping and read-only defaults, review our Privacy Policy and Terms of Service.",
+    q: "Where do I get product support, billing help, or report security issues?",
+    a: "Email support@stepfield.dev for product support and connector questions, billing@stepfield.dev for invoices or plan changes, and security@stepfield.dev for vulnerability reports or data requests. Account emails come from auth@stepfield.dev and sentinel alerts from alerts@stepfield.dev.",
   },
 ];
 
@@ -100,7 +98,7 @@ export function ContactView() {
               {/* Support / Community / Direct email rows matching Revolte's left rail */}
               <ul className="mt-10 divide-y divide-white/14 border-y border-white/14 text-[15px]">
                 <li className="flex items-start gap-3.5 py-6">
-                  <LifeBuoy
+                  <Lifebuoy
                     className="mt-0.5 size-4.5 shrink-0 text-accent"
                     strokeWidth={1.65}
                     aria-hidden="true"
@@ -110,13 +108,27 @@ export function ContactView() {
                     <p className="mt-1.5 text-pretty text-foreground/72 text-sm/relaxed">
                       Email us at{" "}
                       <a
-                        href="mailto:hello@stepfield.dev"
+                        href="mailto:support@stepfield.dev"
                         className="text-foreground underline decoration-foreground/35 underline-offset-4 transition-colors hover:decoration-foreground"
                       >
-                        hello@stepfield.dev
+                        support@stepfield.dev
                       </a>{" "}
                       with a brief description of the issue (include your stack or project
-                      name if available).
+                      name if available). For billing or security, reach{" "}
+                      <a
+                        href="mailto:billing@stepfield.dev"
+                        className="text-foreground underline decoration-foreground/35 underline-offset-4 transition-colors hover:decoration-foreground"
+                      >
+                        billing@stepfield.dev
+                      </a>{" "}
+                      or{" "}
+                      <a
+                        href="mailto:security@stepfield.dev"
+                        className="text-foreground underline decoration-foreground/35 underline-offset-4 transition-colors hover:decoration-foreground"
+                      >
+                        security@stepfield.dev
+                      </a>
+                      .
                     </p>
                   </div>
                 </li>
@@ -151,7 +163,7 @@ export function ContactView() {
                 </li>
 
                 <li className="flex items-start gap-3.5 py-6">
-                  <Mail
+                  <Envelope
                     className="mt-0.5 size-4.5 shrink-0 text-accent"
                     strokeWidth={1.65}
                     aria-hidden="true"

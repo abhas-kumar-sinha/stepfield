@@ -2,14 +2,12 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import {
-  ArrowRight,
-  Bell,
-  Bot,
-  GitCommitHorizontal,
-  Radio,
-  ShieldCheck,
-} from "lucide-react";
+import { GitCommitHorizontal } from "@stepfield/icons/GitCommitHorizontal";
+import { McpAgent } from "@stepfield/icons/McpAgent";
+import ArrowRight from "reicon-react/icons/ArrowRight";
+import Bell from "reicon-react/icons/Bell";
+import Radio from "reicon-react/icons/Radio";
+import ShieldCheck from "reicon-react/icons/ShieldCheck";
 
 interface MiniStage {
   id: string;
@@ -60,7 +58,7 @@ const INCIDENT_STAGES: MiniStage[] = [
     metaValue: "Dry-run",
     dotColor: "#d8dce3",
     iconColor: "#e2e6ed",
-    icon: Bot,
+    icon: McpAgent,
   },
   {
     id: "gate",

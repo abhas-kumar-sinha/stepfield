@@ -2,7 +2,9 @@
 
 import { useId, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, Check, Minus } from "lucide-react";
+import ArrowRight from "reicon-react/icons/ArrowRight";
+import Check from "reicon-react/icons/Check";
+import Minus from "reicon-react/icons/Minus";
 import { BurnHeading } from "./burn-heading";
 import { CardGlow } from "./card-glow";
 import { ClosingCtaSection } from "./closing-cta-section";
@@ -413,7 +415,14 @@ export function PricingView() {
           <Reveal delay={0.08}>
             <p className="mt-8 text-center text-sm text-muted-foreground">
               All prices in USD. No card required to start on Starter; upgrade or change
-              plans anytime.
+              plans anytime. Billing questions? Write to{" "}
+              <a
+                href="mailto:billing@stepfield.dev"
+                className="text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground"
+              >
+                billing@stepfield.dev
+              </a>
+              .
             </p>
           </Reveal>
 

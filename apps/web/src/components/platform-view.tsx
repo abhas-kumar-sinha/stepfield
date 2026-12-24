@@ -3,17 +3,15 @@
 import { useId, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import {
-  ArrowRight,
-  Bell,
-  Check,
-  GitBranch,
-  Lock,
-  Radio,
-  Server,
-  ShieldCheck,
-  Workflow,
-} from "lucide-react";
+import { GitBranch } from "@stepfield/icons/GitBranch";
+import { Workflow } from "@stepfield/icons/Workflow";
+import ArrowRight from "reicon-react/icons/ArrowRight";
+import Bell from "reicon-react/icons/Bell";
+import Check from "reicon-react/icons/Check";
+import Lock from "reicon-react/icons/Lock";
+import Radio from "reicon-react/icons/Radio";
+import Server from "reicon-react/icons/Server";
+import ShieldCheck from "reicon-react/icons/ShieldCheck";
 import { BurnHeading } from "./burn-heading";
 import { ClosingCtaSection } from "./closing-cta-section";
 import { LightField } from "./light-field";

@@ -1,13 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Bell,
-  Bot,
-  GitCommitHorizontal,
-  Radio,
-  ShieldCheck,
-} from "lucide-react";
+import { GitCommitHorizontal } from "@stepfield/icons/GitCommitHorizontal";
+import { McpAgent } from "@stepfield/icons/McpAgent";
+import Bell from "reicon-react/icons/Bell";
+import Radio from "reicon-react/icons/Radio";
+import ShieldCheck from "reicon-react/icons/ShieldCheck";
 import { BurnHeading } from "./burn-heading";
 import { Reveal } from "./reveal";
 
@@ -56,7 +54,7 @@ const PIPELINE_NODES: PipelineNode[] = [
       { label: "Policy", value: "prod-strict" },
       { label: "Write", value: "Dry-run only" },
     ],
-    icon: Bot,
+    icon: McpAgent,
   },
   {
     id: "gate",

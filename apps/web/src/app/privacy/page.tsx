@@ -22,8 +22,8 @@ const SECTIONS = [
     body: "Cloudflare tokens connected to Stepfield are limited strictly to DNS record inspection, routing verification, and SSL/TLS checks. Stepfield does not request Workers, R2, or broad Cloudflare account billing permissions.",
   },
   {
-    title: "4. Retention & contact",
-    body: "If you correspond with us by email, we use your contact details solely to coordinate onboarding and answer product questions. To request deletion or updates, write to hello@stepfield.dev.",
+    title: "4. Retention, email & contact",
+    body: "If you correspond with us by email, we use your contact details solely to coordinate onboarding and answer product questions. Transactional authentication emails are sent from auth@stepfield.dev, and sentinel or incident notifications are sent from alerts@stepfield.dev. For privacy inquiries, data deletion requests, or security disclosures, write to security@stepfield.dev.",
   },
 ];
 

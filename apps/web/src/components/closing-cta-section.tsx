@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import ArrowRight from "reicon-react/icons/ArrowRight";
 import { CONSOLE_SIGN_UP_URL } from "@/lib/urls";
 import { BurnHeading } from "./burn-heading";
 import { LightField } from "./light-field";

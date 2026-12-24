@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import ArrowUpRight from "reicon-react/icons/ArrowUpRight";
 import { PROVIDERS } from "@/lib/stack";
 import { BrandMark, type BrandMarkId } from "./provider-marks";
 import { BurnHeading } from "./burn-heading";

@@ -15,7 +15,7 @@ const SECTIONS = [
   },
   {
     title: "2. Pricing & billing",
-    body: "Pricing listed on stepfield.dev (Starter $0, Pro $19/mo or $15/mo billed yearly, Team $59/mo or $47/mo billed yearly) is listed in USD. No payment card is required to start on Starter.",
+    body: "Pricing listed on stepfield.dev (Starter $0, Pro $19/mo or $15/mo billed yearly, Team $59/mo or $47/mo billed yearly) is listed in USD. No payment card is required to start on Starter. For invoices, plan changes, or billing questions, email billing@stepfield.dev.",
   },
   {
     title: "3. Human responsibility for production changes",
@@ -23,7 +23,7 @@ const SECTIONS = [
   },
   {
     title: "4. Questions & updates",
-    body: "These terms may be updated as Stepfield evolves. Questions can be sent to hello@stepfield.dev.",
+    body: "These terms may be updated as Stepfield evolves. Product support questions can be sent to support@stepfield.dev, security reports to security@stepfield.dev, and general inquiries to hello@stepfield.dev.",
   },
 ];
 

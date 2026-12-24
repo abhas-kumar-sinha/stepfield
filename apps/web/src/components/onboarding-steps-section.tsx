@@ -2,15 +2,13 @@
 
 import { useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import {
-  Bell,
-  Check,
-  ChevronDown,
-  Copy,
-  Lock,
-  ShieldCheck,
-  Terminal,
-} from "lucide-react";
+import Bell from "reicon-react/icons/Bell";
+import Check from "reicon-react/icons/Check";
+import ChevronDown from "reicon-react/icons/ChevronDown";
+import Copy from "reicon-react/icons/Copy";
+import Lock from "reicon-react/icons/Lock";
+import ShieldCheck from "reicon-react/icons/ShieldCheck";
+import TerminalSquare from "reicon-react/icons/TerminalSquare";
 import { BrandMark, type BrandMarkId } from "./provider-marks";
 import { BurnHeading } from "./burn-heading";
 import { Reveal } from "./reveal";
@@ -298,7 +296,7 @@ export function OnboardingStepsSection() {
                 <div className="rounded-2xl border border-white/11 bg-linear-to-b from-[#1a1b1f] to-[#131417] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_26px_60px_-18px_rgba(0,0,0,0.9)]">
                   <div className="flex items-center justify-between gap-2 border-b border-white/7 pb-3">
                     <span className="inline-flex items-center gap-2 font-mono text-xs font-medium text-foreground">
-                      <Terminal className="size-3.5 text-accent" aria-hidden="true" />
+                      <TerminalSquare className="size-3.5 text-accent" aria-hidden="true" />
                       api.stepfield.dev/mcp
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/4 px-2.5 py-0.5 text-xs text-muted-foreground">

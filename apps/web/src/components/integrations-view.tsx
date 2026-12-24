@@ -10,19 +10,17 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Bot,
-  Check,
-  Eye,
-  FileDiff,
-  Lock,
-  Plus,
-  Plug,
-  ShieldCheck,
-  Terminal,
-} from "lucide-react";
+import { FileDiff } from "@stepfield/icons/FileDiff";
+import { McpAgent } from "@stepfield/icons/McpAgent";
+import ArrowRight from "reicon-react/icons/ArrowRight";
+import ArrowUpRight from "reicon-react/icons/ArrowUpRight";
+import Check from "reicon-react/icons/Check";
+import Eye from "reicon-react/icons/Eye";
+import Lock from "reicon-react/icons/Lock";
+import Plug from "reicon-react/icons/Plug";
+import Plus from "reicon-react/icons/Plus";
+import ShieldCheck from "reicon-react/icons/ShieldCheck";
+import TerminalSquare from "reicon-react/icons/TerminalSquare";
 import { StepfieldMark } from "@stepfield/ui/logo";
 import { PROVIDERS, type ProviderCategory } from "@/lib/stack";
 import { BrandMark, type BrandMarkId } from "./provider-marks";
@@ -173,7 +171,7 @@ const ACCESS_PRINCIPLES = [
     id: "audit",
     title: "Every call on record",
     summary: "Each connector read, GitHub MCP tool call, and approved rollback lands in one audit trail.",
-    icon: Terminal,
+    icon: TerminalSquare,
     badge: "Audit",
     target: "Immutable event stream",
     rows: [
@@ -633,7 +631,7 @@ export function IntegrationsView() {
                   <div className="relative z-10 w-full max-w-95 rounded-2xl border border-white/14 bg-[#0e1014]/92 p-3.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-md sm:p-4">
                     <div className="flex items-center justify-between border-b border-white/8 pb-2.5 sm:pb-3">
                       <span className="inline-flex items-center gap-2 text-xs font-medium text-foreground">
-                        <Bot className="size-3.5 text-accent" strokeWidth={1.75} />
+                        <McpAgent className="size-3.5 text-accent" strokeWidth={1.75} />
                         api.stepfield.dev/mcp
                       </span>
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-white/7 px-2.5 py-0.5 font-mono text-xs text-foreground/85">
@@ -667,7 +665,7 @@ export function IntegrationsView() {
 
                 <div className="flex flex-1 flex-col p-6 sm:p-9">
                   <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                    <Bot className="size-3.5 text-accent" strokeWidth={1.7} aria-hidden="true" />
+                    <McpAgent className="size-3.5 text-accent" strokeWidth={1.7} aria-hidden="true" />
                     <span>Model Context Protocol</span>
                   </div>
                   <h3 className="mt-3 text-[24px] leading-[1.12] font-normal tracking-[-0.03em] text-foreground sm:text-[30px]">

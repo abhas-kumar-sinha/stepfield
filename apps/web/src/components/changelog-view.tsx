@@ -3,7 +3,9 @@
 import { useId, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, Search, X } from "lucide-react";
+import ArrowRight from "reicon-react/icons/ArrowRight";
+import Search from "reicon-react/icons/Search";
+import X from "reicon-react/icons/X";
 import {
   CHANGELOG_RELEASES,
   RELEASE_FILTER_TABS,

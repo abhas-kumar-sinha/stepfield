@@ -2,15 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Bot,
-  Check,
-  Copy,
-  Lock,
-  ShieldCheck,
-  Terminal,
-} from "lucide-react";
+import { McpAgent } from "@stepfield/icons/McpAgent";
+import ArrowRight from "reicon-react/icons/ArrowRight";
+import Check from "reicon-react/icons/Check";
+import Copy from "reicon-react/icons/Copy";
+import Lock from "reicon-react/icons/Lock";
+import ShieldCheck from "reicon-react/icons/ShieldCheck";
+import TerminalSquare from "reicon-react/icons/TerminalSquare";
 import { BrandMark, type BrandMarkId } from "./provider-marks";
 import { BurnHeading } from "./burn-heading";
 import { ClosingCtaSection } from "./closing-cta-section";
@@ -239,7 +237,7 @@ export function McpView() {
                 <div className="mt-5 overflow-hidden rounded-2xl border border-white/14 bg-[#0e1013]/95 shadow-float backdrop-blur-xl">
                   <div className="flex items-center justify-between border-b border-white/8 bg-[#14161a] px-4 py-2.5">
                     <span className="inline-flex items-center gap-2 font-mono text-xs text-foreground">
-                      <Terminal className="size-3.5 text-accent" aria-hidden="true" />
+                      <TerminalSquare className="size-3.5 text-accent" aria-hidden="true" />
                       {current.file}
                     </span>
                     <button
@@ -277,7 +275,7 @@ export function McpView() {
               <div>
                 <div className="flex items-center justify-between gap-2 border-b border-border pb-4">
                   <span className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
-                    <Bot className="size-4 text-accent" aria-hidden="true" />
+                    <McpAgent className="size-4 text-accent" aria-hidden="true" />
                     Scoped MCP tool allowlist
                   </span>
                   <span className="font-mono text-xs text-muted-foreground">

@@ -4,19 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import {
-  ArrowDownRight,
-  ArrowRight,
-  Bot,
-  ChevronDown,
-  FileText,
-  History,
-  Mail,
-  Newspaper,
-  Radio,
-  ShieldCheck,
-  Workflow,
-} from "lucide-react";
+import { McpAgent } from "@stepfield/icons/McpAgent";
+import { Newspaper } from "@stepfield/icons/Newspaper";
+import { Workflow } from "@stepfield/icons/Workflow";
+import ArrowDownRight from "reicon-react/icons/ArrowDownRight";
+import ArrowRight from "reicon-react/icons/ArrowRight";
+import ChevronDown from "reicon-react/icons/ChevronDown";
+import Envelope from "reicon-react/icons/Envelope";
+import FileText from "reicon-react/icons/FileText";
+import History from "reicon-react/icons/History";
+import Radio from "reicon-react/icons/Radio";
+import ShieldCheck from "reicon-react/icons/ShieldCheck";
 import { StepfieldMark } from "@stepfield/ui/logo";
 import { PlatformNavCard } from "./platform-nav-card";
 import { BrandMark, type BrandMarkId } from "./provider-marks";
@@ -33,7 +31,7 @@ const PLATFORM_MENU_ITEMS = [
     href: "/mcp",
     label: "Remote MCP control",
     desc: "Tools for Claude Code, Codex, and Cursor.",
-    icon: Bot,
+    icon: McpAgent,
   },
   {
     href: "/#how-it-works",
@@ -104,7 +102,7 @@ const RESOURCES_GROUPS = [
         href: "/contact",
         label: "Contact",
         desc: "Support & stack questions.",
-        icon: Mail,
+        icon: Envelope,
       },
     ],
   },
@@ -127,7 +125,7 @@ const RESOURCES_MENU_ITEMS = [
     href: "/contact",
     label: "Contact",
     desc: "Support & stack questions.",
-    icon: Mail,
+    icon: Envelope,
   },
   {
     href: "/privacy",

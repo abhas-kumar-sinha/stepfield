@@ -9,31 +9,29 @@ import {
   useScroll,
   useTransform,
 } from "motion/react";
-import {
-  Activity,
-  ArrowRight,
-  Bell,
-  Bot,
-  Check,
-  Coins,
-  Database,
-  GitBranch,
-  Globe,
-  HardDrive,
-  Layers,
-  LayoutGrid,
-  Maximize2,
-  Minus,
-  MoveHorizontal,
-  PanelLeft,
-  Plus,
-  Radio,
-  Server,
-  ShieldCheck,
-  Terminal,
-  Workflow,
-  Zap,
-} from "lucide-react";
+import { GitBranch } from "@stepfield/icons/GitBranch";
+import { McpAgent } from "@stepfield/icons/McpAgent";
+import { Workflow } from "@stepfield/icons/Workflow";
+import Activity from "reicon-react/icons/Activity";
+import ArrowRight from "reicon-react/icons/ArrowRight";
+import ArrowSwapHorizontal from "reicon-react/icons/ArrowSwapHorizontal";
+import Bell from "reicon-react/icons/Bell";
+import Bolt from "reicon-react/icons/Bolt";
+import Check from "reicon-react/icons/Check";
+import Coins from "reicon-react/icons/Coins";
+import Database from "reicon-react/icons/Database";
+import Globe from "reicon-react/icons/Globe";
+import Grid from "reicon-react/icons/Grid";
+import HardDrive from "reicon-react/icons/HardDrive";
+import Layers from "reicon-react/icons/Layers";
+import Maximize2 from "reicon-react/icons/Maximize2";
+import Minus from "reicon-react/icons/Minus";
+import Plus from "reicon-react/icons/Plus";
+import Radio from "reicon-react/icons/Radio";
+import Server from "reicon-react/icons/Server";
+import ShieldCheck from "reicon-react/icons/ShieldCheck";
+import SidebarLeft from "reicon-react/icons/SidebarLeft";
+import TerminalSquare from "reicon-react/icons/TerminalSquare";
 import { StepfieldMark } from "@stepfield/ui/logo";
 import { BurnHeading } from "./burn-heading";
 import { LightField } from "./light-field";
@@ -276,7 +274,7 @@ function NodeIcon({ id, color }: { id: NodeId; color: string }) {
     case "core-api":
       return <Server className="size-3.5" style={style} strokeWidth={1.7} aria-hidden="true" />;
     case "redis-cache":
-      return <Zap className="size-3.5" style={style} strokeWidth={1.7} aria-hidden="true" />;
+      return <Bolt className="size-3.5" style={style} strokeWidth={1.7} aria-hidden="true" />;
     case "postgres-db":
       return <Database className="size-3.5" style={style} strokeWidth={1.7} aria-hidden="true" />;
     case "inngest-worker":
@@ -550,10 +548,10 @@ export function HeroSection() {
   }, []);
 
   const SIDEBAR_ITEMS = [
-    { id: "board", label: "Live infra board", icon: LayoutGrid, badge: false },
+    { id: "board", label: "Live infra board", icon: Grid, badge: false },
     { id: "sentinel", label: "Always-on sentinel", icon: Radio, badge: true },
     { id: "graph", label: "Release graph", icon: GitBranch, badge: false },
-    { id: "mcp", label: "Remote MCP", icon: Bot, badge: false },
+    { id: "mcp", label: "Remote MCP", icon: McpAgent, badge: false },
     { id: "spend", label: "Cloud spend", icon: Coins, badge: false },
   ];
 
@@ -700,7 +698,7 @@ export function HeroSection() {
                     aria-hidden="true"
                     className="flex size-8 items-center justify-center rounded-lg text-muted-foreground/75"
                   >
-                    <PanelLeft className="size-3.5" strokeWidth={1.6} />
+                    <SidebarLeft className="size-3.5" strokeWidth={1.6} />
                   </span>
 
                   <span
@@ -829,7 +827,7 @@ export function HeroSection() {
                       hasDragged ? "opacity-0" : "opacity-100"
                     }`}
                   >
-                    <MoveHorizontal className="size-3 text-accent" strokeWidth={1.75} />
+                    <ArrowSwapHorizontal className="size-3 text-accent" strokeWidth={1.75} />
                     <span>Drag</span>
                   </div>
                 </div>
@@ -867,7 +865,7 @@ export function HeroSection() {
                   </div>
                   <div className="flex overflow-hidden rounded-lg border border-border bg-muted/95">
                     <span className="flex size-7 items-center justify-center text-muted-foreground">
-                      <LayoutGrid className="size-3.5" strokeWidth={1.6} aria-hidden="true" />
+                      <Grid className="size-3.5" strokeWidth={1.6} aria-hidden="true" />
                     </span>
                     <span className="flex size-7 items-center justify-center border-l border-border text-muted-foreground">
                       <Layers className="size-3.5" strokeWidth={1.6} aria-hidden="true" />
@@ -916,7 +914,7 @@ export function HeroSection() {
                     {/* Fixed 3-row Watched Log Stream */}
                     <div className="shrink-0">
                       <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                        <Terminal className="size-3.5" strokeWidth={1.6} aria-hidden="true" />
+                        <TerminalSquare className="size-3.5" strokeWidth={1.6} aria-hidden="true" />
                         Watched log stream
                       </p>
                       <ul className="mt-1.5 flex flex-col gap-1 rounded-xl border border-border bg-background p-2.5 font-mono text-xs/5">
@@ -945,7 +943,7 @@ export function HeroSection() {
                     <div className="mt-2 shrink-0 border-t border-border pt-3.5">
                       <div className="flex items-center justify-between text-xs text-muted-foreground">
                         <span className="inline-flex items-center gap-1.5">
-                          <Bot className="size-3.5 text-foreground/85" strokeWidth={1.6} aria-hidden="true" />
+                          <McpAgent className="size-3.5 text-foreground/85" strokeWidth={1.6} aria-hidden="true" />
                           Claude Code · MCP
                         </span>
                         <span className="inline-flex items-center gap-1 font-mono text-xs text-foreground/80">

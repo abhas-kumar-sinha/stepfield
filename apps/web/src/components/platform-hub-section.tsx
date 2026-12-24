@@ -2,31 +2,29 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import {
-  Activity,
-  Bell,
-  Bot,
-  Box,
-  Check,
-  ChevronDown,
-  Clock,
-  Database,
-  FileCode2,
-  Fingerprint,
-  GitBranch,
-  GitPullRequest,
-  Lock,
-  Play,
-  Power,
-  Radio,
-  RefreshCw,
-  Search,
-  Server,
-  ShieldCheck,
-  Terminal,
-  Workflow,
-  Zap,
-} from "lucide-react";
+import { GitBranch } from "@stepfield/icons/GitBranch";
+import { GitPullRequest } from "@stepfield/icons/GitPullRequest";
+import { McpAgent } from "@stepfield/icons/McpAgent";
+import { Workflow } from "@stepfield/icons/Workflow";
+import Activity from "reicon-react/icons/Activity";
+import Bell from "reicon-react/icons/Bell";
+import Bolt from "reicon-react/icons/Bolt";
+import Box from "reicon-react/icons/Box";
+import Check from "reicon-react/icons/Check";
+import ChevronDown from "reicon-react/icons/ChevronDown";
+import Clock from "reicon-react/icons/Clock";
+import CodeFile from "reicon-react/icons/CodeFile";
+import Database from "reicon-react/icons/Database";
+import Fingerprint from "reicon-react/icons/Fingerprint";
+import Lock from "reicon-react/icons/Lock";
+import Play from "reicon-react/icons/Play";
+import Power from "reicon-react/icons/Power";
+import Radio from "reicon-react/icons/Radio";
+import Refresh from "reicon-react/icons/Refresh";
+import Search from "reicon-react/icons/Search";
+import Server from "reicon-react/icons/Server";
+import ShieldCheck from "reicon-react/icons/ShieldCheck";
+import TerminalSquare from "reicon-react/icons/TerminalSquare";
 import { BurnHeading } from "./burn-heading";
 import { OrganicMist, type MistPalette } from "./organic-mist";
 import { Reveal } from "./reveal";
@@ -183,7 +181,7 @@ function BoardFlowView({ reduced }: { reduced: boolean }) {
 
       <div className="relative z-10 grid w-full max-w-87 grid-cols-2 gap-3">
         {[
-          { title: "redis-cache", sub: "Upstash · 1.2ms", Icon: Zap, delay: 0.08 },
+          { title: "redis-cache", sub: "Upstash · 1.2ms", Icon: Bolt, delay: 0.08 },
           { title: "postgres-db", sub: "Supabase · 96%", Icon: Database, delay: 0.12 },
         ].map(({ title, sub, Icon, delay }) => (
           <motion.div
@@ -305,7 +303,7 @@ function SentinelHarnessView({ reduced }: { reduced: boolean }) {
     { icon: Lock, label: "Granted logs:read", meta: "read-only scope" },
     { icon: Activity, label: "Anomaly spike isolated", meta: "18× 502 / 60s" },
     { icon: GitBranch, label: "Correlated deploy SHA", meta: "9c4a12f · PR #418" },
-    { icon: FileCode2, label: "Pool ceiling drift found", meta: "pool_max 64 → 40" },
+    { icon: CodeFile, label: "Pool ceiling drift found", meta: "pool_max 64 → 40" },
     { icon: ShieldCheck, label: "Dry-run diff verified", meta: "0 breaking edits" },
     { icon: Bell, label: "Alert dispatched", meta: "#prod-ops" },
   ];
@@ -439,8 +437,8 @@ function ReleaseGraphView({ reduced }: { reduced: boolean }) {
   const spokes = [
     { x: "50%", y: "14%", Icon: GitPullRequest, label: "PR #418" },
     { x: "83%", y: "31%", Icon: Database, label: "Supabase" },
-    { x: "83%", y: "66%", Icon: Zap, label: "Upstash" },
-    { x: "50%", y: "82%", Icon: Terminal, label: "Logs" },
+    { x: "83%", y: "66%", Icon: Bolt, label: "Upstash" },
+    { x: "50%", y: "82%", Icon: TerminalSquare, label: "Logs" },
     { x: "17%", y: "66%", Icon: Bell, label: "Sentry" },
     { x: "17%", y: "31%", Icon: ShieldCheck, label: "Policy" },
   ];
@@ -539,10 +537,10 @@ function ReleaseGraphView({ reduced }: { reduced: boolean }) {
 function McpCatalogView({ reduced }: { reduced: boolean }) {
   const tools = [
     { title: "Rollback deploy", sub: "Railway · core-api", meta: "Human-gated", active: true, Icon: Workflow },
-    { title: "Stream live logs", sub: "14 connected hosts", meta: "Read-only", active: false, Icon: Terminal },
+    { title: "Stream live logs", sub: "14 connected hosts", meta: "Read-only", active: false, Icon: TerminalSquare },
     { title: "Check env parity", sub: "Vercel ↔ Railway", meta: "Read-only", active: false, Icon: ShieldCheck },
     { title: "Inspect DB pooler", sub: "Supabase · PG 16", meta: "Read-only", active: false, Icon: Database },
-    { title: "Replay failed jobs", sub: "Inngest durable", meta: "Human-gated", active: false, Icon: RefreshCw },
+    { title: "Replay failed jobs", sub: "Inngest durable", meta: "Human-gated", active: false, Icon: Refresh },
     { title: "Read audit trail", sub: "Immutable stream", meta: "Read-only", active: false, Icon: Fingerprint },
   ];
 
@@ -614,7 +612,7 @@ function McpCatalogView({ reduced }: { reduced: boolean }) {
             <p className="text-xs text-muted-foreground">MCP agent</p>
             <div className="mt-1 flex items-center justify-between rounded-lg border border-white/12 bg-[#0e0f12] px-2.5 py-1.5 text-xs text-foreground">
               <span className="inline-flex items-center gap-1.5">
-                <Bot className="size-3 text-accent" aria-hidden="true" />
+                <McpAgent className="size-3 text-accent" aria-hidden="true" />
                 Claude Code · prod-strict
               </span>
               <ChevronDown className="size-3 text-muted-foreground" aria-hidden="true" />
@@ -883,7 +881,7 @@ function SpendIntelView({ reduced }: { reduced: boolean }) {
 
       {/* Footer stamp */}
       <div className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
-        <RefreshCw className="size-3" aria-hidden="true" />
+        <Refresh className="size-3" aria-hidden="true" />
         Updated <strong className="font-medium text-foreground">2 min ago</strong>
       </div>
 
@@ -927,7 +925,7 @@ function StudioHeaderRight({ type }: { type: HubItem["headerRight"] }) {
             Live
           </span>
           <span className="inline-flex items-center gap-1 rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-[#0c0c0d]">
-            <Play className="size-2.5 fill-current" aria-hidden="true" />
+            <Play className="size-2.5" weight="Filled" aria-hidden="true" />
             Run
           </span>
         </div>

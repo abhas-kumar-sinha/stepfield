@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import ArrowRight from "reicon-react/icons/ArrowRight";
 import { BurnHeading } from "@/components/burn-heading";
 import { ClosingCtaSection } from "@/components/closing-cta-section";
 import { BLOG_POSTS } from "@/lib/blog";

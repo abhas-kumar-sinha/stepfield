@@ -2,7 +2,8 @@
 
 import { useId, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowUpRight, Plus } from "lucide-react";
+import ArrowUpRight from "reicon-react/icons/ArrowUpRight";
+import Plus from "reicon-react/icons/Plus";
 import { CONSOLE_SIGN_UP_URL } from "@/lib/urls";
 import { BurnHeading } from "./burn-heading";
 import { Reveal } from "./reveal";
