@@ -3,8 +3,20 @@
   "version": "0.0.0",
   "private": true,
   "exports": {
+    ".": "./src/index.ts",
     "./tokens.css": "./src/tokens.css",
-    "./logo": "./src/logo.tsx"
+    "./cn": "./src/cn.ts",
+    "./logo": "./src/logo.tsx",
+    "./button": "./src/button.tsx",
+    "./input": "./src/input.tsx",
+    "./label": "./src/label.tsx",
+    "./select": "./src/select.tsx",
+    "./badge": "./src/badge.tsx",
+    "./card": "./src/card.tsx",
+    "./dialog": "./src/dialog.tsx",
+    "./popover": "./src/popover.tsx",
+    "./switch": "./src/switch.tsx",
+    "./tooltip": "./src/tooltip.tsx"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
@@ -15,5 +27,12 @@
   "devDependencies": {
     "@types/react": "^19.2.0",
     "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "1.95.0",
+    "radix-ui": "1.9.1",
+    "tailwind-merge": "3.7.3"
   }
 }

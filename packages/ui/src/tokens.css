@@ -42,6 +42,18 @@
   --status-warn: #f5b942;
   --status-alert: #ff7d42;
 
+  /* Centralized console control density & spacing scale */
+  --sf-control-xs: 1.75rem; /* 28px — compact role selectors / inline chips */
+  --sf-control-sm: 2rem; /* 32px — toolbar / secondary controls */
+  --sf-control-md: 2.25rem; /* 36px — default inputs, selects, buttons */
+  --sf-control-lg: 2.5rem; /* 40px — standalone auth controls */
+  --sf-radius-control: 0.5rem; /* 8px */
+  --sf-radius-card: 0.75rem; /* 12px */
+  --sf-radius-modal: 1rem; /* 16px */
+  --sf-pad-card-compact: 1rem; /* 16px */
+  --sf-pad-card: 1.25rem; /* 20px */
+  --sf-pad-modal: 1.25rem; /* 20px */
+
   /* Motion */
   --sf-ease: cubic-bezier(0.22, 1, 0.36, 1);
 

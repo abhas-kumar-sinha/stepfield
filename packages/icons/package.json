@@ -1,0 +1,26 @@
+{
+  "name": "@stepfield/icons",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./FileDiff": "./src/FileDiff.tsx",
+    "./GitBranch": "./src/GitBranch.tsx",
+    "./GitCommitHorizontal": "./src/GitCommitHorizontal.tsx",
+    "./GitPullRequest": "./src/GitPullRequest.tsx",
+    "./McpAgent": "./src/McpAgent.tsx",
+    "./Newspaper": "./src/Newspaper.tsx",
+    "./Workflow": "./src/Workflow.tsx"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "typescript": "^7.1.2"
+  }
+}
