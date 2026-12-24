@@ -8,11 +8,13 @@ FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .pnpmfile.cjs turbo.json ./
 COPY apps/web/package.json ./apps/web/package.json
 COPY packages/ui/package.json ./packages/ui/package.json
+COPY packages/icons/package.json ./packages/icons/package.json
 RUN pnpm install --frozen-lockfile --filter web...
 
 FROM deps AS builder
 COPY apps/web ./apps/web
 COPY packages/ui ./packages/ui
+COPY packages/icons ./packages/icons
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN mkdir -p apps/web/public && pnpm --filter web build
 

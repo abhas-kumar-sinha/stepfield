@@ -101,11 +101,11 @@ jobs:
           db_migrations=false
           any_code=false
 
-          if echo "$changed" | grep -qE '^(apps/web/|packages/ui/|dockerfiles/Dockerfile\.web|docker-compose\.yml|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.pnpmfile\.cjs|turbo\.json)'; then
+          if echo "$changed" | grep -qE '^(apps/web/|packages/ui/|packages/icons/|dockerfiles/Dockerfile\.web|docker-compose\.yml|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.pnpmfile\.cjs|turbo\.json)'; then
             web=true
           fi
 
-          if echo "$changed" | grep -qE '^(apps/app/|packages/ui/|packages/auth/|packages/contracts/|packages/connectors/|dockerfiles/Dockerfile\.app|docker-compose\.yml|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.pnpmfile\.cjs|turbo\.json)'; then
+          if echo "$changed" | grep -qE '^(apps/app/|packages/ui/|packages/icons/|packages/auth/|packages/contracts/|packages/connectors/|dockerfiles/Dockerfile\.app|docker-compose\.yml|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.pnpmfile\.cjs|turbo\.json)'; then
             app=true
           fi
 

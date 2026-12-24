@@ -8,6 +8,7 @@ FROM base AS builder
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .pnpmfile.cjs turbo.json ./
 COPY apps/app/package.json ./apps/app/package.json
 COPY packages/ui/package.json ./packages/ui/package.json
+COPY packages/icons/package.json ./packages/icons/package.json
 COPY packages/auth/package.json ./packages/auth/package.json
 COPY packages/contracts/package.json ./packages/contracts/package.json
 COPY packages/connectors/package.json ./packages/connectors/package.json
@@ -16,6 +17,7 @@ RUN pnpm install --frozen-lockfile --filter @stepfield/app...
 
 COPY apps/app ./apps/app
 COPY packages/ui ./packages/ui
+COPY packages/icons ./packages/icons
 COPY packages/auth ./packages/auth
 COPY packages/contracts ./packages/contracts
 COPY packages/connectors ./packages/connectors
