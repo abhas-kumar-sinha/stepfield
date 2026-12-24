@@ -190,6 +190,8 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Warn if SQL migrations changed
         if: needs.changes.outputs.db_migrations == 'true'
@@ -214,7 +216,7 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -p "${DEPLOY_PORT:-22}" -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
 
-      - name: Sync repo bundle & rebuild only changed services
+      - name: Sync repo bundle & rebuild changed services (including missed deploys)
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
@@ -227,7 +229,29 @@ jobs:
           set -euo pipefail
           PORT="${DEPLOY_PORT:-22}"
           TARGET_DIR="${DEPLOY_PATH:-/srv/stepfield/repo}"
+          STATE_FILE="$(dirname "$TARGET_DIR")/.last_deployed_sha"
           SSH_CMD=(ssh -i ~/.ssh/deploy_key -p "$PORT" -o BatchMode=yes "${DEPLOY_USER}@${DEPLOY_HOST}")
+
+          # Include any services changed since the last *successful* deploy so a
+          # failed build never causes a service (such as stepfield-api) to be skipped.
+          LAST_SHA="$("${SSH_CMD[@]}" "cat '${STATE_FILE}' 2>/dev/null || true")"
+          if [ -n "$LAST_SHA" ] && git cat-file -e "${LAST_SHA}^{commit}" 2>/dev/null; then
+            cum_changed="$(git diff --name-only "$LAST_SHA" "$GITHUB_SHA")"
+            echo "Cumulative changes since last successful deploy (${LAST_SHA}):"
+            echo "$cum_changed"
+            if echo "$cum_changed" | grep -qE '^(apps/web/|packages/ui/|packages/icons/|dockerfiles/Dockerfile\.web|docker-compose\.yml|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.pnpmfile\.cjs|turbo\.json)'; then
+              DEPLOY_WEB=true
+            fi
+            if echo "$cum_changed" | grep -qE '^(apps/app/|packages/ui/|packages/icons/|packages/auth/|packages/contracts/|packages/connectors/|dockerfiles/Dockerfile\.app|docker-compose\.yml|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.pnpmfile\.cjs|turbo\.json)'; then
+              DEPLOY_APP=true
+            fi
+            if echo "$cum_changed" | grep -qE '^(apps/api/|packages/auth/|packages/db/|packages/crypto/|packages/contracts/|packages/connectors/|dockerfiles/Dockerfile\.api|docker-compose\.yml|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.pnpmfile\.cjs|turbo\.json)'; then
+              DEPLOY_API=true
+            fi
+            if echo "$cum_changed" | grep -qE '^packages/db/drizzle/.*\.sql$'; then
+              echo "::warning::SQL migrations changed since ${LAST_SHA}. Ensure they are applied on production Postgres."
+            fi
+          fi
 
           # Stream clean source archive directly from runner (zero GitHub token needed on the VM,
           # so transferring this repo to any other GitHub org/account requires zero VM changes).
@@ -255,12 +279,14 @@ jobs:
           if [ "$DEPLOY_API" = "true" ]; then SERVICES="${SERVICES} stepfield-api"; fi
 
           echo "Rebuilding & restarting:${SERVICES}"
-          "${SSH_CMD[@]}" bash -s -- "$TARGET_DIR" "$DEPLOY_WEB" "$DEPLOY_APP" "$DEPLOY_API" <<'REMOTE'
+          "${SSH_CMD[@]}" bash -s -- "$TARGET_DIR" "$STATE_FILE" "$GITHUB_SHA" "$DEPLOY_WEB" "$DEPLOY_APP" "$DEPLOY_API" <<'REMOTE'
           set -euo pipefail
           TARGET_DIR="$1"
-          DEPLOY_WEB="$2"
-          DEPLOY_APP="$3"
-          DEPLOY_API="$4"
+          STATE_FILE="$2"
+          NEW_SHA="$3"
+          DEPLOY_WEB="$4"
+          DEPLOY_APP="$5"
+          DEPLOY_API="$6"
 
           SERVICES=""
           if [ "$DEPLOY_WEB" = "true" ]; then SERVICES="${SERVICES} stepfield-web"; fi
@@ -302,6 +328,9 @@ jobs:
               if [ "$i" -eq 20 ]; then echo "ERROR: stepfield-api healthcheck failed" >&2; exit 1; fi
             done
           fi
+
+          # Record successful deploy SHA only after all healthchecks pass
+          printf '%s\n' "$NEW_SHA" > "$STATE_FILE"
 
           # Remove dangling build images older than 7 days (keeps recent layers for quick rollback)
           docker image prune -f --filter "until=168h" >/dev/null || true
