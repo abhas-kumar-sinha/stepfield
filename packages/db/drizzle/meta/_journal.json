@@ -29,6 +29,13 @@
       "when": 1798055106960,
       "tag": "0003_operations_slice",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798093500000,
+      "tag": "0004_plans_and_projects",
+      "breakpoints": true
     }
   ]
 }

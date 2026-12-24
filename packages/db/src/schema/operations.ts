@@ -35,6 +35,7 @@ export const services = pgTable(
   },
   (table) => [
     index("services_org_idx").on(table.organizationId),
+    index("services_project_idx").on(table.projectId),
     uniqueIndex("services_org_provider_ext_uidx").on(
       table.organizationId,
       table.provider,
@@ -66,6 +67,7 @@ export const deployments = pgTable(
   },
   (table) => [
     index("deployments_org_started_idx").on(table.organizationId, table.startedAt),
+    index("deployments_project_started_idx").on(table.projectId, table.startedAt),
     index("deployments_commit_idx").on(table.organizationId, table.commitSha),
     uniqueIndex("deployments_org_provider_ext_uidx").on(
       table.organizationId,
@@ -99,6 +101,7 @@ export const incidents = pgTable(
   (table) => [
     index("incidents_org_status_idx").on(table.organizationId, table.status),
     index("incidents_org_detected_idx").on(table.organizationId, table.detectedAt),
+    index("incidents_project_detected_idx").on(table.projectId, table.detectedAt),
   ],
 );
 

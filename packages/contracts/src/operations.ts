@@ -2,6 +2,7 @@ import { z } from "zod";
 import { ProviderIdSchema } from "./connections";
 
 export const EnvironmentSchema = z.enum(["production", "staging", "preview", "development"]);
+export const ProjectStatusSchema = z.enum(["active", "archived"]);
 
 export const ProjectSchema = z.object({
   id: z.string(),
@@ -9,8 +10,21 @@ export const ProjectSchema = z.object({
   name: z.string(),
   slug: z.string(),
   environment: z.string(),
+  description: z.string().nullable(),
+  repoFullName: z.string().nullable(),
+  defaultBranch: z.string().nullable(),
+  status: ProjectStatusSchema,
   createdAt: z.string(),
   updatedAt: z.string(),
+  counts: z
+    .object({
+      services: z.number().int(),
+      deployments: z.number().int(),
+      openIncidents: z.number().int(),
+    })
+    .optional(),
+  latestDeploymentStatus: z.string().nullable().optional(),
+  latestDeploymentAt: z.string().nullable().optional(),
 });
 export type Project = z.infer<typeof ProjectSchema>;
 
@@ -20,14 +34,32 @@ export const CreateProjectSchema = z.object({
     .string()
     .trim()
     .toLowerCase()
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers, and hyphens.")
     .min(2)
     .max(64),
   environment: EnvironmentSchema.default("production"),
+  description: z.string().trim().max(240).optional().nullable(),
+  repoFullName: z
+    .string()
+    .trim()
+    .max(160)
+    .regex(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/, "Use owner/repo format.")
+    .optional()
+    .nullable()
+    .or(z.literal("")),
+  defaultBranch: z.string().trim().min(1).max(80).optional().nullable(),
 });
 export type CreateProjectInput = z.infer<typeof CreateProjectSchema>;
 
-export const UpdateProjectSchema = CreateProjectSchema.partial();
+export const UpdateProjectSchema = CreateProjectSchema.partial().extend({
+  status: ProjectStatusSchema.optional(),
+});
+export type UpdateProjectInput = z.infer<typeof UpdateProjectSchema>;
+
+export const UpdateServiceSchema = z.object({
+  projectId: z.string().nullable(),
+});
+export type UpdateServiceInput = z.infer<typeof UpdateServiceSchema>;
 
 export const ServiceKindSchema = z.enum([
   "frontend",

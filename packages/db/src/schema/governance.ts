@@ -16,6 +16,10 @@ export const projects = pgTable(
     name: text("name").notNull(),
     slug: text("slug").notNull(),
     environment: text("environment").notNull().default("production"),
+    description: text("description"),
+    repoFullName: text("repo_full_name"),
+    defaultBranch: text("default_branch"),
+    status: text("status").notNull().default("active"), // "active" | "archived"
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
